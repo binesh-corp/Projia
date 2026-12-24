@@ -1,4 +1,4 @@
-import { appUrl } from "../lib/links";
+import { appUrl, pagePath } from "../lib/links";
 import type { SectionProps } from "../Landing";
 
 /** Trial */
@@ -32,7 +32,7 @@ export function Trial({ v }: SectionProps) {
           <a className="btn" href={appUrl("/sign-up")}>
             {v.u.start}
           </a>
-          <a className="btn alt" href={appUrl("/pricing")}>
+          <a className="btn alt" href={pagePath(v.lang, "pricing")}>
             {v.u.price}
           </a>
         </div>

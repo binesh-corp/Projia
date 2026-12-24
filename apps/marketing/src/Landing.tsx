@@ -97,6 +97,8 @@ export interface LandingState {
 }
 
 export type Vals = ReturnType<Landing["renderVals"]>;
+/** What the header and the footer need. Every page of the site has them. */
+export type Chrome = Pick<Vals, "u" | "setLang" | "home"> & { lang: Lang };
 export interface SectionProps {
   v: Vals;
 }
@@ -408,6 +410,8 @@ export class Landing extends Component<LandingProps, LandingState> {
       u: flatten(U),
       lang,
       dir: F.rtl ? "rtl" : "ltr",
+      /** Empty on this page: its menu points at its own sections. */
+      home: "",
       setLang: (e: ChangeEvent<HTMLSelectElement>) =>
         window.location.assign(langUrl(e.target.value as Lang, this.state.team)),
       teams: TEAMS.map((k) => ({

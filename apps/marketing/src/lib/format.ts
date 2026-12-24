@@ -51,6 +51,10 @@ const formatNumber = (locale: string, value: number, options?: Intl.NumberFormat
     keep(`number ${locale} ${JSON.stringify(options)}`, () => new Intl.NumberFormat(locale, options)).format(value)
   );
 
+/** A count with its unit in words, such as "3 months". */
+export const formatUnit = (lang: Lang, value: number, unit: string) =>
+  formatNumber(LC[lang], value, { style: "unit", unit, unitDisplay: "long" });
+
 export type Tools = ReturnType<typeof tools>;
 
 /** TOOLS: numbers, hours, money and dates the way one language writes them. */

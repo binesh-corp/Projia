@@ -1,8 +1,8 @@
-import { appUrl } from "../lib/links";
-import type { SectionProps } from "../Landing";
+import { appUrl, pagePath } from "../lib/links";
+import type { Chrome } from "../Landing";
 
 /** Closing call and footer */
-export function Footer({ v }: SectionProps) {
+export function Footer({ v }: { v: Chrome }) {
   return (
     <>
       <section className="night end" style={{ paddingBlock: "clamp(72px, 9vw, 130px)" }}>
@@ -17,9 +17,9 @@ export function Footer({ v }: SectionProps) {
       </section>
       <footer className="wrap foot">
         <strong style={{ font: "800 20px var(--head)" }}>Projia</strong>
-        <a href="#views">{v.u.nViews}</a>
-        <a href="#dashboards">{v.u.nDash}</a>
-        <a href="#trial">{v.u.nPrice}</a>
+        <a href={`${v.home}#views`}>{v.u.nViews}</a>
+        <a href={`${v.home}#dashboards`}>{v.u.nDash}</a>
+        <a href={pagePath(v.lang, "pricing")}>{v.u.nPrice}</a>
         <p>{v.u.credit}</p>
       </footer>
     </>

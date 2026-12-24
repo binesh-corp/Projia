@@ -43,14 +43,16 @@ function devPages(): Plugin {
         server.middlewares.use(async (req, res, next) => {
           try {
             const url = req.originalUrl ?? "/";
-            const { LANGS, langPath, renderPage } = (await server.ssrLoadModule(
+            const { LANGS, PAGES, pagePath, renderPage } = (await server.ssrLoadModule(
               "/src/entry-server.tsx"
             )) as typeof import("./src/entry-server");
             const { pathname } = new URL(url, "http://localhost");
-            const lang = LANGS.find((l) => langPath(l) === pathname);
-            if (!lang) return next();
+            const found = PAGES.flatMap((p) => LANGS.map((l) => [l, p] as const)).find(
+              (x) => pagePath(...x) === pathname
+            );
+            if (!found) return next();
             const template = await readFile(new URL("index.html", import.meta.url), "utf8");
-            const page = renderPage(await server.transformIndexHtml(url, template), lang);
+            const page = renderPage(await server.transformIndexHtml(url, template), ...found);
             res.setHeader("Content-Type", "text/html; charset=utf-8");
             res.end(page);
           } catch (error) {
@@ -66,12 +68,12 @@ export default defineConfig(({ isSsrBuild }) => ({
   appType: "mpa",
   plugins: [fontFaces(), devPages()],
   server: {
-    host: "127.0.0.1",
+    host: "localhost",
     port: 3003,
     strictPort: true,
   },
   preview: {
-    host: "127.0.0.1",
+    host: "localhost",
     port: 3003,
     strictPort: true,
   },

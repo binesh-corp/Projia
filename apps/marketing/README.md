@@ -1,7 +1,7 @@
 # Projia — marketing site
 
-The public landing page for **Projia**, in seven languages. It is a static site: one complete HTML file for
-each language, one client script, no backend.
+The public site of **Projia**: the landing page and the price page, in seven languages. It is a static site: one
+complete HTML file for each page and language, one client script, no backend of its own.
 
 The approved design is in `docs/superpowers/specs/landing/`. `reference.html` there is the final word on how the
 page looks and behaves. Do not publish that file.
@@ -9,9 +9,9 @@ page looks and behaves. Do not publish that file.
 ## Run, build, deploy
 
 ```bash
-pnpm --filter marketing dev        # http://127.0.0.1:3003
+pnpm --filter marketing dev        # http://localhost:3003
 pnpm --filter marketing build      # writes apps/marketing/dist
-pnpm --filter marketing preview    # serves the built site on 127.0.0.1:3003
+pnpm --filter marketing preview    # serves the built site on http://localhost:3003
 pnpm --filter marketing test       # vitest
 ```
 
@@ -22,12 +22,24 @@ Deploy: set the variables below, build, and upload `apps/marketing/dist` to any 
 
 ## Environment
 
-Both are read at build time, so rebuild after a change. Copy `.env.example` to `.env` locally.
+All are read at build time, so rebuild after a change. Copy `.env.example` to `.env` locally.
 
-| Variable        | Default                 | Meaning                                                          |
-| --------------- | ----------------------- | ---------------------------------------------------------------- |
-| `VITE_APP_URL`  | `http://localhost:3000` | Origin of the product: `/sign-up`, `/pricing` and `/` (log in).  |
-| `VITE_SITE_URL` | `https://projia.io`     | Origin of this site: canonical, hreflang, Open Graph, `sitemap`. |
+| Variable            | Default                 | Meaning                                                                           |
+| ------------------- | ----------------------- | --------------------------------------------------------------------------------- |
+| `VITE_APP_URL`      | `http://localhost:3000` | Origin of the product: `/sign-up`, `/` (log in) and the chosen plan.              |
+| `VITE_API_BASE_URL` | `http://localhost:3010` | API with the plans and prices. It must allow this site in `CORS_ALLOWED_ORIGINS`. |
+| `VITE_SITE_URL`     | `https://projia.io`     | Origin of this site: canonical, hreflang, Open Graph, `sitemap`.                  |
+
+## Price page
+
+`/pricing/` (`/fa/pricing/` and so on) shares the menu, footer, fonts and styles of the landing page. Plans, prices,
+terms and features are read from `/api/billing/public/pricing/` when the page opens, and every total is the server's own
+quote. Nothing about a plan is written in this app except the translated feature names in `src/i18n/pricing`; a feature
+without a translation shows the name the product gives it.
+
+A chosen plan stays in the address (`?plan=&seats=&months=`). "Sign up and buy" opens `/pricing?…&next=sign-up` in the
+product, which puts the plan in its cart. Set `VITE_WEBSITE_URL` in `apps/web` to this site, and `/pricing` there opens
+this page.
 
 ## Tech choice
 
@@ -37,7 +49,7 @@ timed scenes and one shared data source, and React is the lowest-risk way to car
 UI, chart or translation library is used.
 
 The build has three steps: the client bundle, a server bundle of the same page, and `tools/prerender.mjs`, which
-writes the seven pages, `sitemap.xml` and `robots.txt`. The browser then takes over the markup with `hydrateRoot`.
+writes every page, `sitemap.xml` and `robots.txt`. The browser then takes over the markup with `hydrateRoot`.
 
 ## Structure
 
@@ -46,6 +58,9 @@ index.html              template of every page
 src/entry-client.tsx    loads one language and hydrates the page
 src/entry-server.tsx    page, head, sitemap and robots.txt as text
 src/Landing.tsx         state, timing of the scenes, renderVals()
+src/Pricing.tsx         price page
+src/lib/pricing.ts      requests, the choice and the comparison of the price page
+src/i18n/pricing/*.json text of the price page
 src/sections/*.tsx      one file for each section, markup only
 src/data/teams.ts       the only source of numbers on the page
 src/data/wall.ts        feature wall: category, and the teams each feature matters most to
@@ -132,6 +147,7 @@ Changed:
 
 Changed against the reference, at the PO's request:
 
+- The price page is a page of this site, and the price links open it. The logo opens the front page.
 - The main menu stays on screen while the page scrolls, and the team switch sticks under it. In the reference only the
   team switch stayed.
 - A menu button on narrow screens opens the menu links, and on phones also log-in and sign-up. In the reference these
@@ -150,4 +166,4 @@ Removed:
 
 صفحهٔ قبلی فقط انگلیسی بود و محصول را با متن توضیح می‌داد. صفحهٔ جدید محصول را در حال کار نشان می‌دهد: بازدیدکننده نوع
 تیمش را انتخاب می‌کند و همهٔ صحنه‌ها پروژه‌ای شبیه پروژهٔ خودش می‌شوند. هفت زبان، هرکدام با آدرس خودش، برای موتور جستجو
-آماده‌اند. منوی اصلی هنگام اسکرول و در گوشی (با دکمهٔ منو) در دسترس می‌ماند. فرم لیست انتظار برداشته شد، چون حالا مسیر اصلی شروع آزمایش ۱۴روزه است.
+آماده‌اند. صفحهٔ قیمت‌ها بخشی از همین سایت شد تا بازدیدکننده همان ظاهر و منو را ببیند. منوی اصلی هنگام اسکرول و در گوشی (با دکمهٔ منو) در دسترس می‌ماند. فرم لیست انتظار برداشته شد، چون حالا مسیر اصلی شروع آزمایش ۱۴روزه است.

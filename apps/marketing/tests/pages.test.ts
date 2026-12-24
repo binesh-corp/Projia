@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { LOCALES, renderPage, renderSitemap } from "../src/entry-server";
+import { LOCALES, PRICING, renderPage, renderSitemap } from "../src/entry-server";
 import { LANGS } from "../src/i18n";
 
 /* The build runs this same function on the same template; tools/prerender.mjs only adds asset links. */
@@ -25,15 +25,33 @@ describe("built pages", () => {
     expect(html).not.toMatch(/<!--page-|undefined|NaN/);
   });
 
-  it("links sign-up, pricing and log-in to the product, and Pricing in the menu to the trial", () => {
+  it("links sign-up and log-in to the product, and every price link to the price page", () => {
     const html = renderPage(template, "en");
-    for (const path of ["/sign-up", "/pricing", "/"]) expect(html).toContain(`href="http://localhost:3000${path}"`);
-    expect(html.match(/<a href="#trial">Pricing<\/a>/g)).toHaveLength(2);
+    for (const path of ["/sign-up", "/"]) expect(html).toContain(`href="http://localhost:3000${path}"`);
+    expect(html.match(/<a href="\/pricing\/">Pricing<\/a>/g)).toHaveLength(2);
+    expect(html.match(/href="\/pricing\/"/g)).toHaveLength(4);
+    expect(html).not.toContain("localhost:3000/pricing");
+  });
+
+  it.each(LANGS)("%s has a price page inside the same site", (lang) => {
+    const html = renderPage(template, lang, "pricing");
+    const { title } = PRICING[lang].ui;
+    expect(html).toContain(`<title>Projia: ${title}</title>`);
+    expect(html).toContain(`<link rel="canonical" href="https://projia.io${url[lang]}pricing/" />`);
+    expect(html).toContain('hreflang="x-default" href="https://projia.io/pricing/"');
+    expect(html).toContain('data-page="pricing"');
+    /* The menu leads back to the sections of the front page. */
+    expect(html).toContain(`href="${url[lang]}#views"`);
+    expect(html).toContain(LOCALES[lang].ui.credit.replace(/'/g, "&#x27;"));
+    expect(html).not.toMatch(/<!--page-|undefined|NaN/);
   });
 
   it("lists every page in the sitemap", () => {
     const sitemap = renderSitemap();
-    for (const lang of LANGS) expect(sitemap).toContain(`<loc>https://projia.io${url[lang]}</loc>`);
-    expect(sitemap.match(/hreflang=/g)).toHaveLength(LANGS.length * 8);
+    for (const lang of LANGS) {
+      expect(sitemap).toContain(`<loc>https://projia.io${url[lang]}</loc>`);
+      expect(sitemap).toContain(`<loc>https://projia.io${url[lang]}pricing/</loc>`);
+    }
+    expect(sitemap.match(/hreflang=/g)).toHaveLength(LANGS.length * 8 * 2);
   });
 });

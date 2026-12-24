@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TEAMS } from "../src/data/teams";
 import { WALL } from "../src/data/wall";
-import { LOCALES } from "../src/entry-server";
+import { LOCALES, PRICING } from "../src/entry-server";
 import { LANGS } from "../src/i18n";
 
 /** Shape of a value: its keys, list lengths and placeholders, without the words. */
@@ -37,6 +37,12 @@ describe("locale files", () => {
         3,
       ]);
     }
+  });
+
+  it.each(LANGS)("%s has the text of the price page", (lang) => {
+    expect(shape(PRICING[lang].ui)).toEqual(shape(PRICING.en.ui));
+    /* The product itself names its features in Persian. */
+    expect(Object.keys(PRICING[lang].features)).toEqual(lang === "fa" ? [] : Object.keys(PRICING.en.features));
   });
 
   it.each(LANGS)("%s keeps Projia and Intake as they are", (lang) => {

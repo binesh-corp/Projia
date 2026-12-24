@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { appUrl } from "../lib/links";
-import type { SectionProps } from "../Landing";
+import { appUrl, pagePath } from "../lib/links";
+import type { Chrome } from "../Landing";
 
 /** Main menu. On narrow screens the links are in a panel that the menu button opens. */
-export function Masthead({ v }: SectionProps) {
+export function Masthead({ v }: { v: Chrome }) {
   const [open, setOpen] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -40,7 +40,7 @@ export function Masthead({ v }: SectionProps) {
   return (
     <div className="tint masthead" ref={bar}>
       <header className="wrap top">
-        <span className="logo">
+        <a className="logo" href={v.home || "#top"}>
           <svg width="29" height="26" viewBox="0 0 590 535" aria-hidden="true">
             <defs>
               <linearGradient id="pjg" x1="20" y1="0" x2="520" y2="430" gradientUnits="userSpaceOnUse">
@@ -59,7 +59,7 @@ export function Masthead({ v }: SectionProps) {
             />
           </svg>
           Projia
-        </span>
+        </a>
         <button
           type="button"
           className="burger"
@@ -80,22 +80,22 @@ export function Masthead({ v }: SectionProps) {
           </svg>
         </button>
         <nav id="menu" className={open ? "open" : ""} aria-label={v.u.menu}>
-          <a href="#views" onClick={close}>
+          <a href={`${v.home}#views`} onClick={close}>
             {v.u.nViews}
           </a>
-          <a href="#cost" onClick={close}>
+          <a href={`${v.home}#cost`} onClick={close}>
             {v.u.nCost}
           </a>
-          <a href="#dashboards" onClick={close}>
+          <a href={`${v.home}#dashboards`} onClick={close}>
             {v.u.nDash}
           </a>
-          <a href="#ai" onClick={close}>
+          <a href={`${v.home}#ai`} onClick={close}>
             {v.u.nAi}
           </a>
-          <a href="#everything" onClick={close}>
+          <a href={`${v.home}#everything`} onClick={close}>
             {v.u.nAll}
           </a>
-          <a href="#trial" onClick={close}>
+          <a href={pagePath(v.lang, "pricing")} aria-current={v.home ? "page" : undefined} onClick={close}>
             {v.u.nPrice}
           </a>
           <span className="more">
