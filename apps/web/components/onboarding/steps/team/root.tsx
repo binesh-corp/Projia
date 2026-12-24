@@ -19,8 +19,7 @@ import { AddOutline, CloseCircleOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from "@makeplane/propel/components/select";
-import type { EUserPermissions } from "@plane/constants";
-import { ROLE_DETAILS } from "@plane/constants";
+import { EUserPermissions, PROJECT_ROLE_DETAILS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -28,11 +27,14 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { setToast } from "@plane/blocks/toast";
 import { EOnboardingSteps } from "@plane/types";
 import { cn } from "@plane/utils";
+// components
+import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
+import { PROJECT_MANAGER_ROLE_FLAG_CODE } from "@/components/project/project-manager-access.helpers";
+import { fromRoleChoice, workspaceRoleChoices } from "@/components/workspace/role-choice";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 // services
 import { WorkspaceService } from "@/services/workspace.service";
-// components
 import { CommonOnboardingHeader } from "../common";
 
 type Props = {
@@ -61,17 +63,13 @@ type InviteMemberFormProps = {
   errors: any;
   isInvitationDisabled: boolean;
   setIsInvitationDisabled: (value: boolean) => void;
+  roleOptions: TRoleOption[];
 };
 
 type TRoleOption = { key: EUserPermissions; i18n_title: string; i18n_description: string };
 
 // services
 const workspaceService = new WorkspaceService();
-const roleOptions: TRoleOption[] = Object.entries(ROLE_DETAILS).map(([key, details]) => ({
-  key: parseInt(key) as EUserPermissions,
-  i18n_title: details.i18n_title,
-  i18n_description: details.i18n_description,
-}));
 const emailRegex = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
 
 const placeholderEmails = [
@@ -98,6 +96,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
     setValue,
     getValues,
     watch,
+    roleOptions,
   } = props;
 
   const { t } = useTranslation();
@@ -142,7 +141,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
               rules={{
                 pattern: {
                   value: emailRegex,
-                  message: "Invalid Email ID",
+                  message: t("onboarding.team.invalid_email"),
                 },
               }}
               render={({ field: { value, onChange, ref } }) => (
@@ -215,7 +214,7 @@ const InviteMemberInput = observer(function InviteMemberInput(props: InviteMembe
         />
       </div>
       {email && !emailRegex.test(email) && (
-        <p className="mt-1 text-caption-sm-regular text-danger-primary">That doesn{"'"}t look like an email address.</p>
+        <p className="mt-1 text-caption-sm-regular text-danger-primary">{t("onboarding.team.not_an_email")}</p>
       )}
     </div>
   );
@@ -230,6 +229,11 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
   const { workspaces } = useWorkspace();
   const workspacesList = Object.values(workspaces ?? {});
   const workspace = workspacesList[0];
+  const { allowed: isManagerEnabled } = useWorkspaceFeatureAccess(workspace?.slug, PROJECT_MANAGER_ROLE_FLAG_CODE);
+  // this step follows creating the workspace, so the inviter is its admin
+  const roleOptions: TRoleOption[] = workspaceRoleChoices(EUserPermissions.ADMIN, isManagerEnabled === true).map(
+    ({ key }) => Object.assign({ key }, PROJECT_ROLE_DETAILS[key])
+  );
 
   const {
     control,
@@ -257,16 +261,13 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
 
     await workspaceService
       .inviteWorkspace(workspace.slug, {
-        emails: payload.emails.map((email) => ({
-          email: email.email,
-          role: email.role,
-        })),
+        emails: payload.emails.map((email) => Object.assign({ email: email.email }, fromRoleChoice(email.role))),
       })
       .then(async () => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Invitations sent successfully.",
+          title: t("onboarding.team.sent_title"),
+          message: t("onboarding.team.sent"),
         });
         await nextStep();
         return null;
@@ -274,7 +275,7 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: t("onboarding.team.error_title"),
           message: err?.error,
         });
       });
@@ -307,10 +308,7 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
         if (e.code === "Enter") e.preventDefault();
       }}
     >
-      <CommonOnboardingHeader
-        title="Invite your teammates"
-        description="Work in Projia happens best with your team. Invite them now to use Projia to its potential."
-      />
+      <CommonOnboardingHeader title={t("onboarding.team.title")} description={t("onboarding.team.description")} />
       <div className="flex w-full flex-col gap-6">
         <div className="flex flex-col gap-3">
           <div className="space-y-2">
@@ -337,6 +335,7 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
                   fields={fields}
                   index={index}
                   remove={remove}
+                  roleOptions={roleOptions}
                   key={field.id}
                 />
               ))}
@@ -351,7 +350,7 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
               onClick={appendField}
               icon={<Icon icon={AddOutline} />}
               iconPosition="start"
-              label="Add another"
+              label={t("onboarding.team.add_another")}
             />
           </div>
         </div>
@@ -363,9 +362,9 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
             stretch="full"
             disabled={isInvitationDisabled || !isValid || isSubmitting}
             loading={isSubmitting}
-            label="Continue"
+            label={t("onboarding.common.continue")}
           />
-          <Button variant="ghost" size="lg" stretch="full" onClick={nextStep} label="I’ll do it later" />
+          <Button variant="ghost" size="lg" stretch="full" onClick={nextStep} label={t("onboarding.team.later")} />
         </div>
       </div>
     </form>

@@ -15,7 +15,7 @@ import {
   ShieldOutline,
   WorkspaceOutline,
 } from "@makeplane/propel/icons";
-import { CreditCard } from "lucide-react";
+import { CreditCard, Layers, Workflow } from "lucide-react";
 // types
 import type { TSidebarMenuItem } from "./types";
 
@@ -24,6 +24,8 @@ export type TCoreSidebarMenuKey =
   | "email"
   | "notification-channels"
   | "billing"
+  | "plans-access"
+  | "workflow"
   | "workspace"
   | "authentication"
   | "access-policy"
@@ -33,56 +35,68 @@ export type TCoreSidebarMenuKey =
 export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem> = {
   general: {
     Icon: SettingsOutline,
-    name: "General",
-    description: "Identify your instances and get key details.",
+    nameKey: "menu.general",
+    descriptionKey: "menu.general_hint",
     href: `/general/`,
   },
   email: {
     Icon: MailOutline,
-    name: "Email",
-    description: "Configure your SMTP controls.",
+    nameKey: "menu.email",
+    descriptionKey: "menu.email_hint",
     href: `/email/`,
   },
   "notification-channels": {
     Icon: PhoneOutline,
-    name: "Notification channels",
-    description: "Configure SMS and Bale delivery for notifications.",
+    nameKey: "menu.notifications",
+    descriptionKey: "menu.notifications_hint",
     href: `/notification-channels/`,
   },
   billing: {
     Icon: CreditCard,
-    name: "Billing & payments",
-    description: "Configure Iranian payment gateways, routing, plans and invoices.",
+    nameKey: "menu.billing",
+    descriptionKey: "menu.billing_hint",
     href: `/billing/analytics/`,
+  },
+  "plans-access": {
+    Icon: Layers,
+    nameKey: "menu.plans_access",
+    descriptionKey: "menu.plans_access_hint",
+    href: `/plans-access/plans/`,
+  },
+  workflow: {
+    Icon: Workflow,
+    nameKey: "menu.workflow",
+    descriptionKey: "menu.workflow_hint",
+    href: `/workflow/`,
   },
   workspace: {
     Icon: WorkspaceOutline,
-    name: "Workspaces",
-    description: "Manage all workspaces on this instance.",
+    nameKey: "menu.workspaces",
+    descriptionKey: "menu.workspaces_hint",
     href: `/workspace/`,
   },
   authentication: {
     Icon: LockOutline,
-    name: "Authentication",
-    description: "Configure authentication modes.",
+    nameKey: "menu.authentication",
+    descriptionKey: "menu.authentication_hint",
     href: `/authentication/`,
   },
   "access-policy": {
     Icon: ShieldOutline,
-    name: "Role access",
-    description: "Set the access ceiling for manager, member and guest roles.",
+    nameKey: "menu.access",
+    descriptionKey: "menu.access_hint",
     href: `/access-policy/`,
   },
   ai: {
     Icon: AiStarFourOutline,
-    name: "Artificial intelligence",
-    description: "Configure your OpenAI creds.",
+    nameKey: "menu.ai",
+    descriptionKey: "menu.ai_hint",
     href: `/ai/`,
   },
   image: {
     Icon: ImageOutline,
-    name: "Images in Projia",
-    description: "Allow third-party image libraries.",
+    nameKey: "menu.image",
+    descriptionKey: "menu.image_hint",
     href: `/image/`,
   },
 };

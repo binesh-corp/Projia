@@ -25,9 +25,11 @@ from plane.billing.models import (
     Subscription,
     SubscriptionStatus,
     WorkspaceFeatureFlag,
+    started_q,
 )
 from plane.db.models import Project, WorkspaceMember, WorkspaceMemberInvite
 from plane.license.utils.instance_value import get_workspace_free_seat_limit
+from plane.billing.services.access import gate_enabled, is_in_trial
 
 FREE_PLAN_CODE = "free"
 WORKSPACE_ADMIN_ROLE = 20
@@ -102,6 +104,8 @@ ESTIMATES_FLAG_CODE = "estimates"
 INTAKE_FLAG_CODE = "intake"
 WEBHOOKS_FLAG_CODE = "webhooks"
 TIME_TRACKING_FLAG_CODE = "time_tracking"
+EXTERNAL_NOTIFICATION_CHANNELS_FLAG_CODE = "external_notification_channels"
+WORKFLOW_ENGINE_FLAG_CODE = "workflow_engine"
 
 SEAT_LIMIT_REACHED_MESSAGE = "سقف صندلی این پلن تکمیل است. برای افزودن عضو بیشتر باید پلن ورک‌اسپیس را ارتقا دهید."
 SEAT_LIMIT_REACHED_PROJECT_MESSAGE = (
@@ -120,15 +124,19 @@ FEATURE_LIMIT_REACHED_NO_UNIT_TEMPLATE = (
     "سقف این قابلیت در پلن فعلی تکمیل است ({used} از {limit}). برای افزودن مورد بیشتر باید پلن ورک‌اسپیس را ارتقا دهید."
 )
 FEATURE_UNKNOWN_MESSAGE = "قابلیت درخواستی وجود ندارد."
-FEATURE_UNAVAILABLE_MESSAGE = "این قابلیت در حال حاضر روی این نمونه فعال نیست."
 
 
-def _active_subscriptions():
-    """Subscriptions that are active right now, never expired."""
+def _unexpired_subscriptions():
+    """Subscriptions that still have time to run, including queued ones that have not begun."""
     now = timezone.now()
     return Subscription.objects.filter(status=SubscriptionStatus.ACTIVE).filter(
         Q(ends_at__isnull=True) | Q(ends_at__gt=now)
     )
+
+
+def _active_subscriptions():
+    """Subscriptions that are active right now, never expired."""
+    return _unexpired_subscriptions().filter(started_q())
 
 
 def _most_recent(subscriptions):
@@ -143,33 +151,42 @@ def _most_recent(subscriptions):
     )
 
 
-def resolve_workspace_plan(workspace) -> Optional[Plan]:
-    """Return the plan that currently entitles ``workspace``, or None.
+def resolve_workspace_subscription(workspace) -> Optional[Subscription]:
+    """Return the running subscription that entitles ``workspace``, or None.
 
     The order is a fixed priority list: a subscription bought for this very
     workspace wins, then the owner's own paid subscription, then the same for a
-    workspace admin, then the free plan row, and finally nothing at all so that
-    an instance without plans is never locked down.
+    workspace admin.
     """
     if workspace is None:
         return None
 
     subscription = _most_recent(_active_subscriptions().filter(workspace=workspace))
     if subscription is not None:
-        return subscription.plan
+        return subscription
 
     subscription = _most_recent(
         _active_subscriptions().filter(user_id=workspace.owner_id).exclude(plan__code=FREE_PLAN_CODE)
     )
     if subscription is not None:
-        return subscription.plan
+        return subscription
 
     admin_ids = WorkspaceMember.objects.filter(
         workspace=workspace, role__gte=WORKSPACE_ADMIN_ROLE, is_active=True
     ).values_list("member_id", flat=True)
-    subscription = _most_recent(
-        _active_subscriptions().filter(user_id__in=list(admin_ids)).exclude(plan__code=FREE_PLAN_CODE)
-    )
+    return _most_recent(_active_subscriptions().filter(user_id__in=list(admin_ids)).exclude(plan__code=FREE_PLAN_CODE))
+
+
+def resolve_workspace_plan(workspace) -> Optional[Plan]:
+    """Return the plan that currently entitles ``workspace``, or None.
+
+    The plan of ``resolve_workspace_subscription``, then the free plan row, and
+    finally nothing at all so that an instance without plans is never locked down.
+    """
+    if workspace is None:
+        return None
+
+    subscription = resolve_workspace_subscription(workspace)
     if subscription is not None:
         return subscription.plan
 
@@ -179,6 +196,50 @@ def resolve_workspace_plan(workspace) -> Optional[Plan]:
 def current_workspace_subscription(workspace):
     """The live subscription bound to ``workspace`` that sets its plan, or None."""
     return _most_recent(_active_subscriptions().filter(workspace=workspace))
+
+
+WORKSPACE_STATE_TRIAL = "trial"
+WORKSPACE_STATE_PAID = "paid"
+WORKSPACE_STATE_FREE = "free"
+WORKSPACE_STATE_LOCKED = "locked"
+
+
+def has_ever_paid(workspace) -> bool:
+    """True when the workspace, its owner, or one of its admins has any paid (non-free) subscription.
+
+    Admins are counted the same way ``resolve_workspace_plan`` counts them, so a subscription that
+    made the workspace paid can never leave it ``locked`` instead of ``free`` when it ends.
+    """
+    admin_ids = WorkspaceMember.objects.filter(
+        workspace=workspace, role__gte=WORKSPACE_ADMIN_ROLE, is_active=True
+    ).values_list("member_id", flat=True)
+    return (
+        Subscription.objects.filter(
+            Q(workspace=workspace) | Q(user_id=workspace.owner_id) | Q(user_id__in=list(admin_ids))
+        )
+        .exclude(plan__code=FREE_PLAN_CODE)
+        .exists()
+    )
+
+
+def workspace_access_state(workspace) -> str:
+    """trial, paid, free or locked. Checked in this order, see the access gate design.
+
+    With the gate off every workspace reports paid, so nothing is refused.
+    """
+    if not gate_enabled():
+        return WORKSPACE_STATE_PAID
+    if is_in_trial(workspace):
+        return WORKSPACE_STATE_TRIAL
+    plan = resolve_workspace_plan(workspace)
+    if plan is not None and plan.code != FREE_PLAN_CODE:
+        return WORKSPACE_STATE_PAID
+    if has_ever_paid(workspace):
+        return WORKSPACE_STATE_FREE
+    # An instance with no active plans has nothing to buy; locking it would block every workspace.
+    if not Plan.objects.filter(is_active=True).exists():
+        return WORKSPACE_STATE_PAID
+    return WORKSPACE_STATE_LOCKED
 
 
 def schedule_free_plan(workspace) -> Dict[str, Any]:
@@ -192,17 +253,28 @@ def schedule_free_plan(workspace) -> Dict[str, Any]:
     if plan is None or plan.code == FREE_PLAN_CODE:
         return {"status": "already_free", "effective_at": None}
 
-    live = _active_subscriptions().filter(workspace=workspace)
-    if not live.exists():
+    if not _active_subscriptions().filter(workspace=workspace).exists():
         # the paid plan comes from the owner's own subscription, which this route does not touch
         return {"status": "not_workspace_subscription", "effective_at": None}
 
-    live.update(auto_renew=False)
-    latest = current_workspace_subscription(workspace)
+    # a queued plan change is paid time too, so the free plan starts after it
+    paid = _unexpired_subscriptions().filter(workspace=workspace)
+    paid.update(auto_renew=False)
+    latest = _most_recent(paid)
     return {
         "status": "scheduled",
         "effective_at": latest.ends_at if latest is not None else None,
     }
+
+
+def queued_workspace_subscription(workspace):
+    """The next plan already paid for that has not begun, or None."""
+    return (
+        Subscription.objects.filter(workspace=workspace, status=SubscriptionStatus.ACTIVE, starts_at__gt=timezone.now())
+        .select_related("plan")
+        .order_by("starts_at")
+        .first()
+    )
 
 
 def get_seat_usage(workspace) -> int:
@@ -242,7 +314,15 @@ def _instance_free_seat_limit() -> Optional[int]:
 
 
 def get_seat_limit(workspace) -> Optional[int]:
-    """Maximum seats for the workspace, or None when unlimited."""
+    """Maximum seats for the workspace, or None when unlimited.
+
+    A paid workspace can fill what it bought, or what its plan gives away when
+    that is more. The free plan sells no seats, so its own cap applies.
+    """
+    subscription = resolve_workspace_subscription(workspace)
+    if subscription is not None and subscription.plan.code != FREE_PLAN_CODE:
+        return max(subscription.seats, subscription.plan.included_seats)
+
     plan = resolve_workspace_plan(workspace)
     if plan is None:
         return _instance_free_seat_limit()
@@ -275,6 +355,15 @@ def seat_limit_rejection(
     }
 
 
+def invitation_join_rejection(invitation, user) -> Optional[Dict[str, Any]]:
+    """Refusal for turning ``invitation`` into a membership of ``user``, or None when it may proceed."""
+    if WorkspaceMember.objects.filter(workspace_id=invitation.workspace_id, member=user, is_active=True).exists():
+        return None
+    # a pending workspace invitation already holds its seat, any other invitation does not
+    holds_a_seat = isinstance(invitation, WorkspaceMemberInvite) and invitation.responded_at is None
+    return seat_limit_rejection(invitation.workspace, additional=0 if holds_a_seat else 1)
+
+
 def check_seat_availability(workspace, additional: int = 1) -> Tuple[bool, Optional[str]]:
     """Whether ``additional`` more seats fit, with the Persian reason when not."""
     rejection = seat_limit_rejection(workspace, additional=additional)
@@ -284,49 +373,53 @@ def check_seat_availability(workspace, additional: int = 1) -> Tuple[bool, Optio
 
 
 def _resolve_active_grant(workspace, code: str) -> Tuple[Optional[FeatureFlag], Optional[PlanFeatureFlag]]:
-    """The active flag and the plan's grant of it, or ``(None, None)``.
+    """The flag and the plan's grant of it, or ``(None, None)`` when the workspace does not have it.
 
-    This is the ONE implementation of the three layers a feature needs before it
-    is usable: the catalogue row is active, the workspace's plan grants it, and
-    the workspace itself has switched it on. ``has_feature`` and
-    ``feature_limit`` both delegate here rather than restating the sequence.
+    This is the ONE implementation of the rule: what the workspace's plan says about a flag wins; a
+    plan that says nothing (and a workspace with no plan) falls back to the system default; and a
+    feature the workspace admin switched off stays off. ``has_feature`` and ``feature_limit`` both
+    delegate here rather than restating it, so they cannot disagree about the same switch.
 
-    Why a shared helper rather than two parallel implementations: the two
-    functions answer different questions about the same switch, and a pair of
-    hand-written copies drifts the moment one of them is fixed. A feature that
-    ``has_feature`` calls off but that still reports a limit is one a caller
-    starts trusting. Returning the grant (not just a bool) saves
-    ``feature_limit`` a second query for the same row.
-
-    The order of the checks is also the order of the cheapest first: a missing
-    flag costs one query, and only an existing flag reaches plan resolution.
+    A returned flag with no grant means the default (or the trial) gave it, with no numeric bound.
     """
     if workspace is None or not code:
         return None, None
 
-    feature_flag = FeatureFlag.objects.filter(code=code, is_active=True).first()
+    feature_flag = FeatureFlag.objects.filter(code=code).first()
     if feature_flag is None:
         return None, None
 
+    # Trial: every feature is on, with no plan grant and no numeric bound.
+    if gate_enabled() and workspace_access_state(workspace) == WORKSPACE_STATE_TRIAL:
+        return feature_flag, None
+
     plan = resolve_workspace_plan(workspace)
-    if plan is None:
+    grant = PlanFeatureFlag.objects.filter(plan=plan, feature_flag=feature_flag).first() if plan is not None else None
+
+    allowed = grant.is_enabled if grant is not None else feature_flag.on_by_default
+    if not allowed:
         return None, None
 
-    grant = PlanFeatureFlag.objects.filter(plan=plan, feature_flag=feature_flag, is_enabled=True).first()
-    if grant is None:
-        return None, None
-
-    switched_on = WorkspaceFeatureFlag.objects.filter(
-        workspace=workspace, feature_flag=feature_flag, is_enabled=True
+    switched_off = WorkspaceFeatureFlag.objects.filter(
+        workspace=workspace, feature_flag=feature_flag, is_enabled=False
     ).exists()
-    if not switched_on:
+    if switched_off:
         return None, None
 
     return feature_flag, grant
 
 
+def plan_has_feature(plan, code: str) -> bool:
+    """Whether a plan on sale gives the flag, for questions asked before anyone holds that plan."""
+    feature_flag = FeatureFlag.objects.filter(code=code).first()
+    if feature_flag is None:
+        return False
+    grant = PlanFeatureFlag.objects.filter(plan=plan, feature_flag=feature_flag).first()
+    return grant.is_enabled if grant is not None else feature_flag.on_by_default
+
+
 def has_feature(workspace, code: str) -> bool:
-    """True only when the flag is on, granted by the plan, and switched on here.
+    """True when the plan, or else the system default, gives the flag and it is not switched off here.
 
     Delegates to ``_resolve_active_grant`` so it cannot come to disagree with
     ``feature_limit`` about the same switch.
@@ -359,6 +452,9 @@ def feature_limit(workspace, code: str) -> Optional[int]:
     """
     feature_flag, grant = _resolve_active_grant(workspace, code)
     if feature_flag is None or feature_flag.limit_type != LIMIT_TYPE_NUMBER:
+        return None
+    # No grant while the flag is on means the trial: every feature is on with no bound.
+    if grant is None:
         return None
 
     # A granted number flag with no stored limit cannot be gated on, so it grants
@@ -413,7 +509,7 @@ def feature_limit_rejection(workspace, code: str, used: int, additional: int = 1
     if workspace is None:
         return None
 
-    feature_flag = FeatureFlag.objects.filter(code=code, is_active=True).first()
+    feature_flag = FeatureFlag.objects.filter(code=code).first()
     if feature_flag is None:
         return None
 
@@ -423,12 +519,22 @@ def feature_limit_rejection(workspace, code: str, used: int, additional: int = 1
             "code": FEATURE_NOT_IN_PLAN_CODE,
         }
 
-    limit = feature_limit(workspace, code)
     if feature_flag.limit_type != LIMIT_TYPE_NUMBER:
         return None
 
+    # Trial: the feature is on with no bound. feature_limit returns None here, which
+    # means "no bound" during trial, so it must not be read as an unset limit.
+    if gate_enabled() and workspace_access_state(workspace) == WORKSPACE_STATE_TRIAL:
+        return None
+
+    limit = feature_limit(workspace, code)
     requested = max(int(additional or 0), 0)
     counted = max(int(used or 0), 0)
+
+    # on by default and no number in the plan: nothing to hold the workspace to
+    if limit is None and feature_flag.on_by_default:
+        return None
+
     if limit is None:
         return {
             "error": FEATURE_LIMIT_UNSET_MESSAGE,
@@ -465,16 +571,16 @@ def project_limit_rejection(workspace, additional: int = 1) -> Optional[Dict[str
 
 
 def feature_gate_rejection(workspace, code: str, message: Optional[str] = None) -> Optional[Dict[str, Any]]:
-    """Error body for a refused boolean capability, or None when it may proceed.
+    """403 body when the workspace does not have this feature, or None when it does.
 
-    If the catalogue row is missing or inactive, it returns None (allowed),
-    preserving upgrade safety and backwards compatibility. If active, and not
-    granted by the plan or switched off by the workspace, it refuses with 403.
+    A missing catalogue row returns None (allowed), so an installation that never registered the
+    flag keeps behaving as it did before the gate existed. Otherwise ``has_feature`` decides:
+    the plan first, then the system default, then the workspace's own switch.
     """
     if workspace is None:
         return None
 
-    feature_flag = FeatureFlag.objects.filter(code=code, is_active=True).first()
+    feature_flag = FeatureFlag.objects.filter(code=code).first()
     if feature_flag is None:
         return None
 
@@ -485,6 +591,10 @@ def feature_gate_rejection(workspace, code: str, message: Optional[str] = None) 
         }
 
     return None
+
+
+def external_notification_channels_rejection(workspace) -> Optional[Dict[str, Any]]:
+    return feature_gate_rejection(workspace, EXTERNAL_NOTIFICATION_CHANNELS_FLAG_CODE)
 
 
 def project_manager_role_rejection(workspace) -> Optional[Dict[str, Any]]:
@@ -664,26 +774,27 @@ def time_tracking_rejection(workspace) -> Optional[Dict[str, Any]]:
 
 
 def grantable_feature_codes(workspace) -> List[str]:
-    """Feature codes the current plan allows the workspace to switch on."""
+    """Feature codes this workspace may use: the plan's answer, else the system default."""
     plan = resolve_workspace_plan(workspace)
-    if plan is None:
-        return []
-
-    return list(
-        FeatureFlag.objects.filter(is_active=True, plan_grants__plan=plan, plan_grants__is_enabled=True)
-        .order_by("category", "code")
-        .distinct()
-        .values_list("code", flat=True)
+    said = (
+        dict(PlanFeatureFlag.objects.filter(plan=plan).values_list("feature_flag_id", "is_enabled"))
+        if plan is not None
+        else {}
     )
+    return [
+        flag.code for flag in FeatureFlag.objects.order_by("category", "code") if said.get(flag.id, flag.on_by_default)
+    ]
 
 
 def get_feature_flag_rows(workspace) -> List[Dict[str, Any]]:
-    """Every active feature flag with this workspace's access state."""
+    """Every feature flag with this workspace's access state."""
+    # During trial every feature is on, so the rows must say so too, or the UI hides what the API allows.
+    in_trial = gate_enabled() and workspace_access_state(workspace) == WORKSPACE_STATE_TRIAL
     grantable = set(grantable_feature_codes(workspace))
-    enabled_codes = set(
-        WorkspaceFeatureFlag.objects.filter(
-            workspace=workspace, is_enabled=True, feature_flag__is_active=True
-        ).values_list("feature_flag__code", flat=True)
+    switched_off = set(
+        WorkspaceFeatureFlag.objects.filter(workspace=workspace, is_enabled=False).values_list(
+            "feature_flag__code", flat=True
+        )
     )
 
     return [
@@ -693,10 +804,10 @@ def get_feature_flag_rows(workspace) -> List[Dict[str, Any]]:
             "description": feature_flag.description,
             "category": feature_flag.category,
             "is_public": feature_flag.is_public,
-            "has_access": feature_flag.code in grantable,
-            "is_enabled": feature_flag.code in enabled_codes,
+            "has_access": in_trial or feature_flag.code in grantable,
+            "is_enabled": in_trial or (feature_flag.code in grantable and feature_flag.code not in switched_off),
         }
-        for feature_flag in FeatureFlag.objects.filter(is_active=True).order_by("category", "code")
+        for feature_flag in FeatureFlag.objects.order_by("category", "code")
     ]
 
 
@@ -705,8 +816,20 @@ def get_workspace_entitlement(workspace) -> Dict[str, Any]:
     plan = resolve_workspace_plan(workspace)
     seat_limit = get_seat_limit(workspace)
     seats_used = get_seat_usage(workspace)
+    queued = queued_workspace_subscription(workspace)
+    current = current_workspace_subscription(workspace)
 
     return {
+        "scheduled_plan": (
+            {
+                "code": queued.plan.code,
+                "name": queued.plan.name,
+                "seats": queued.seats,
+                "starts_at": queued.starts_at.isoformat(),
+            }
+            if queued is not None
+            else None
+        ),
         "plan": (
             {
                 "code": plan.code,
@@ -721,10 +844,8 @@ def get_workspace_entitlement(workspace) -> Dict[str, Any]:
         "seat_limit": seat_limit,
         "seats_used": seats_used,
         "seats_remaining": None if seat_limit is None else max(0, seat_limit - seats_used),
-        "subscription_ends_at": (
-            current.ends_at.isoformat()
-            if (current := current_workspace_subscription(workspace)) is not None and current.ends_at
-            else None
-        ),
+        "subscription_ends_at": current.ends_at.isoformat() if current is not None and current.ends_at else None,
+        # the term the running period was bought for, so checkout can start from it
+        "subscription_months": current.months if current is not None else None,
         "feature_flags": get_feature_flag_rows(workspace),
     }

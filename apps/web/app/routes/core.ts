@@ -15,6 +15,9 @@ export const coreRoutes: RouteConfigEntry[] = [
   // Home - Sign In
   layout("./(home)/layout.tsx", [index("./(home)/page.tsx")]),
 
+  // Plans, comparison and cart for visitors (no sign-in).
+  layout("./(all)/pricing/layout.tsx", [route("pricing", "./(all)/pricing/page.tsx")]),
+
   // Scratch route for eyeballing the calendar pickers without signing in.
   route("persian-preview", "./routes/persian-preview/page.tsx"),
 
@@ -327,6 +330,10 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(
             ":workspaceSlug/settings/exports",
             "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/exports/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/settings/workflow",
+            "./(all)/[workspaceSlug]/(settings)/settings/(workspace)/workflow/page.tsx"
           ),
           route(
             ":workspaceSlug/settings/webhooks",

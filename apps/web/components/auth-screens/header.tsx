@@ -15,15 +15,15 @@ import { useInstance } from "@/hooks/store/use-instance";
 
 const authContentMap = {
   [EAuthModes.SIGN_IN]: {
-    pageTitle: "Sign up",
+    pageTitle: "auth_flow.header.sign_up",
     text: "auth.common.new_to_plane",
-    linkText: "Sign up",
+    linkText: "auth_flow.header.sign_up",
     linkHref: "/sign-up",
   },
   [EAuthModes.SIGN_UP]: {
-    pageTitle: "Sign in",
+    pageTitle: "auth_flow.header.sign_in",
     text: "auth.common.already_have_an_account",
-    linkText: "Sign in",
+    linkText: "auth_flow.header.sign_in",
     linkHref: "/sign-in",
   },
 };
@@ -43,17 +43,22 @@ export const AuthHeader = observer(function AuthHeader({ type }: AuthHeaderProps
     <AuthHeaderBase
       pageTitle={t(authContentMap[type].pageTitle)}
       additionalAction={
-        enableSignUpConfig && (
-          <div className="flex flex-col items-end text-center text-body-xs-medium text-tertiary sm:flex-row sm:items-center sm:gap-2">
-            <span className="text-body-sm-regular text-tertiary">{t(authContentMap[type].text)}</span>
-            <Link
-              href={authContentMap[type].linkHref}
-              className="text-body-sm-semibold text-accent-primary hover:underline"
-            >
-              {t(authContentMap[type].linkText)}
-            </Link>
-          </div>
-        )
+        <div className="flex items-center gap-4">
+          <Link href="/pricing" className="text-body-sm-semibold text-accent-primary hover:underline">
+            {t("auth.common.plans_and_pricing")}
+          </Link>
+          {enableSignUpConfig && (
+            <div className="flex flex-col items-end text-center text-body-xs-medium text-tertiary sm:flex-row sm:items-center sm:gap-2">
+              <span className="text-body-sm-regular text-tertiary">{t(authContentMap[type].text)}</span>
+              <Link
+                href={authContentMap[type].linkHref}
+                className="text-body-sm-semibold text-accent-primary hover:underline"
+              >
+                {t(authContentMap[type].linkText)}
+              </Link>
+            </div>
+          )}
+        </div>
       }
     />
   );

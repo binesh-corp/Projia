@@ -17,7 +17,7 @@ from rest_framework.exceptions import APIException, PermissionDenied
 from plane.billing.services.entitlements import project_manager_role_rejection
 from plane.db.models import Project, ProjectMember, WorkspaceMember
 from plane.db.models.project import ROLE
-from plane.utils.access_policy import Capability, effective_allowed
+from plane.utils.access_policy import CAPABILITIES, Capability, effective_allowed, effective_map
 from plane.utils.error_codes import ERROR_CODES
 
 # Everyone who may work in a project; guests only read and report.
@@ -103,9 +103,7 @@ def _is_restricted_guest(user, project) -> bool:
     """A guest who sees only the work items they created (guest view-all is off)."""
     return (
         not project.guest_view_all_features
-        and ProjectMember.objects.filter(
-            project=project, member=user, role=ROLE.GUEST.value, is_active=True
-        ).exists()
+        and ProjectMember.objects.filter(project=project, member=user, role=ROLE.GUEST.value, is_active=True).exists()
     )
 
 
@@ -119,9 +117,27 @@ def has_project_capability(user, project, capability: str) -> bool:
     role = project_role(user, project.pk)
     if role is None:
         return False
-    if role == ROLE.GUEST.value and capability != Capability.INTAKE_WITHDRAW_OWN and _is_restricted_guest(user, project):
+    if (
+        role == ROLE.GUEST.value
+        and capability != Capability.INTAKE_WITHDRAW_OWN
+        and _is_restricted_guest(user, project)
+    ):
         return False
     return effective_allowed(project.workspace, capability, role, manager_role_enabled(project.workspace))
+
+
+def project_capability_map(user, project) -> dict:
+    """``has_project_capability`` for every configurable capability at once, for the web app."""
+    role = project_role(user, project.pk)
+    if role is None:
+        return dict.fromkeys(CAPABILITIES, False)
+    answers = effective_map(project.workspace, role, manager_role_enabled(project.workspace))
+    if role == ROLE.GUEST.value and _is_restricted_guest(user, project):
+        return {
+            capability: allowed and capability == Capability.INTAKE_WITHDRAW_OWN
+            for capability, allowed in answers.items()
+        }
+    return answers
 
 
 def has_workspace_capability(user, workspace, capability: str) -> bool:
@@ -147,10 +163,10 @@ def require_manager(user, project, capability: str = Capability.WORK_ITEM_CANCEL
         raise ProjectManagerRequired()
 
 
-def require_delete_rights(user, project, obj) -> None:
+def require_delete_rights(user, project, obj, capability: str = Capability.WORK_ITEM_DELETE) -> None:
     """Managers and admins delete. Without the role in the plan, whoever created it may too."""
     if manager_role_enabled(project.workspace):
-        if not has_project_capability(user, project, Capability.WORK_ITEM_DELETE):
+        if not has_project_capability(user, project, capability):
             raise ProjectManagerRequired()
     elif project_role(user, project.pk) != ROLE.ADMIN.value and obj.created_by_id != user.pk:
         raise PermissionDenied("Only admin or creator can delete this")
@@ -172,6 +188,26 @@ def require_project_admin(user, project_id) -> None:
         return
     if project_role(user, project.pk) != ROLE.ADMIN.value:
         raise PermissionDenied("Only a project admin can do this")
+
+
+def require_estimate_admin(user, project_id) -> None:
+    """Estimate systems are the admin's while the plan has the manager role, unless the matrix says more."""
+    project = _project(project_id)
+    if project is None or not manager_role_enabled(project.workspace):
+        return
+    if not has_project_capability(user, project, Capability.ESTIMATE_MANAGE):
+        raise PermissionDenied("Only a project admin can do this")
+
+
+def require_lower_roles(user, project, roles) -> None:
+    """Someone managing members without being admin hands out and removes only roles below their own."""
+    own = project_role(user, project.pk)
+    if own == ROLE.ADMIN.value:
+        return
+    if own == ROLE.MANAGER.value and not manager_role_enabled(project.workspace):
+        own = ROLE.MEMBER.value
+    if own is None or any(role is None or int(role) >= own for role in roles):
+        raise PermissionDenied("You can only manage members with a role below your own")
 
 
 def require_creator_or_manager(user, project, obj) -> None:
@@ -239,9 +275,12 @@ __all__ = [
     "guard_work_item_changes",
     "is_project_manager",
     "manager_role_enabled",
+    "project_capability_map",
     "project_role",
     "require_creator_or_manager",
     "require_delete_rights",
+    "require_estimate_admin",
+    "require_lower_roles",
     "require_manager",
     "require_project_admin",
 ]

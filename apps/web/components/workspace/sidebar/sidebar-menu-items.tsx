@@ -25,6 +25,8 @@ import { useTranslation } from "@plane/i18n";
 // components
 import { COMPANY_DASHBOARD_FLAG_CODE } from "@/components/company-dashboard/access";
 import { hasYourWorkMenuItem, useHomeTabsAccess, useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
+import { ANALYTICS_FLAG_CODE, isAnalyticsEntryShown } from "@/components/analytics/analytics-access";
+import { ANALYTIC_FLAG_CODE } from "@/components/analytics/overview/task-report/use-analytic-access";
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import useLocalStorage from "@/hooks/use-local-storage";
@@ -33,6 +35,7 @@ import {
   useWorkspaceNavigationPreferences,
 } from "@/hooks/use-navigation-preferences";
 import { SidebarItemBase } from "./sidebar-item";
+import { useCanInviteToWorkspace } from "@/hooks/use-can-invite-to-workspace";
 
 type TSidebarMenuItemsProps = {
   // Static links (Home, Inbox, Your work, ...). The Modern Home hub shows these without the Workspace group.
@@ -56,6 +59,7 @@ const WorkspaceActionItems = observer(function WorkspaceActionItems() {
   const { allowPermissions } = useUserPermissions();
   // derived values
   const slug = workspaceSlug?.toString() || "";
+  const canInvite = useCanInviteToWorkspace(slug || undefined);
   const isMembersPath = pathname.startsWith(`/${slug}/settings/members`);
   const isSettingsPath = pathname.startsWith(`/${slug}/settings`) && !isMembersPath;
   const actions = [
@@ -76,7 +80,7 @@ const WorkspaceActionItems = observer(function WorkspaceActionItems() {
       label: t("project_settings.members.invite_members.title"),
       href: `/${slug}/settings/members/`,
       icon: <UserPlusOutline className="size-4 flex-shrink-0" />,
-      canShow: allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE, slug),
+      canShow: canInvite,
       isActive: isMembersPath,
     },
   ];
@@ -121,6 +125,10 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
     workspaceSlug?.toString(),
     COMPANY_DASHBOARD_FLAG_CODE
   );
+
+  const { allowed: isChartsAllowed } = useWorkspaceFeatureAccess(workspaceSlug?.toString(), ANALYTICS_FLAG_CODE);
+  const { allowed: isTaskReportAllowed } = useWorkspaceFeatureAccess(workspaceSlug?.toString(), ANALYTIC_FLAG_CODE);
+  const showAnalytics = isAnalyticsEntryShown(isChartsAllowed, isTaskReportAllowed);
 
   const toggleListDisclosure = (isOpen: boolean) => {
     toggleWorkspaceMenu(isOpen);
@@ -186,15 +194,17 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
 
   const sortedNavigationItems = useMemo(
     () =>
-      // oxlint-disable-next-line oxc/no-map-spread
-      WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS.map((item) => {
-        const preference = workspacePreferences.items[item.key];
-        return {
-          ...item,
-          sort_order: preference ? preference.sort_order : 0,
-        };
-      }).sort((a, b) => a.sort_order - b.sort_order),
-    [workspacePreferences]
+      WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS.filter((item) => item.key !== "analytics" || showAnalytics)
+        // oxlint-disable-next-line oxc/no-map-spread
+        .map((item) => {
+          const preference = workspacePreferences.items[item.key];
+          return {
+            ...item,
+            sort_order: preference ? preference.sort_order : 0,
+          };
+        })
+        .sort((a, b) => a.sort_order - b.sort_order),
+    [workspacePreferences, showAnalytics]
   );
 
   return (

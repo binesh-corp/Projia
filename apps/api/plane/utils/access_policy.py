@@ -24,6 +24,16 @@ class Capability:
     WORKSPACE_INVITE = "workspace.invite"
     WORKSPACE_THEME_MANAGE = "workspace.theme.manage"
     PAGE_DELETE = "page.delete"
+    CYCLE_DELETE = "cycle.delete"
+    MODULE_DELETE = "module.delete"
+    WORK_ITEM_ARCHIVE = "work_item.archive"
+    PAGE_CREATE = "page.create"
+    LABEL_MANAGE = "label.manage"
+    STATE_MANAGE = "state.manage"
+    ESTIMATE_MANAGE = "estimate.manage"
+    PROJECT_MEMBERS_MANAGE = "project.members.manage"
+    TEAM_MANAGE = "team.manage"
+    DATA_EXPORT = "data.export"
 
 
 CAPABILITIES = (
@@ -37,6 +47,16 @@ CAPABILITIES = (
     Capability.WORKSPACE_INVITE,
     Capability.WORKSPACE_THEME_MANAGE,
     Capability.PAGE_DELETE,
+    Capability.CYCLE_DELETE,
+    Capability.MODULE_DELETE,
+    Capability.WORK_ITEM_ARCHIVE,
+    Capability.PAGE_CREATE,
+    Capability.LABEL_MANAGE,
+    Capability.STATE_MANAGE,
+    Capability.ESTIMATE_MANAGE,
+    Capability.PROJECT_MEMBERS_MANAGE,
+    Capability.TEAM_MANAGE,
+    Capability.DATA_EXPORT,
 )
 
 _ADMIN = ROLE.ADMIN.value
@@ -65,6 +85,16 @@ BASELINE = {
     # Excess today (member may change workspace themes); kept as baseline, owner decides.
     Capability.WORKSPACE_THEME_MANAGE: _row(True, True, True, False),
     Capability.PAGE_DELETE: _row(True, False, False, False),
+    Capability.CYCLE_DELETE: _row(True, True, False, False),
+    Capability.MODULE_DELETE: _row(True, True, False, False),
+    Capability.WORK_ITEM_ARCHIVE: _row(True, True, True, False),
+    Capability.PAGE_CREATE: _row(True, True, True, False),
+    Capability.LABEL_MANAGE: _row(True, False, False, False),
+    Capability.STATE_MANAGE: _row(True, False, False, False),
+    Capability.ESTIMATE_MANAGE: _row(True, False, False, False),
+    Capability.PROJECT_MEMBERS_MANAGE: _row(True, False, False, False),
+    Capability.TEAM_MANAGE: _row(True, False, False, False),
+    Capability.DATA_EXPORT: _row(True, True, True, False),
 }
 
 
@@ -129,7 +159,8 @@ def instance_ceiling(capability: str, role: int) -> bool:
     """The instance value for one role: the stored row, or the baseline when none is stored."""
     from plane.db.models import InstanceAccessPolicy
 
-    stored = InstanceAccessPolicy.objects.filter(capability=capability, role=role).values_list("allowed", flat=True).first()
+    policies = InstanceAccessPolicy.objects.filter(capability=capability, role=role)
+    stored = policies.values_list("allowed", flat=True).first()
     if stored is None:
         return baseline_allowed(capability, role)
     return bool(stored)

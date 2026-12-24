@@ -9,88 +9,45 @@ import { Link, useLocation } from "react-router";
 // plane imports
 import { cn } from "@plane/utils";
 import { PageWrapper } from "@/components/common/page-wrapper";
-
-type TBillingTab = { href: string; label: string };
-type TBillingTabGroup = { label: string; tabs: TBillingTab[] };
-
-/**
- * Billing tabs grouped by what the operator is doing: read reports, handle money operations,
- * manage plans and access, or configure product behaviour.
- */
-const BILLING_TAB_GROUPS: TBillingTabGroup[] = [
-  {
-    label: "گزارش",
-    tabs: [{ href: "/billing/analytics/", label: "آمار و تحلیل درآمد" }],
-  },
-  {
-    label: "عملیات مالی",
-    tabs: [
-      { href: "/billing/transactions/", label: "تراکنش‌ها و فاکتورها" },
-      { href: "/billing/payment-queue/", label: "صف پرداخت‌های مبهم" },
-      { href: "/billing/access-log/", label: "رد دسترسی‌ها" },
-      { href: "/billing/sms-report/", label: "گزارش هزینهٔ پیامک" },
-    ],
-  },
-  {
-    label: "پلن و دسترسی",
-    tabs: [
-      { href: "/billing/plans/", label: "پلن‌های مالی" },
-      { href: "/billing/workspaces/", label: "ورک‌اسپیس‌ها" },
-      { href: "/billing/feature-flags/", label: "پرچم‌های قابلیت" },
-      { href: "/billing/gateways/", label: "درگاه‌های پرداخت" },
-      { href: "/billing/routing/", label: "انتخاب درگاه" },
-    ],
-  },
-  {
-    label: "پیکربندی محصول",
-    tabs: [{ href: "/billing/workflow/", label: "گردش کار" }],
-  },
-];
+import { useAdminLanguage } from "@/hooks/use-admin-language";
+import { isPlansAccessPath, tabsFor } from "@/lib/admin-nav";
 
 /** Billing routes are registered with a trailing slash, so compare both sides without one. */
 const normalizePath = (path: string) => path.replace(/\/+$/, "") || "/";
 
 /**
- * Secondary navigation shared by every billing page. The parent dashboard layout already
- * renders the instance sidebar, so billing only owns its own tab strip.
+ * Secondary navigation shared by the billing pages and the plans and access pages; the address says
+ * which tabs to show. The parent dashboard layout already renders the instance sidebar.
  */
-export function BillingNav() {
+function BillingNav() {
   const { pathname } = useLocation();
+  const { t } = useAdminLanguage();
   const currentPath = normalizePath(pathname);
 
   return (
     <nav
-      aria-label="ناوبری درگاه پرداخت"
-      className="flex flex-wrap items-start gap-x-6 gap-y-3 border-b border-subtle pb-3"
+      aria-label={t(isPlansAccessPath(pathname) ? "menu.plans_access" : "billing.nav.aria")}
+      className="flex flex-wrap items-center gap-1 border-b border-subtle pb-3"
     >
-      {BILLING_TAB_GROUPS.map((group) => (
-        <div key={group.label} className="flex flex-col gap-1">
-          <span className="px-3 text-13 text-tertiary">{group.label}</span>
-          <div className="flex flex-wrap items-center gap-1">
-            {group.tabs.map((tab) => {
-              // The detail route lives underneath the list route, so the workspaces tab
-              // stays current while an operator is looking at one tenant.
-              const isActive =
-                currentPath === normalizePath(tab.href) ||
-                (tab.href === "/billing/workspaces/" && currentPath.startsWith("/billing/workspaces/"));
+      {tabsFor(pathname).map((tab) => {
+        // a detail route lives under its list route, so that tab stays current
+        const tabPath = normalizePath(tab.href);
+        const isActive = currentPath === tabPath || currentPath.startsWith(`${tabPath}/`);
 
-              return (
-                <Link
-                  key={tab.href}
-                  to={tab.href}
-                  aria-current={isActive ? "page" : undefined}
-                  className={cn("rounded-custom px-3 py-1.5 text-body-sm-regular transition-colors", {
-                    "bg-accent-subtle text-accent-primary": isActive,
-                    "text-secondary hover:bg-layer-2 hover:text-primary": !isActive,
-                  })}
-                >
-                  {tab.label}
-                </Link>
-              );
+        return (
+          <Link
+            key={tab.href}
+            to={tab.href}
+            aria-current={isActive ? "page" : undefined}
+            className={cn("rounded-custom px-3 py-1.5 text-body-sm-regular transition-colors", {
+              "bg-accent-subtle text-accent-primary": isActive,
+              "text-secondary hover:bg-layer-2 hover:text-primary": !isActive,
             })}
-          </div>
-        </div>
-      ))}
+          >
+            {t(tab.labelKey)}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -104,13 +61,17 @@ type TBillingRTLFrameProps = {
 
 /**
  * Renders a billing page through the shared admin page wrapper so width, spacing, header box and
- * scroll area match the rest of the panel. The right to left cover stays outside the wrapper
- * because the shared wrapper never changes document direction.
+ * scroll area match the rest of the panel. The section tabs take the first row and the title of
+ * the open tab the second. The direction follows the admin language: right to
+ * left for Persian, left to right for English. The shared wrapper never changes direction itself.
  */
 export function BillingRTLFrame({ actions, children, description, title }: TBillingRTLFrameProps) {
+  const { dir, language } = useAdminLanguage();
+  const { pathname } = useLocation();
+  const topNav = tabsFor(pathname).length > 0 ? <BillingNav /> : undefined;
   return (
-    <div dir="rtl" className="h-full w-full">
-      <PageWrapper header={{ title, description, actions }}>
+    <div dir={dir} lang={language} className="h-full w-full">
+      <PageWrapper topNav={topNav} header={{ title, description, actions }}>
         <div className="flex flex-col gap-6">{children}</div>
       </PageWrapper>
     </div>

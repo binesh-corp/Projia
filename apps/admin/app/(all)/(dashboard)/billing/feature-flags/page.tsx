@@ -10,17 +10,21 @@ import { BillingService, BILLING_FEATURE_FLAGS } from "@plane/services";
 import type { TFeatureFlag, TBillingLimitType } from "@plane/types";
 import { Badge } from "@makeplane/propel/components/badge";
 import { Switch } from "@makeplane/propel/components/switch";
+import type { TAdminMessageKey } from "@/i18n/admin-messages";
 
-import { BillingEmptyState, BillingNav, BillingRTLFrame, BillingSection } from "../components/billing-layout";
+import { BillingEmptyState, BillingRTLFrame, BillingSection } from "../components/billing-layout";
+import { useBillingFormat } from "../use-billing-format";
+import { isOnByDefault } from "@/lib/feature-flags";
 import { getErrorMessage } from "../utils";
 
-const LIMIT_TYPE_LABELS: Record<TBillingLimitType, string> = {
-  boolean: "روشن یا خاموش",
-  number: "محدودیت عددی",
-  unlimited: "نامحدود",
+const LIMIT_TYPE_LABEL_KEYS: Record<TBillingLimitType, TAdminMessageKey> = {
+  boolean: "featureflags.limit.boolean",
+  number: "featureflags.limit.number",
+  unlimited: "featureflags.limit.unlimited",
 };
 
 export default function BillingFeatureFlagsPage() {
+  const { t } = useBillingFormat();
   const { data, error, isLoading, mutate } = useSWR(BILLING_FEATURE_FLAGS({}), () => BillingService.featureFlags({}));
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
@@ -53,40 +57,35 @@ export default function BillingFeatureFlagsPage() {
     return map;
   }, [flags]);
 
+  const pageTitle = t("featureflags.title");
+  const pageDescription = t("featureflags.description");
+
   if (isLoading) {
     return (
-      <BillingRTLFrame title="پرچم‌های قابلیت" description="کاتالوگ تمام پرچم‌های قابلیت تعریف‌شده در سیستم.">
-        <BillingNav />
-        <BillingEmptyState message="در حال بارگذاری پرچم‌های قابلیت…" />
+      <BillingRTLFrame title={pageTitle} description={pageDescription}>
+        <BillingEmptyState message={t("featureflags.loading")} />
       </BillingRTLFrame>
     );
   }
 
   if (error) {
     return (
-      <BillingRTLFrame title="پرچم‌های قابلیت" description="کاتالوگ تمام پرچم‌های قابلیت تعریف‌شده در سیستم.">
-        <BillingNav />
-        <BillingEmptyState message={getErrorMessage(error, "بارگذاری پرچم‌های قابلیت ناموفق بود.")} />
+      <BillingRTLFrame title={pageTitle} description={pageDescription}>
+        <BillingEmptyState message={getErrorMessage(error, t("featureflags.load_failed"))} />
       </BillingRTLFrame>
     );
   }
 
   if (flags.length === 0) {
     return (
-      <BillingRTLFrame title="پرچم‌های قابلیت" description="کاتالوگ تمام پرچم‌های قابلیت تعریف‌شده در سیستم.">
-        <BillingNav />
-        <BillingEmptyState message="پرچم قابلیتی تعریف نشده است." />
+      <BillingRTLFrame title={pageTitle} description={pageDescription}>
+        <BillingEmptyState message={t("featureflags.empty")} />
       </BillingRTLFrame>
     );
   }
 
   return (
-    <BillingRTLFrame
-      title="پرچم‌های قابلیت"
-      description="کاتالوگ تمام پرچم‌های قابلیت تعریف‌شده در سیستم. پرچم‌های غیرفعال(outline) بدون کنترل نمایش داده می‌شوند."
-    >
-      <BillingNav />
-
+    <BillingRTLFrame title={pageTitle} description={pageDescription}>
       {Array.from(categories.entries()).map(([category, categoryFlags]) => (
         <BillingSection key={category} title={category}>
           <ul className="flex flex-col gap-2" role="list">
@@ -94,7 +93,8 @@ export default function BillingFeatureFlagsPage() {
               <li
                 key={flag.id}
                 className={
-                  "rounded-custom flex flex-col gap-2 border border-subtle p-3 " + (flag.is_active ? "" : "opacity-50")
+                  "rounded-custom flex flex-col gap-2 border border-subtle p-3 " +
+                  (isOnByDefault(flag) ? "" : "opacity-50")
                 }
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -104,18 +104,22 @@ export default function BillingFeatureFlagsPage() {
                     {flag.description && <span className="truncate text-11 text-tertiary">{flag.description}</span>}
                   </div>
                   <div className="flex items-center gap-3">
-                    <Badge size="xs" variant="info" label={LIMIT_TYPE_LABELS[flag.limit_type]} />
+                    <Badge size="xs" variant="info" label={t(LIMIT_TYPE_LABEL_KEYS[flag.limit_type])} />
                     {flag.limit_type === "number" && flag.unit_label && (
-                      <span className="text-12 text-tertiary">واحد: {flag.unit_label}</span>
+                      <span className="text-12 text-tertiary">
+                        {t("featureflags.unit", { value: flag.unit_label })}
+                      </span>
                     )}
                     <div className="flex items-center gap-1.5 border-r border-subtle pr-3">
-                      <span className="text-12 text-tertiary">{flag.is_active ? "فعال در سیستم" : "غیرفعال"}</span>
+                      <span className="text-12 text-tertiary">
+                        {isOnByDefault(flag) ? t("featureflags.default_on") : t("featureflags.default_off")}
+                      </span>
                       <Switch
                         size="sm"
-                        checked={flag.is_active}
+                        checked={isOnByDefault(flag)}
                         disabled={updatingId === flag.id}
                         onCheckedChange={() => handleToggleActive(flag)}
-                        aria-label={`وضعیت ${flag.name}`}
+                        aria-label={t("featureflags.aria", { name: flag.name })}
                       />
                     </div>
                   </div>
