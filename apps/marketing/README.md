@@ -36,7 +36,7 @@ deliberate change: the approved reference is a class with React's model (`state`
 timed scenes and one shared data source, and React is the lowest-risk way to carry it over exactly. No animation,
 UI, chart or translation library is used.
 
-The build has three steps: the client bundle, a server bundle of the same page, and `scripts/prerender.mjs`, which
+The build has three steps: the client bundle, a server bundle of the same page, and `tools/prerender.mjs`, which
 writes the seven pages, `sitemap.xml` and `robots.txt`. The browser then takes over the markup with `hydrateRoot`.
 
 ## Structure
@@ -54,7 +54,7 @@ src/lib/format.ts       numbers, hours, money and dates in each language
 src/lib/stage.ts        where the six cards sit in each view
 src/lib/chat.ts, people.ts, links.ts, util.ts
 src/styles.css          all styles
-scripts/og.html         source of public/og.jpg
+tools/og.html         source of public/og.jpg
 tests/                  text, values, layout, motion and pages
 ```
 
@@ -106,7 +106,7 @@ them the family names and weights of the reference. Only the Chinese page links 
 `public/fonts/vazirmatn` with its OFL licence, and a browser fetches it only for Persian or Arabic text. The two
 people in the "own language" section use it on every page.
 
-`public/og.jpg` is a screenshot of `scripts/og.html` at 1200×630. Take it again when the English headline changes, and
+`public/og.jpg` is a screenshot of `tools/og.html` at 1200×630. Take it again when the English headline changes, and
 keep it under 300 KB.
 
 ## License

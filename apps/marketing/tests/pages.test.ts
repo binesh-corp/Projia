@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { LOCALES, renderPage, renderSitemap } from "../src/entry-server";
 import { LANGS } from "../src/i18n";
 
-/* The build runs this same function on the same template; scripts/prerender.mjs only adds asset links. */
+/* The build runs this same function on the same template; tools/prerender.mjs only adds asset links. */
 const template = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const escape = (x: string) => x.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 const url = { en: "/", fa: "/fa/", ar: "/ar/", fr: "/fr/", ru: "/ru/", tr: "/tr/", zh: "/zh/" };

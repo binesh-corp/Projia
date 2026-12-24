@@ -33,7 +33,7 @@ function fontFaces(): Plugin {
   };
 }
 
-/** Renders the pages on request in `pnpm dev`, the way scripts/prerender.mjs does for the build. */
+/** Renders the pages on request in `pnpm dev`, the way tools/prerender.mjs does for the build. */
 function devPages(): Plugin {
   return {
     name: "projia-dev-pages",
