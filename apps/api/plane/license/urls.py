@@ -5,6 +5,8 @@
 from django.urls import path
 
 from plane.license.api.views import (
+    ContactFormEndpoint,
+    ContactMessageEndpoint,
     EmailCredentialCheckEndpoint,
     NotificationChannelCredentialCheckEndpoint,
     InstanceAdminEndpoint,
@@ -102,6 +104,9 @@ urlpatterns = [
         name="instance-workspace-availability",
     ),
     path("workspaces/", InstanceWorkSpaceEndpoint.as_view(), name="instance-workspace"),
+    path("contact/", ContactFormEndpoint.as_view(), name="contact-form"),
+    path("contact-messages/", ContactMessageEndpoint.as_view(), name="instance-contact-messages"),
+    path("contact-messages/<uuid:pk>/", ContactMessageEndpoint.as_view(), name="instance-contact-message"),
     path("workflow-rules/", WorkflowRuleEndpoint.as_view(), name="instance-workflow-rules"),
     path("workflow-rules/runs/", WorkflowRunEndpoint.as_view(), name="instance-workflow-runs"),
     path("workflow-rules/<uuid:pk>/", WorkflowRuleDetailEndpoint.as_view(), name="instance-workflow-rule"),

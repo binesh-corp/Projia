@@ -34,3 +34,6 @@ from .workflow_rule import (
     WorkflowRuleEndpoint,
     WorkflowRunEndpoint,
 )
+
+
+from .contact import ContactFormEndpoint, ContactMessageEndpoint
