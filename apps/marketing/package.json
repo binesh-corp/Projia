@@ -7,10 +7,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 3003 --strictPort",
-    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist/.server && node scripts/prerender.mjs",
     "preview": "vite preview --port 3003 --strictPort",
     "test": "vitest run",
-    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist dist-ssr",
+    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
     "check:lint": "oxlint .",
     "check:types": "tsc --noEmit",
     "check:format": "oxfmt --check src scripts tests index.html vite.config.ts vitest.config.ts tsconfig.json package.json README.md",
