@@ -1481,9 +1481,6 @@ body {
   padding-block: 36px;
   font-size: 15px;
 }
-.foot p {
-  margin-inline-start: auto;
-}
 /* Chat */
 .chat {
   min-height: 470px;
@@ -2162,9 +2159,6 @@ body {
   }
   .wk {
     gap: 5px;
-  }
-  .foot p {
-    margin: 0;
   }
 }
 /* On a phone held sideways two bars would hide the page, so only the menu stays. */

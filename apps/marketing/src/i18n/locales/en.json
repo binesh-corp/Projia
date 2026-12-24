@@ -168,7 +168,6 @@
       "The task assistant turns a request into planned tasks. The reporting assistant writes the status of a project. The supervisor checks results against what was agreed, and the agent does a task and hands in the result for your approval."
     ],
     "end": "Bring one project. See the difference in a day.",
-    "credit": "Built on the open-source Plane platform, licensed under AGPL-3.0.",
     "also": "Also a good fit for architecture, events, content production and research.",
     "hH": "Know who has room and when to hire",
     "hP": "Put the hours your people have next to the hours the work needs. Drag the new work to see where there is room and where one more person would help. The decision stays yours.",

@@ -126,7 +126,8 @@ keep it under 300 KB.
 
 ## License
 
-The app is part of this AGPL-3.0 repository. The footer credits the open-source Plane platform; keep that line.
+The app is part of this AGPL-3.0 repository. At the PO's request the pages do not name
+the Plane platform. The license notices in the repository and the source link inside the product must stay.
 
 ## Changelist
 
@@ -147,6 +148,7 @@ Changed:
 
 Changed against the reference, at the PO's request:
 
+- The footer has no credit line for the Plane platform.
 - The price page is a page of this site, and the price links open it. The logo opens the front page.
 - The main menu stays on screen while the page scrolls, and the team switch sticks under it. In the reference only the
   team switch stayed.

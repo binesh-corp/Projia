@@ -168,7 +168,6 @@
       "Görev asistanı bir isteği planlı görevlere dönüştürür. Rapor asistanı projenin durumunu yazar. Denetçi sonuçları üzerinde anlaşılanla karşılaştırır, ajan ise görevi yapar ve sonucu onayınıza sunar."
     ],
     "end": "Bir proje getirin. Farkı bir günde görün.",
-    "credit": "Açık kaynaklı Plane platformu üzerine kuruludur, AGPL-3.0 lisanslıdır.",
     "also": "Mimarlık, etkinlik, içerik üretimi ve araştırma için de uygundur.",
     "hH": "Kimin yeri var, ne zaman işe almalı, bilin",
     "hP": "Ekibinizin sahip olduğu saatleri işin gerektirdiği saatlerin yanına koyun. Yeni işi sürükleyin, nerede boş yer olduğunu ve nerede bir kişiye daha ihtiyaç duyulduğunu görün. Karar sizindir.",

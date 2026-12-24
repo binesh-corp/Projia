@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { LOCALES, PRICING, renderPage, renderSitemap } from "../src/entry-server";
+import { LOCALES, PAGES, PRICING, renderPage, renderSitemap } from "../src/entry-server";
 import { LANGS } from "../src/i18n";
 
 /* The build runs this same function on the same template; tools/prerender.mjs only adds asset links. */
@@ -42,8 +42,11 @@ describe("built pages", () => {
     expect(html).toContain('data-page="pricing"');
     /* The menu leads back to the sections of the front page. */
     expect(html).toContain(`href="${url[lang]}#views"`);
-    expect(html).toContain(LOCALES[lang].ui.credit.replace(/'/g, "&#x27;"));
     expect(html).not.toMatch(/<!--page-|undefined|NaN/);
+  });
+
+  it.each(LANGS)("%s does not name the platform the product is built on", (lang) => {
+    for (const page of PAGES) expect(renderPage(template, lang, page)).not.toMatch(/\bPlane\b|AGPL/);
   });
 
   it("lists every page in the sitemap", () => {

@@ -20,7 +20,6 @@ export function Footer({ v }: { v: Chrome }) {
         <a href={`${v.home}#views`}>{v.u.nViews}</a>
         <a href={`${v.home}#dashboards`}>{v.u.nDash}</a>
         <a href={pagePath(v.lang, "pricing")}>{v.u.nPrice}</a>
-        <p>{v.u.credit}</p>
       </footer>
     </>
   );
