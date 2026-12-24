@@ -82,7 +82,7 @@ export function Pricing({ lang, locale, text }: PricingProps) {
         </section>
         {typeof data === "object" && choice && plan ? (
           <>
-            <section className="sec">
+            <section className="sec pr-first">
               <div className="wrap pr-plans">
                 {data.plans.map((p) => (
                   <PlanCard
@@ -130,7 +130,11 @@ export function Pricing({ lang, locale, text }: PricingProps) {
 }
 
 function PlanCard({ plan, f, on, pick }: { plan: Plan; f: Format; on: boolean; pick: () => void }) {
-  const free = plan.monthly_price_toman === 0 && plan.per_seat_price_toman === 0;
+  const base = plan.monthly_price_toman;
+  const seat = plan.per_seat_price_toman;
+  const free = base === 0 && seat === 0;
+  /* The price of a seat leads. A plan without one is sold for its base price alone. */
+  const unit = !seat ? f.p.month : plan.included_seats ? f.p.perExtra : f.p.perSeat;
   const best = Math.max(0, ...plan.terms.map((t) => t.discount_percent));
   const seats = plan.included_seats
     ? f.t(f.p.included, f.n(plan.included_seats), f.n(plan.max_seats))
@@ -146,13 +150,11 @@ function PlanCard({ plan, f, on, pick }: { plan: Plan; f: Format; on: boolean; p
         </p>
       )}
       <div>
-        <strong className="pr-price">{free ? f.p.free : f.n(plan.monthly_price_toman)}</strong>
-        {!free && <span className="pr-per">{f.p.month}</span>}
+        <strong className="pr-price">{free ? f.p.free : f.n(seat || base)}</strong>
+        {!free && <span className="pr-per">{unit}</span>}
       </div>
       <ul>
-        {plan.per_seat_price_toman > 0 && (
-          <li>{f.t(plan.included_seats ? f.p.perExtra : f.p.perSeat, f.n(plan.per_seat_price_toman))}</li>
-        )}
+        {seat > 0 && base > 0 && <li>{f.t(f.p.plusBase, f.n(base))}</li>}
         <li>{seats}</li>
         {!free && best > 0 && <li>{f.t(f.p.save, f.pct(best))}</li>}
         {plan.features.map((line) => (

@@ -98,6 +98,26 @@ describe("price page", () => {
     );
   });
 
+  it("leads with the price of a seat and names the base price under it", async () => {
+    await open();
+    const [basic, pro] = [...host.querySelectorAll(".pr-plan")];
+    expect(basic.querySelector(".pr-price")!.textContent).toBe("500,000");
+    /* One seat is part of its base price, so the seat price is for the others. */
+    expect(basic.querySelector(".pr-per")!.textContent).toBe("toman a month per extra seat");
+    expect(basic.querySelector("li")!.textContent).toBe("+ 2,000,000 toman a month base price");
+    expect(pro.querySelector(".pr-per")!.textContent).toBe("toman a month per seat");
+  });
+
+  it("leads with the base price of a plan that has no seat price", async () => {
+    const flat = { ...plan("flat", 1, 5), per_seat_price_toman: 0 };
+    const other = answer;
+    answer = (url) => (url.includes("/quote/") ? other(url) : { status: 200, body: { plans: [flat], comparison: [] } });
+    await open();
+    expect(host.querySelector(".pr-price")!.textContent).toBe("2,000,000");
+    expect(host.querySelector(".pr-per")!.textContent).toBe("toman a month");
+    expect(host.querySelector(".pr-plan ul")!.textContent).not.toContain("base price");
+  });
+
   it("follows plan, size and term, keeps them in the address and asks once for a dragged size", async () => {
     await open();
     act(() => button("Choose pro").click());
@@ -145,7 +165,7 @@ describe("price page", () => {
   it("shows the product's names and notes in Persian", async () => {
     await open("fa");
     expect(host.querySelector(".pr-shared li")!.textContent).toBe("گفتگوتوضیح");
-    expect(host.querySelector(".pr-price")!.textContent).toBe("۲٬۰۰۰٬۰۰۰");
+    expect(host.querySelector(".pr-price")!.textContent).toBe("۵۰۰٬۰۰۰");
   });
 
   it("offers another try after a failure, and says when prices are not published", async () => {
