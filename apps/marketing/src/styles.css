@@ -3,6 +3,7 @@ body {
   margin: 0;
 }
 .pj {
+  --bar: 76px;
   --ink: #0a1740;
   --soft: #46557a;
   --line: #dbe2f0;
@@ -104,7 +105,7 @@ body {
 }
 .sec {
   padding-block: clamp(64px, 7.6vw, 112px);
-  scroll-margin-top: 60px;
+  scroll-margin-top: calc(var(--bar) + 60px);
 }
 .lead {
   display: grid;
@@ -176,7 +177,13 @@ body {
   display: flex;
   align-items: center;
   gap: 28px;
-  padding-block: 16px;
+  height: var(--bar);
+}
+/* The main menu stays on screen; the team switch sticks right under it. */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 21;
 }
 .logo {
   display: flex;
@@ -203,7 +210,7 @@ body {
 }
 .strip {
   position: sticky;
-  top: 0;
+  top: var(--bar);
   z-index: 20;
   background: var(--s);
   transition: background 0.6s;
@@ -1768,6 +1775,9 @@ body {
   }
 }
 @media (max-width: 640px) {
+  .pj {
+    --bar: 60px;
+  }
   .pj .mo {
     position: sticky;
     inset-inline-end: -18px;
@@ -1849,6 +1859,12 @@ body {
   }
   .foot p {
     margin: 0;
+  }
+}
+/* On a phone held sideways two bars would hide the page, so only the menu stays. */
+@media (max-height: 480px) {
+  .strip {
+    position: static;
   }
 }
 @media (prefers-reduced-motion: reduce) {

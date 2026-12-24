@@ -130,6 +130,11 @@ Changed:
 - `public/og.jpg` has the new headline and colours.
 - Fonts: Plus Jakarta Sans, Vazirmatn and Noto Sans SC join Inter.
 
+Changed against the reference, at the PO's request:
+
+- The main menu stays on screen while the page scrolls, and the team switch sticks under it. In the reference only the
+  team switch stayed.
+
 Fixed against the reference, which compared with a state that was one update behind:
 
 - The motion button said "Play" while a scene was moving, after "Run it again" on a scene still in progress.
@@ -143,4 +148,4 @@ Removed:
 
 صفحهٔ قبلی فقط انگلیسی بود و محصول را با متن توضیح می‌داد. صفحهٔ جدید محصول را در حال کار نشان می‌دهد: بازدیدکننده نوع
 تیمش را انتخاب می‌کند و همهٔ صحنه‌ها پروژه‌ای شبیه پروژهٔ خودش می‌شوند. هفت زبان، هرکدام با آدرس خودش، برای موتور جستجو
-آماده‌اند. فرم لیست انتظار برداشته شد، چون حالا مسیر اصلی شروع آزمایش ۱۴روزه است.
+آماده‌اند. منوی اصلی هنگام اسکرول در دسترس می‌ماند. فرم لیست انتظار برداشته شد، چون حالا مسیر اصلی شروع آزمایش ۱۴روزه است.
