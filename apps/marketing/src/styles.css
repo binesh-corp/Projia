@@ -1481,6 +1481,127 @@ body {
   padding-block: 36px;
   font-size: 15px;
 }
+.foot address {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  font-style: normal;
+}
+/* Contact */
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+.contact-us {
+  display: grid;
+  gap: 18px;
+}
+.contact address {
+  display: grid;
+  gap: 4px;
+  margin-block-start: 14px;
+  font-style: normal;
+}
+.contact address span {
+  font-size: 15px;
+}
+.contact address strong {
+  max-width: 34ch;
+  font-weight: 600;
+}
+.pj .contact-phone {
+  justify-self: start;
+  margin-block-end: 18px;
+  color: inherit;
+  font: 700 clamp(24px, 2.6vw, 34px) / 1.4 var(--head);
+  text-decoration: none;
+}
+.pj .contact-phone:hover {
+  text-decoration: underline;
+}
+.contact-card {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 20px;
+  background: #fff;
+}
+.contact-field {
+  display: grid;
+  gap: 6px;
+}
+.contact-field label {
+  font-weight: 600;
+}
+.contact-opt {
+  color: #4a5878;
+  font-size: 14px;
+  font-weight: 400;
+}
+.pj .contact-field input,
+.pj .contact-field textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1px solid #8493b6;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+.pj .contact-field textarea {
+  resize: vertical;
+}
+/* Numbers and addresses are typed left to right, but start where the other fields do. */
+.pj[dir="rtl"] .contact-field input[dir="ltr"] {
+  text-align: right;
+}
+.pj .contact-field [aria-invalid="true"] {
+  border-color: #b3261e;
+}
+.pj .contact-error {
+  color: #b3261e;
+  font-size: 15px;
+}
+.contact-error:empty {
+  display: none;
+}
+.contact-trap {
+  position: absolute;
+  inset-block-start: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.pj .contact-send {
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 12px;
+  background: var(--act);
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+.pj .contact-send:hover {
+  background: #5b0cc7;
+}
+.pj .contact-send[aria-disabled="true"] {
+  cursor: progress;
+  opacity: 0.7;
+}
+.contact-done h3:focus {
+  outline: none;
+}
+@media (max-width: 900px) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 /* Chat */
 .chat {
   min-height: 470px;
@@ -1705,11 +1826,14 @@ body {
 .pj[dir="rtl"] .big button[aria-pressed="true"] {
   transform: translateX(-10px);
 }
-.pj:is([lang="fr"], [lang="ru"], [lang="tr"]) .top nav {
+.pj:is([lang="fr"], [lang="ru"], [lang="tr"], [lang="ar"]) .top nav {
   gap: 18px;
 }
-.pj:is([lang="fr"], [lang="ru"], [lang="tr"]) .top nav a {
+.pj:is([lang="fr"], [lang="ru"], [lang="tr"], [lang="ar"]) .top nav a {
   font-size: 14.5px;
+}
+.pj[lang="ru"] .top {
+  gap: 18px;
 }
 @keyframes layA {
   from {
@@ -1995,21 +2119,8 @@ body {
   min-height: 40vh;
   align-content: start;
 }
-@media (max-width: 1180px) {
-  .pj:not([lang="en"]) .top nav:not(.open) {
-    display: none;
-  }
-  .pj:not([lang="en"]) .burger {
-    display: grid;
-  }
-  .pj:not([lang="en"]) .langs {
-    margin-inline-start: auto;
-  }
-}
-@media (max-width: 900px) {
-  .pr-plans {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* Below this width the seven links no longer fit on one line. */
+@media (max-width: 1279px) {
   .top nav:not(.open) {
     display: none;
   }
@@ -2018,6 +2129,11 @@ body {
   }
   .top .langs {
     margin-inline-start: auto;
+  }
+}
+@media (max-width: 900px) {
+  .pr-plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .pj[dir="rtl"] .pipe i {
     transform-origin: 50% 0;

@@ -98,6 +98,9 @@ export function Masthead({ v }: { v: Chrome }) {
           <a href={pagePath(v.lang, "pricing")} aria-current={v.home ? "page" : undefined} onClick={close}>
             {v.u.nPrice}
           </a>
+          <a href={`${v.home}#contact`} onClick={close}>
+            {v.u.nContact}
+          </a>
           <span className="more">
             <a href={appUrl("/")} onClick={close}>
               {v.u.login}

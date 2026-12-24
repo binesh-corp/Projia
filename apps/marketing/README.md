@@ -41,6 +41,13 @@ A chosen plan stays in the address (`?plan=&seats=&months=`). "Sign up and buy" 
 product, which puts the plan in its cart. Set `VITE_WEBSITE_URL` in `apps/web` to this site, and `/pricing` there opens
 this page.
 
+## Contact form
+
+The `#contact` section shows our phone and address and posts the form to `/api/instances/contact/`. The messages are in
+god mode, under "Contact messages". The phone number is in `src/lib/contact.ts`, the address is `coPlace` in every
+locale file. The `contact_form` flag switches the form off; the phone and the address stay. As with the prices, the API
+must allow this site in `CORS_ALLOWED_ORIGINS`.
+
 ## Tech choice
 
 **Vite, TypeScript and React 19, rendered to HTML at build time.** The earlier page had no framework. This is a
@@ -60,6 +67,7 @@ src/entry-server.tsx    page, head, sitemap and robots.txt as text
 src/Landing.tsx         state, timing of the scenes, renderVals()
 src/Pricing.tsx         price page
 src/lib/pricing.ts      requests, the choice and the comparison of the price page
+src/lib/contact.ts      our phone number, the rules of the form and its request
 src/i18n/pricing/*.json text of the price page
 src/sections/*.tsx      one file for each section, markup only
 src/data/teams.ts       the only source of numbers on the page
@@ -169,3 +177,24 @@ Removed:
 صفحهٔ قبلی فقط انگلیسی بود و محصول را با متن توضیح می‌داد. صفحهٔ جدید محصول را در حال کار نشان می‌دهد: بازدیدکننده نوع
 تیمش را انتخاب می‌کند و همهٔ صحنه‌ها پروژه‌ای شبیه پروژهٔ خودش می‌شوند. هفت زبان، هرکدام با آدرس خودش، برای موتور جستجو
 آماده‌اند. صفحهٔ قیمت‌ها بخشی از همین سایت شد تا بازدیدکننده همان ظاهر و منو را ببیند. منوی اصلی هنگام اسکرول و در گوشی (با دکمهٔ منو) در دسترس می‌ماند. فرم لیست انتظار برداشته شد، چون حالا مسیر اصلی شروع آزمایش ۱۴روزه است.
+
+### Contact us
+
+Added:
+
+- A contact section with a form, our phone and our address, in seven languages. "Contact" is in the menu and the
+  footer; the footer of both pages also shows the phone and the address.
+- API: `ContactMessage`, `POST /api/instances/contact/` for visitors (5 a minute from one address, with a trap field for
+  programs) and `/api/instances/contact-messages/` for instance admins only.
+- God mode: "Contact messages" lists the new, handled or all messages, marks them handled and deletes them for good.
+- The `contact_form` flag, on by default and granted to every plan. A visitor has no plan, so only the system default
+  counts.
+
+Changed:
+
+- Below 1280 px the menu button replaces the menu in every language, because seven links no longer fit on one line.
+
+#### دلیل تغییرات (برای PO)
+
+بازدیدکننده باید بتواند بدون ثبت‌نام با ما تماس بگیرد یا شماره‌اش را بگذارد. پیام‌ها یک‌جا در God-mode می‌آیند تا هیچ‌کدام
+بی‌جواب نماند.

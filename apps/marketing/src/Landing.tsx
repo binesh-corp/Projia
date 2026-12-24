@@ -11,6 +11,7 @@ import { initials, sum } from "./lib/util";
 import { AiRoles } from "./sections/AiRoles";
 import { Automation } from "./sections/Automation";
 import { Chat } from "./sections/Chat";
+import { Contact } from "./sections/Contact";
 import { Cost } from "./sections/Cost";
 import { Dashboards } from "./sections/Dashboards";
 import { Everything } from "./sections/Everything";
@@ -624,6 +625,7 @@ export class Landing extends Component<LandingProps, LandingState> {
         <Everything v={v} />
         <Trial v={v} />
         <Faq v={v} />
+        <Contact v={v} />
         <Footer v={v} />
       </div>
     );

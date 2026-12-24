@@ -49,6 +49,16 @@ describe("built pages", () => {
     for (const page of PAGES) expect(renderPage(template, lang, page)).not.toMatch(/\bPlane\b|AGPL/);
   });
 
+  it.each(LANGS)("%s leads to the contact form and shows the phone and address on every page", (lang) => {
+    expect(renderPage(template, lang)).toContain('id="contact"');
+    for (const page of PAGES) {
+      const html = renderPage(template, lang, page);
+      expect(html).toContain(`href="${page === "home" ? "" : url[lang]}#contact"`);
+      expect(html).toContain('href="tel:+982122227375"');
+      expect(html).toContain(LOCALES[lang].ui.coPlace);
+    }
+  });
+
   it("lists every page in the sitemap", () => {
     const sitemap = renderSitemap();
     for (const lang of LANGS) {

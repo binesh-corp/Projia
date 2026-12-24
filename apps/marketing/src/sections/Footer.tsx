@@ -1,4 +1,5 @@
 import { appUrl, pagePath } from "../lib/links";
+import { PHONE, PHONE_TEXT } from "../lib/contact";
 import type { Chrome } from "../Landing";
 
 /** Closing call and footer */
@@ -20,6 +21,13 @@ export function Footer({ v }: { v: Chrome }) {
         <a href={`${v.home}#views`}>{v.u.nViews}</a>
         <a href={`${v.home}#dashboards`}>{v.u.nDash}</a>
         <a href={pagePath(v.lang, "pricing")}>{v.u.nPrice}</a>
+        <a href={`${v.home}#contact`}>{v.u.nContact}</a>
+        <address>
+          <a href={`tel:${PHONE}`}>
+            <bdi dir="ltr">{PHONE_TEXT}</bdi>
+          </a>
+          <span>{v.u.coPlace}</span>
+        </address>
       </footer>
     </>
   );
