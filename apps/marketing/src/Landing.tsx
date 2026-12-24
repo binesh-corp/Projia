@@ -157,9 +157,9 @@ export class Landing extends Component<LandingProps, LandingState> {
       this.ro = new ResizeObserver((entries) =>
         entries.forEach((e) => {
           const narrow = e.contentRect.width < 620;
-          if ((e.target as HTMLElement).dataset.stage === "hero") {
-            if (this.state.narHero !== narrow) this.setState({ narHero: narrow });
-          } else if (this.state.narViews !== narrow) this.setState({ narViews: narrow });
+          const key = (e.target as HTMLElement).dataset.stage === "hero" ? "narHero" : "narViews";
+          /* Compared inside the update: two widths can arrive before the page draws once. */
+          this.setState((st) => (st[key] === narrow ? null : ({ [key]: narrow } as Pick<LandingState, typeof key>)));
         })
       );
       root.querySelectorAll("[data-stage]").forEach((n) => this.ro?.observe(n));
@@ -217,7 +217,8 @@ export class Landing extends Component<LandingProps, LandingState> {
   private sync() {
     const running = Object.keys(this.timers).length > 0;
     const inView = SCENE_KEYS.some((k) => this.visible[k]);
-    if (this.state.running !== running || this.state.inView !== inView) this.setState({ running, inView });
+    /* Compared inside the update: a scene that starts again stops and plays before the page draws once. */
+    this.setState((st) => (st.running === running && st.inView === inView ? null : { running, inView }));
   }
 
   /* now: take the first step at once, so a click on Play is answered straight away. */

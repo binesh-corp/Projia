@@ -6,6 +6,7 @@ import { LOCALES } from "../src/entry-server";
 import { Landing, SCENES, type SceneKey } from "../src/Landing";
 
 let onSee: IntersectionObserverCallback;
+let onSize: ResizeObserverCallback;
 let reduced = false;
 let root: Root;
 let page: Landing;
@@ -13,15 +14,23 @@ let host: HTMLElement;
 const observers = { disconnected: 0 };
 
 class FakeObserver {
-  constructor(callback?: IntersectionObserverCallback) {
-    if (callback && this.constructor === FakeIntersection) onSee = callback;
-  }
   observe() {}
   disconnect() {
     observers.disconnected++;
   }
 }
-class FakeIntersection extends FakeObserver {}
+class FakeIntersection extends FakeObserver {
+  constructor(callback: IntersectionObserverCallback) {
+    super();
+    onSee = callback;
+  }
+}
+class FakeResize extends FakeObserver {
+  constructor(callback: ResizeObserverCallback) {
+    super();
+    onSize = callback;
+  }
+}
 
 /** Tells the page how much of a scene is on screen. */
 const see = (k: SceneKey, ratio: number) =>
@@ -52,7 +61,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("IntersectionObserver", FakeIntersection);
-  vi.stubGlobal("ResizeObserver", FakeObserver);
+  vi.stubGlobal("ResizeObserver", FakeResize);
   vi.stubGlobal("matchMedia", () => ({ matches: reduced, addEventListener() {}, removeEventListener() {} }));
   reduced = false;
   observers.disconnected = 0;
@@ -141,6 +150,40 @@ describe("pause and play", () => {
     expect(at("hero")).toBe(2);
     click(motion());
     expect(at("hero")).toBe(3);
+  });
+});
+
+describe("the motion button", () => {
+  it("still says Pause when a moving scene is started again", () => {
+    see("attr", 0.6);
+    wait(SCENES.attr.ms * 2);
+    click(host.querySelector("[data-scene=attr] .again"));
+    expect(motion()?.textContent).toBe("Pause motion");
+    wait(SCENES.attr.ms);
+    expect(at("attr")).toBe(1);
+  });
+});
+
+describe("narrow layout", () => {
+  const resize = (width: number) => {
+    const target = host.querySelector("[data-stage=hero]");
+    onSize([{ target, contentRect: { width } } as unknown as ResizeObserverEntry], {} as ResizeObserver);
+  };
+  const isNarrow = () => host.querySelector("[data-stage=hero]")?.classList.contains("nar");
+
+  it("follows the width of the stage", () => {
+    act(() => resize(619));
+    expect(isNarrow()).toBe(true);
+    act(() => resize(620));
+    expect(isNarrow()).toBe(false);
+  });
+
+  it("keeps the last width when two arrive before the page draws", () => {
+    act(() => {
+      resize(300);
+      resize(1000);
+    });
+    expect(isNarrow()).toBe(false);
   });
 });
 
