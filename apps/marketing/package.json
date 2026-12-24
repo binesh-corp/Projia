@@ -7,20 +7,30 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 3003 --strictPort",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview --port 3003 --strictPort",
-    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist",
+    "test": "vitest run",
+    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist dist-ssr",
     "check:lint": "oxlint .",
     "check:types": "tsc --noEmit",
-    "check:format": "oxfmt --check src index.html vite.config.ts tsconfig.json package.json README.md",
+    "check:format": "oxfmt --check src scripts tests index.html vite.config.ts vitest.config.ts tsconfig.json package.json README.md",
     "fix:lint": "oxlint --fix .",
-    "fix:format": "oxfmt src index.html vite.config.ts tsconfig.json package.json README.md"
+    "fix:format": "oxfmt src scripts tests index.html vite.config.ts vitest.config.ts tsconfig.json package.json README.md"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "catalog:"
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/noto-sans-sc": "catalog:",
+    "@fontsource-variable/plus-jakarta-sans": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "jsdom": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "vitest": "catalog:"
   }
 }

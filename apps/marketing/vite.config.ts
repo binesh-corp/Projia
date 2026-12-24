@@ -1,36 +1,70 @@
+import { readFile } from "node:fs/promises";
 import { defineConfig, type Plugin } from "vite";
-import { defaultLocale, getDict, type Locale } from "./src/i18n/index.ts";
-import { render } from "./src/render.ts";
 
 /**
- * Renders the page shell at build time (and in dev) from the locale file, so the
- * shipped HTML carries the copy and needs no client-side templating. The client
- * bundle only adds behaviour: theme, navigation, waitlist form, reveal animation.
+ * Family name and weights of each self-hosted font. The weights are the ones the design was approved
+ * with: a heavier style, such as 800 in Russian headings, stays at the last weight in the list.
  */
-function pagePlugin(locale: Locale): Plugin {
-  return {
-    name: "projia-page",
-    transformIndexHtml: {
-      order: "pre",
-      handler(html) {
-        const dict = getDict(locale);
-        const page = render(dict);
+const FONTS: Record<string, { family: string; weights: string[] }> = {
+  inter: { family: "Inter", weights: ["400 600"] },
+  "plus-jakarta-sans": { family: "Plus Jakarta Sans", weights: ["600 800"] },
+  "noto-sans-sc": { family: "Noto Sans SC", weights: ["400", "600 700"] },
+};
 
-        return html
-          .replace('<html lang="en" dir="ltr"', `<html lang="${page.lang}" dir="${page.dir}"`)
-          .replace(/<!--META_TITLE-->/g, page.title)
-          .replace(/<!--META_DESCRIPTION-->/g, page.description)
-          .replace(/<!--META_JSONLD-->/g, page.jsonLd)
-          .replace("<!--APP_HTML-->", page.html);
-      },
+/** Rewrites the Fontsource style sheets to the names and weights above. */
+function fontFaces(): Plugin {
+  return {
+    name: "projia-font-faces",
+    enforce: "pre",
+    transform(code, id) {
+      const name = /@fontsource-variable[\\/]([\w-]+)[\\/][\w-]+\.css/.exec(id)?.[1];
+      const font = name && FONTS[name];
+      if (!font) return null;
+      return code.replace(/@font-face\s*\{[^}]*\}/g, (face) =>
+        font.weights
+          .map((weight) =>
+            face
+              .replace(/font-family:[^;]+;/, `font-family: "${font.family}";`)
+              .replace(/font-weight:[^;]+;/, `font-weight: ${weight};`)
+          )
+          .join("\n")
+      );
     },
   };
 }
 
-const locale = (process.env.VITE_LOCALE as Locale | undefined) ?? defaultLocale;
+/** Renders the pages on request in `pnpm dev`, the way scripts/prerender.mjs does for the build. */
+function devPages(): Plugin {
+  return {
+    name: "projia-dev-pages",
+    apply: "serve",
+    configureServer(server) {
+      return () => {
+        server.middlewares.use(async (req, res, next) => {
+          try {
+            const url = req.originalUrl ?? "/";
+            const { LANGS, langPath, renderPage } = (await server.ssrLoadModule(
+              "/src/entry-server.tsx"
+            )) as typeof import("./src/entry-server");
+            const { pathname } = new URL(url, "http://localhost");
+            const lang = LANGS.find((l) => langPath(l) === pathname);
+            if (!lang) return next();
+            const template = await readFile(new URL("index.html", import.meta.url), "utf8");
+            const page = renderPage(await server.transformIndexHtml(url, template), lang);
+            res.setHeader("Content-Type", "text/html; charset=utf-8");
+            res.end(page);
+          } catch (error) {
+            next(error);
+          }
+        });
+      };
+    },
+  };
+}
 
-export default defineConfig({
-  plugins: [pagePlugin(locale)],
+export default defineConfig(({ isSsrBuild }) => ({
+  appType: "mpa",
+  plugins: [fontFaces(), devPages()],
   server: {
     host: "127.0.0.1",
     port: 3003,
@@ -44,5 +78,9 @@ export default defineConfig({
   build: {
     target: "es2022",
     cssMinify: true,
+    manifest: !isSsrBuild,
+    copyPublicDir: !isSsrBuild,
+    /* Small font files must stay files, so a browser fetches only the ones it needs. */
+    assetsInlineLimit: 0,
   },
-});
+}));
