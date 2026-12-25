@@ -68,10 +68,12 @@ def _detail(conversation) -> dict:
         "error": conversation.error,
         "retry_at": conversation.retry_at,
         "model": str(conversation.model_id) if conversation.model_id else None,
+        "thinking": conversation.thinking,
         "mode": conversation.mode,
         "usage": {
             "tokens_in": conversation.tokens_in,
             "tokens_out": conversation.tokens_out,
+            "tokens_cached": conversation.tokens_cached,
             "context_tokens": conversation.context_tokens,
             "context_limit": conversation.context_limit,
             "answered_by": conversation.answered_by,
@@ -150,6 +152,7 @@ class AssistantConversationsEndpoint(AssistantBaseView):
                 request.data.get("model"),
                 request.data.get("mode"),
                 request.data.get("skills"),
+                request.data.get("thinking"),
             )
         except service.Refused as error:
             conversation.delete()
@@ -193,6 +196,7 @@ class AssistantMessagesEndpoint(AssistantBaseView):
                 request.data.get("model"),
                 request.data.get("mode"),
                 request.data.get("skills"),
+                request.data.get("thinking"),
             )
         except service.Refused as error:
             return _refusal(error.code, error.status)

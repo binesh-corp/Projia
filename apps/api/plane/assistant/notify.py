@@ -28,7 +28,7 @@ FLAG = "ai_notifications"
 ROLE = "small"
 MAX_PER_HOUR = 30
 MAX_TEXT = 500
-# a reasoning model spends most of this thinking before it writes the two sentences
+# room for a model that cannot be told not to think; one that can is told so
 MAX_TOKENS = 1500
 
 
@@ -127,7 +127,7 @@ def explain(ids: list) -> None:
         .select_related("workspace", "receiver", "triggered_by")
         .order_by("-created_at")
     )
-    if not rows:
+    if not rows or "ai" in (rows[0].data or {}):
         return
     workspace, user = rows[0].workspace, rows[0].receiver
     # everything may have changed since the notification was made
@@ -172,6 +172,7 @@ def explain(ids: list) -> None:
                 {"role": "user", "content": json.dumps(_facts(rows, issue), ensure_ascii=False)},
             ],
             max_tokens=MAX_TOKENS,
+            thinking="off",
             workspace=workspace,
             # charged to the reader: it is made for them
             user=user,

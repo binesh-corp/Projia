@@ -34,6 +34,10 @@ def _model(model) -> dict:
         "supports_vision": model.supports_vision,
         "supports_video": model.supports_video,
         "supports_documents": model.supports_documents,
+        "supports_thinking": model.supports_thinking,
+        "price_input": model.price_input,
+        "price_cached_input": model.price_cached_input,
+        "price_output": model.price_output,
         "context_length": model.context_length,
         "max_output": model.max_output,
         "supports_tools": model.supports_tools,
@@ -111,7 +115,13 @@ def _apply_model(model: AIModel, data) -> None:
         raise ValueError("A label is up to 80 characters")
     model.context_length = _number(data, "context_length", 1000, 10_000_000, model.context_length)
     model.max_output = _number(data, "max_output", 1, 1_000_000, model.max_output)
-    for field in ("supports_tools", "supports_vision", "supports_video", "supports_documents"):
+    for field in ("price_input", "price_cached_input", "price_output"):
+        if field in data:
+            value = data[field]
+            if value is not None and (type(value) is not int or not 0 <= value <= 10**12):
+                raise ValueError(f"{field} must be empty or a whole number of toman")
+            setattr(model, field, value)
+    for field in ("supports_tools", "supports_vision", "supports_video", "supports_documents", "supports_thinking"):
         setattr(model, field, _flag(data, field, getattr(model, field)))
     model.enabled = _flag(data, "enabled", model.enabled)
     for field in ("default_rank", "small_rank"):

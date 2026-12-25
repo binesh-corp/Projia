@@ -8,6 +8,7 @@
 import { API_BASE_URL } from "@plane/constants";
 import type {
   TAICap,
+  TAIFinance,
   TAIPack,
   TAIPackCatalog,
   TAIPurchase,
@@ -33,6 +34,10 @@ export class AIQuotaService extends APIService {
       .catch((error) => {
         throw error?.response?.data;
       });
+  }
+
+  async finance(days: number): Promise<TAIFinance> {
+    return this.unwrap(this.get(`/api/instances/ai-finance/`, { params: { days } }));
   }
 
   async usage(workspaceSlug: string): Promise<TAIWorkspaceUsage> {

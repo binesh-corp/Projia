@@ -14,6 +14,7 @@ import json
 import time
 import zoneinfo
 from dataclasses import dataclass
+from decimal import Decimal
 from datetime import datetime, timedelta
 
 # Django imports
@@ -411,9 +412,33 @@ def reserve(workspace, user, amount: int, model=None) -> Reservation:
         raise
 
 
-def settle(reservation: Reservation, input_tokens: int, output_tokens: int) -> None:
+def cost_of(model, input_tokens: int, output_tokens: int, cached_tokens: int = 0):
+    """In toman, or None when the model has no price."""
+    if model is None or model.price_input is None or model.price_output is None:
+        return None
+    cached_price = model.price_input if model.price_cached_input is None else model.price_cached_input
+    total = (
+        (input_tokens - cached_tokens) * model.price_input
+        + cached_tokens * cached_price
+        + output_tokens * model.price_output
+    )
+    return (Decimal(total) / 1_000_000).quantize(Decimal("0.0001"))
+
+
+def settle(reservation: Reservation, input_tokens: int, output_tokens: int, cached_tokens=0, model=None) -> None:
     """What the call really used. A second settlement of the same reservation changes nothing."""
-    _finish(reservation, AIUsage.State.SETTLED, input_tokens + output_tokens, input_tokens, output_tokens)
+    cached_tokens = min(max(cached_tokens, 0), input_tokens)
+    # every layer and pack counts this figure, so the discount reaches all of them
+    discount = cached_tokens * (100 - quota_settings().cached_percent) // 100
+    _finish(
+        reservation,
+        AIUsage.State.SETTLED,
+        input_tokens + output_tokens - discount,
+        input_tokens,
+        output_tokens,
+        cached_tokens,
+        cost_of(model, input_tokens, output_tokens, cached_tokens),
+    )
 
 
 def release(reservation: Reservation) -> None:
@@ -421,9 +446,14 @@ def release(reservation: Reservation) -> None:
     _finish(reservation, AIUsage.State.RELEASED, 0, 0, 0)
 
 
-def _finish(reservation, state, tokens, input_tokens, output_tokens) -> None:
+def _finish(reservation, state, tokens, input_tokens, output_tokens, cached_tokens=0, cost=None) -> None:
     updated = AIUsage.objects.filter(pk=reservation.usage_id, state=AIUsage.State.RESERVED).update(
-        state=state, tokens=tokens, input_tokens=input_tokens, output_tokens=output_tokens
+        state=state,
+        tokens=tokens,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        cached_tokens=cached_tokens,
+        cost_toman=cost,
     )
     if updated and tokens != reservation.amount:
         difference = tokens - reservation.amount
@@ -460,8 +490,13 @@ def usage(workspace, user=None, instance=False) -> dict:
         "daily": periods["daily"][1],
         "weekly": periods["weekly"][1],
     }
+    rows = AIUsage.objects.all()
+    if not instance:
+        rows = rows.filter(workspace=workspace, user=user) if user else rows.filter(workspace=workspace)
+    cached = _cached(rows, now, periods)
     return {
         window: {
+            "cached": cached[window],
             "limit": limits[window],
             "used": used[window],
             "remaining": None if limits[window] is None else max(limits[window] - used[window], 0),
@@ -471,16 +506,29 @@ def usage(workspace, user=None, instance=False) -> dict:
     }
 
 
+def _since(now, periods) -> dict:
+    """When each current window of the ledger began."""
+    return {
+        "5h": now - timedelta(seconds=BUCKET_SECONDS * BUCKETS),
+        "daily": periods["daily"][0],
+        "weekly": periods["weekly"][0],
+    }
+
+
+def _cached(rows, now, periods) -> dict:
+    """Per window, how many of the input tokens the service had cached."""
+    since = _since(now, periods)
+    sums = {f"w_{w}": Sum("cached_tokens", filter=Q(created_at__gte=start), default=0) for w, start in since.items()}
+    totals = rows.filter(created_at__gte=min(since.values())).aggregate(**sums)
+    return {window: totals[f"w_{window}"] for window in WINDOWS}
+
+
 def spent_by(field: str, rows=None, config=None) -> dict:
     """From the ledger: per value of ``field``, the tokens counted in each current window."""
     config = config or quota_settings()
     now = timezone.now()
     periods = _periods(now, config)
-    since = {
-        "5h": now - timedelta(seconds=BUCKET_SECONDS * BUCKETS),
-        "daily": periods["daily"][0],
-        "weekly": periods["weekly"][0],
-    }
+    since = _since(now, periods)
     rows = AIUsage.objects.all() if rows is None else rows
     sums = {window: Sum("tokens", filter=Q(created_at__gte=start), default=0) for window, start in since.items()}
     totals = (

@@ -39,6 +39,9 @@ class AIConversation(models.Model):
     # what the chat has used, as the services reported it
     tokens_in = models.PositiveBigIntegerField(default=0)
     tokens_out = models.PositiveBigIntegerField(default=0)
+    tokens_cached = models.PositiveBigIntegerField(default=0, db_default=0)
+    # how much the model is to think: empty leaves it to the model
+    thinking = models.CharField(max_length=4, blank=True, default="", db_default="")
     # how full the window was on the latest call, its size, and the model that answered
     context_tokens = models.PositiveIntegerField(default=0)
     context_limit = models.PositiveIntegerField(default=0)
@@ -80,6 +83,8 @@ class AIMessage(models.Model):
     content = models.TextField(blank=True, default="")
     tool_calls = models.JSONField(null=True, blank=True)
     tool_call_id = models.CharField(max_length=128, blank=True, default="")
+    # what the model thought before this message; some services want it back
+    reasoning = models.TextField(blank=True, default="", db_default="")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

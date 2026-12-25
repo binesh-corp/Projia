@@ -45,6 +45,7 @@ export type TAIModelCapabilities = {
   supports_vision: boolean;
   supports_video: boolean;
   supports_documents: boolean;
+  supports_thinking: boolean;
 };
 
 /** A model as a member sees it: a name and what it can do. */
@@ -53,9 +54,13 @@ export type TAIChatModel = TAIModelCapabilities & { id: string; label: string };
 /** Whether the assistant asks before each change, changes at once, or only plans. */
 export type TAIAssistantMode = "ask" | "auto" | "plan";
 
+/** How much a model that can think is to think; empty leaves it to the model. */
+export type TAIThinking = "" | "off" | "low" | "high" | "max";
+
 export type TAIChatUsage = {
   tokens_in: number;
   tokens_out: number;
+  tokens_cached: number;
   context_tokens: number;
   context_limit: number;
   answered_by: string;
@@ -75,6 +80,11 @@ export type TAIModel = {
   supports_vision: boolean;
   supports_video: boolean;
   supports_documents: boolean;
+  supports_thinking: boolean;
+  /** toman per million tokens; seen by the instance admin only */
+  price_input: number | null;
+  price_cached_input: number | null;
+  price_output: number | null;
   context_length: number;
   max_output: number;
   supports_tools: boolean;
@@ -111,6 +121,8 @@ export type TAIQuotaWindow = "5h" | "daily" | "weekly";
 export type TAIWindowUsage = {
   limit: number | null;
   used: number;
+  /** input tokens the service had cached */
+  cached: number;
   remaining: number | null;
   resets_at: string | null;
 };
@@ -145,6 +157,7 @@ export type TAIQuotaSettings = Record<`capacity_${TAIQuotaWindow}`, number | nul
     usage_percent: number;
     alert_percent: number;
     workspace_concurrency: number;
+    cached_percent: number;
   };
 
 export type TAIQuotaOverview = {
@@ -234,6 +247,7 @@ export type TAIConversation = TAIConversationSummary & {
   retry_at: string | null;
   model: string | null;
   mode: TAIAssistantMode;
+  thinking: TAIThinking;
   usage: TAIChatUsage;
   /** the skills chosen for this chat */
   skills: string[];
@@ -304,4 +318,25 @@ export type TAIProfile = {
   notification_instruction: string;
   about_available: boolean;
   notifications_available: boolean;
+};
+
+export type TAIFinanceRow = {
+  calls: number;
+  input_tokens: number;
+  cached_tokens: number;
+  output_tokens: number;
+  /** toman */
+  cost: number;
+  /** calls of a model without a price: not part of the cost */
+  unpriced: number;
+};
+
+export type TAIFinance = {
+  days: number;
+  total: TAIFinanceRow;
+  workspaces: (TAIFinanceRow & { name: string })[];
+  models: (TAIFinanceRow & { name: string })[];
+  revenue_plans: number;
+  revenue_packs: number;
+  profit: number;
 };

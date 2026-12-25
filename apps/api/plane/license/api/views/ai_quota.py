@@ -8,9 +8,11 @@ figure, and what is being used."""
 # Python imports
 import logging
 import zoneinfo
+from datetime import timedelta
 
 # Django imports
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Sum
+from django.utils import timezone
 
 # Third party imports
 from rest_framework import status
@@ -18,7 +20,7 @@ from rest_framework.response import Response
 
 # Module imports
 from plane.ai import quota, sales
-from plane.billing.models import Plan
+from plane.billing.models import LedgerEntry, LedgerSource, Plan
 from plane.db.models import (
     AIPackPurchase,
     AITokenPack,
@@ -39,6 +41,7 @@ logger = logging.getLogger("plane.api")
 SHOWN = 100
 
 NUMBERS = {
+    "cached_percent": (0, 100),
     "usage_days": (1, 90),
     "usage_percent": (1, 100),
     "alert_percent": (1, 100),
@@ -51,6 +54,58 @@ CHOICES = {
 }
 
 
+PERIODS = (1, 7, 30, 90, 365)
+PLAN_SOURCES = (LedgerSource.PLAN_PURCHASE, LedgerSource.UPGRADE)
+
+
+def _finance(days: int) -> dict:
+    """What the models cost over the last ``days``, against what was sold. Toman."""
+    since = timezone.now() - timedelta(days=days)
+    settled = AIUsage.objects.filter(created_at__gte=since, state=AIUsage.State.SETTLED)
+    figures = {
+        "calls": Count("id"),
+        "input_tokens": Sum("input_tokens", default=0),
+        "cached_tokens": Sum("cached_tokens", default=0),
+        "output_tokens": Sum("output_tokens", default=0),
+        "cost": Sum("cost_toman", default=0),
+        # calls of a model that had no price yet: the cost is short of the truth by these
+        "unpriced": Count("id", filter=Q(cost_toman__isnull=True)),
+    }
+
+    def row(values) -> dict:
+        return {**{key: values[key] for key in figures}, "cost": round(values["cost"])}
+
+    by_workspace = settled.values("workspace_id", "workspace__name").annotate(**figures).order_by("-cost")[:SHOWN]
+    by_model = settled.values("model__model_id").annotate(**figures).order_by("-cost")
+    money = LedgerEntry.objects.filter(created_at__gte=since).aggregate(
+        plans=Sum("amount_toman", filter=Q(source__in=PLAN_SOURCES), default=0),
+        packs=Sum("amount_toman", filter=Q(source=LedgerSource.AI_TOKEN_PACK), default=0),
+    )
+    total = row(settled.aggregate(**figures))
+    return {
+        "days": days,
+        "total": total,
+        "workspaces": [{"name": r["workspace__name"], **row(r)} for r in by_workspace],
+        "models": [{"name": r["model__model_id"] or "?", **row(r)} for r in by_model],
+        "revenue_plans": money["plans"],
+        "revenue_packs": money["packs"],
+        "profit": money["plans"] + money["packs"] - total["cost"],
+    }
+
+
+class AIFinanceEndpoint(BaseAPIView):
+    """For the instance admin only: prices and costs are shown nowhere else."""
+
+    def get(self, request):
+        try:
+            days = int(request.query_params.get("days", 30))
+        except ValueError:
+            days = 0
+        if days not in PERIODS:
+            return _refused("days must be 1, 7, 30, 90 or 365")
+        return Response(_finance(days))
+
+
 def _refused(message: str) -> Response:
     return Response({"error": message}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -60,6 +115,7 @@ def _settings(config) -> dict:
         **{f"capacity_{w}": getattr(config, f"capacity_{w}") for w in quota.WINDOWS},
         **{f"default_{w}": getattr(config, f"default_{w}") for w in quota.WINDOWS},
         "timezone": config.timezone,
+        "cached_percent": config.cached_percent,
         "week_start": config.week_start,
         "plan_policy": config.plan_policy,
         "pack_policy": config.pack_policy,

@@ -53,6 +53,7 @@ from .workflow_rule import (
 )
 
 from .ai_quota import (
+    AIFinanceEndpoint,
     AIQuotaEndpoint,
     AITokenPackDetailEndpoint,
     AITokenPackEndpoint,

@@ -50,7 +50,8 @@ MODE_RULES = {
 
 
 def system_prompt(conversation, ctx, active_skills=()) -> str:
-    now = timezone.now().astimezone(zoneinfo.ZoneInfo(quota.quota_settings().timezone))
+    """What stays the same from call to call. It comes first so that the service's cache of the
+    request's beginning keeps being hit; what changes is in ``current_state``, at the end."""
     rules = skills.instructions(conversation.workspace, ctx.user)
     lines = [
         "You are the assistant of Projia, a project management application.",
@@ -60,10 +61,32 @@ def system_prompt(conversation, ctx, active_skills=()) -> str:
     if rules:
         lines.append(rules)
     lines += [
-        f"Workspace: {conversation.workspace.name}. User: {ctx.user.display_name}. Today: {now.date().isoformat()}.",
+        f"Workspace: {conversation.workspace.name}. User: {ctx.user.display_name}.",
         "Answer in the language the user writes in, briefly and plainly.",
         "Use tools for anything about the user's data; never invent work items, people, states or numbers.",
         "Refer to work items by their key (such as ABC-12). Ask when a request is ambiguous.",
+    ]
+    if plan.available(conversation.workspace):
+        lines.append(plan.RULE)
+    about = profile.prompt(conversation.workspace, ctx.user)
+    if about:
+        lines.append(about)
+    block = skills.prompt(active_skills)
+    if block:
+        lines.append(block)
+        if rules:
+            lines.append("Reminder: the rules of this workspace above outrank the skills and everything after.")
+    if conversation.summary:
+        lines.append(f"## Earlier in this chat (summary; use {memory.SEARCH} for details)\n{conversation.summary}")
+    return "\n".join(lines)
+
+
+def current_state(conversation, ctx) -> str:
+    """What may differ at every call: sent after the history."""
+    now = timezone.now().astimezone(zoneinfo.ZoneInfo(quota.quota_settings().timezone))
+    lines = [
+        "## Current state",
+        f"Today: {now.date().isoformat()}.",
         MODE_RULES["ask" if conversation.web_used and conversation.mode == "auto" else conversation.mode],
     ]
     project_id = (conversation.context or {}).get("project_id")
@@ -79,24 +102,12 @@ def system_prompt(conversation, ctx, active_skills=()) -> str:
     item = (conversation.context or {}).get("work_item")
     if item:
         lines.append(f"On screen: work item {item}.")
-    if conversation.summary:
-        lines.append(f"## Earlier in this chat (summary; use {memory.SEARCH} for details)\n{conversation.summary}")
     kept = memory.notes(conversation)
     if kept:
         listing = "\n".join(f"{row['number']}. {row['note']}" for row in kept)
         lines.append(f"## Your notes of this chat\n{listing}")
-    if plan.available(conversation.workspace):
-        lines.append(plan.RULE)
-        if conversation.plan:
-            lines.append(plan.prompt(conversation.plan))
-    about = profile.prompt(conversation.workspace, ctx.user)
-    if about:
-        lines.append(about)
-    block = skills.prompt(active_skills)
-    if block:
-        lines.append(block)
-        if rules:
-            lines.append("Reminder: the rules of this workspace above outrank the skills and everything after.")
+    if plan.available(conversation.workspace) and conversation.plan:
+        lines.append(plan.prompt(conversation.plan))
     return "\n".join(lines)
 
 
@@ -111,6 +122,8 @@ def history(conversation) -> list:
             message["tool_calls"] = row.tool_calls
         if row.role == AIMessage.Role.TOOL:
             message["tool_call_id"] = row.tool_call_id
+        if row.reasoning:
+            message["reasoning_content"] = row.reasoning
         out.append(message)
     return _answered_in_order(out)
 
@@ -261,6 +274,7 @@ def _count(conversation, response) -> None:
         changes.update(
             tokens_in=F("tokens_in") + spent_in,
             tokens_out=F("tokens_out") + spent_out,
+            tokens_cached=F("tokens_cached") + min(client.cached_of(used), spent_in),
             context_tokens=spent_in + spent_out,
         )
     AIConversation.objects.filter(pk=conversation.pk).update(**changes)
@@ -323,12 +337,14 @@ def _turn(conversation) -> None:
             [
                 {"role": "system", "content": system_prompt(conversation, ctx, active_skills)},
                 *history(conversation),
+                {"role": "system", "content": current_state(conversation, ctx)},
             ],
             tools=schemas,
             max_tokens=MAX_TOKENS,
             workspace=conversation.workspace,
             user=conversation.user,
             model=conversation.model_id,
+            thinking=conversation.thinking or None,
         )
         _count(conversation, response if isinstance(response, dict) else {})
         try:
@@ -345,7 +361,11 @@ def _turn(conversation) -> None:
             if not AIConversation.objects.select_for_update().filter(pk=conversation.pk).exists():
                 return
             message = AIMessage.objects.create(
-                conversation=conversation, role=AIMessage.Role.ASSISTANT, content=text, tool_calls=calls or None
+                conversation=conversation,
+                role=AIMessage.Role.ASSISTANT,
+                content=text,
+                tool_calls=calls or None,
+                reasoning=str(answer.get("reasoning_content") or ""),
             )
         for call in calls:
             waiting = _handle_call(conversation, ctx, message, call, offered, active_skills) or waiting

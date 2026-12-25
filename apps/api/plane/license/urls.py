@@ -5,6 +5,7 @@
 from django.urls import path
 
 from plane.license.api.views import (
+    AIFinanceEndpoint,
     AIQuotaEndpoint,
     AITokenPackDetailEndpoint,
     AITokenPackEndpoint,
@@ -59,6 +60,7 @@ urlpatterns = [
     path("ai-skills/<uuid:pk>/", AISkillDetailEndpoint.as_view(), name="instance-ai-skill"),
     path("ai-models/<uuid:pk>/test/", AIModelTestEndpoint.as_view(), name="instance-ai-model-test"),
     path("ai-quota/", AIQuotaEndpoint.as_view(), name="instance-ai-quota"),
+    path("ai-finance/", AIFinanceEndpoint.as_view(), name="instance-ai-finance"),
     path("ai-quota/workspaces/<uuid:pk>/", AIWorkspaceQuotaEndpoint.as_view(), name="instance-ai-workspace-quota"),
     path("ai-packs/", AITokenPackEndpoint.as_view(), name="instance-ai-packs"),
     path("ai-packs/<uuid:pk>/", AITokenPackDetailEndpoint.as_view(), name="instance-ai-pack"),

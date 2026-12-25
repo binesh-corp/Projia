@@ -7,10 +7,11 @@
 import { useLayoutEffect, useRef } from "react";
 import { Button } from "@makeplane/propel/components/button";
 import { useTranslation } from "@plane/i18n";
-import type { TAIAssistantMode, TAIChatModel } from "@plane/types";
+import type { TAIAssistantMode, TAIChatModel, TAIThinking } from "@plane/types";
 import { AIModelPicker } from "@/components/ai/model-picker";
 
 const MAX_HEIGHT = 220;
+const THINKING: TAIThinking[] = ["", "off", "low", "high", "max"];
 
 type TProps = {
   text: string;
@@ -21,6 +22,8 @@ type TProps = {
   models: TAIChatModel[];
   model: string | undefined;
   onModelChange: (model: string) => void;
+  thinking: TAIThinking;
+  onThinkingChange: (thinking: TAIThinking) => void;
   modes: TAIAssistantMode[];
   mode: TAIAssistantMode;
   onModeChange: (mode: TAIAssistantMode) => void;
@@ -41,6 +44,8 @@ export function AssistantComposer(props: TProps) {
     models,
     model,
     onModelChange,
+    thinking,
+    onThinkingChange,
     modes,
     mode,
     onModeChange,
@@ -49,6 +54,8 @@ export function AssistantComposer(props: TProps) {
   } = props;
   const { t } = useTranslation();
   const box = useRef<HTMLTextAreaElement>(null);
+  // with no model chosen, any of them may answer
+  const canThink = models.some((item) => item.supports_thinking && (!model || item.id === model));
 
   useLayoutEffect(() => {
     const element = box.current;
@@ -105,6 +112,23 @@ export function AssistantComposer(props: TProps) {
           </select>
         </label>
         <AIModelPicker models={models} value={model} onChange={onModelChange} />
+        {canThink && (
+          <label className="flex items-center gap-1.5 text-body-xs-regular text-tertiary">
+            <span className="shrink-0">{t("assistant.thinking_level.label")}</span>
+            <select
+              className="rounded-md border border-subtle bg-surface-1 px-1.5 py-1 text-body-xs-medium text-secondary"
+              value={thinking}
+              onChange={(event) => onThinkingChange(event.target.value as TAIThinking)}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
+              {THINKING.map((item) => (
+                <option key={item} value={item}>
+                  {t(`assistant.thinking_level.${item || "auto"}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <span className="ms-auto flex items-center gap-1">
           {children}
           <Button

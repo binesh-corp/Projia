@@ -59,7 +59,27 @@ def _estimate(body: dict) -> int:
     return len(text.encode()) // 3 + 1
 
 
-def _account(reservation, response: dict) -> None:
+THINKING = ("off", "low", "high", "max")
+
+
+def _thinking_fields(model: AIModel, thinking) -> dict:
+    """What tells the service how much to think. Nothing for a model not declared able to."""
+    if not model.supports_thinking or thinking not in THINKING:
+        return {}
+    if thinking == "off":
+        return {"thinking": {"type": "disabled"}}
+    return {"thinking": {"type": "enabled"}, "reasoning_effort": thinking}
+
+
+def cached_of(used: dict) -> int:
+    """Services report cached input in one of two places."""
+    details = used.get("prompt_tokens_details")
+    value = details.get("cached_tokens") if isinstance(details, dict) else None
+    value = used.get("prompt_cache_hit_tokens") if value is None else value
+    return value if type(value) is int and value > 0 else 0
+
+
+def _account(reservation, response: dict, model=None) -> None:
     """A service that does not say what it used is charged the reservation."""
     used = response.get("usage") if isinstance(response, dict) else None
     if not isinstance(used, dict):
@@ -68,7 +88,7 @@ def _account(reservation, response: dict) -> None:
     if spent_in is None or spent_out is None:
         spent_in, spent_out = used.get("total_tokens"), 0
     if isinstance(spent_in, int) and isinstance(spent_out, int) and spent_in >= 0 and spent_out >= 0:
-        quota.settle(reservation, spent_in, spent_out)
+        quota.settle(reservation, spent_in, spent_out, cached_of(used), model)
 
 
 def _refuses_to_queue(model: AIModel) -> bool:
@@ -94,6 +114,7 @@ def call(
     workspace=None,
     user=None,
     background=False,
+    thinking=None,
 ) -> dict:
     """One model, no fallback. Returns the service's chat completion response.
 
@@ -108,6 +129,10 @@ def call(
     }
     if tools:
         body["tools"] = tools
+    body.update(_thinking_fields(model, thinking))
+    if not model.supports_thinking or thinking == "off":
+        # what was thought earlier means nothing to a model that is not thinking
+        body["messages"] = [{k: v for k, v in m.items() if k != "reasoning_content"} for m in messages]
     reservation = quota.reserve(workspace, user, _estimate(body) + body["max_tokens"], model) if workspace else None
     priority = 0
     if workspace:
@@ -130,7 +155,7 @@ def call(
             state, output, error = AIJob.objects.values_list("state", "output", "error").get(pk=job.pk)
             if state == AIJob.State.DONE:
                 if reservation:
-                    _account(reservation, output)
+                    _account(reservation, output, model)
                 return output
             if state == AIJob.State.FAILED:
                 if reservation:

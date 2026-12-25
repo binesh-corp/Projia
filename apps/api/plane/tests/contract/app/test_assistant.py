@@ -234,7 +234,7 @@ class TestChanging:
         assert response.data["state"] == "running"
         model.append(say("Done."))
         agent.run_turn(data["id"])
-        assert model.seen[-1]["messages"][-1] == {
+        assert model.seen[-1]["messages"][-2] == {
             "role": "tool",
             "tool_call_id": "w1",
             "content": '{"key": "APL-1", "updated": true}',
@@ -391,6 +391,7 @@ class TestModes:
             "context_limit": 64000,
             "answered_by": "Fast",
             "compactions": 0,
+            "tokens_cached": 0,
         }
 
 
@@ -442,7 +443,7 @@ class TestLimits:
             workspace=workspace, user=create_user, context={"project_id": str(project.id)}
         )
         ctx = tools.context_for(create_user, workspace)
-        assert "Apollo" in agent.system_prompt(conversation, ctx)
+        assert "Apollo" in agent.current_state(conversation, ctx)
         outsider = _user("outsider", workspace)
         conversation.user = outsider
-        assert "Apollo" not in agent.system_prompt(conversation, tools.context_for(outsider, workspace))
+        assert "Apollo" not in agent.current_state(conversation, tools.context_for(outsider, workspace))

@@ -14,6 +14,7 @@ import { BillingEmptyState, BillingRTLFrame, BillingSection } from "../billing/c
 import { useBillingFormat } from "../billing/use-billing-format";
 import { getErrorMessage } from "../billing/utils";
 import { FiguresForm } from "./figures-form";
+import { Finance } from "./finance";
 import { Packs } from "./packs";
 import { Policies } from "./policies";
 import { AI_QUOTA_KEY, AI_WINDOWS, aiQuotaService } from "./shared";
@@ -59,7 +60,8 @@ export default function AIQuotaPage() {
             )}
             <p className="text-body-xs-regular text-secondary">
               {AI_WINDOWS.map(
-                (w) => `${t(`ai_quota.window_${w}`)}: ${formatNumber(data.usage[w].used)} ${t("ai_quota.tokens")}`
+                (w) =>
+                  `${t(`ai_quota.window_${w}`)}: ${formatNumber(data.usage[w].used)} ${t("ai_quota.tokens")} (${t("ai_finance.cached", { total: formatNumber(data.usage[w].cached) })})`
               ).join(" · ")}
             </p>
             <FiguresForm
@@ -97,6 +99,8 @@ export default function AIQuotaPage() {
           </BillingSection>
 
           <Packs />
+
+          <Finance />
 
           <BillingSection title={t("ai_quota.models")}>
             {data.models.length === 0 ? (
