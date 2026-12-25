@@ -1,0 +1,19 @@
+{
+  "pwa": {
+    "install_title": "Projia auf dem Handy installieren",
+    "install_description": "Öffnen Sie es vom Home-Bildschirm aus wie jede andere App.",
+    "install_ios_steps": "Tippen Sie im Browser auf „Teilen“ und dann auf „Zum Home-Bildschirm“.",
+    "install": "Installieren",
+    "later": "Später",
+    "push_card_title": "Benachrichtigungen auf diesem Gerät erhalten?",
+    "push_turn_on": "Aktivieren",
+    "push_title": "Benachrichtigungen auf diesem Gerät",
+    "push_description": "Änderungen an Arbeitselementen und Chatnachrichten, auch wenn Projia geschlossen ist.",
+    "push_needs_install": "Auf iPhone und iPad funktionieren Benachrichtigungen nur in der installierten App (ab iOS 16.4). Tippen Sie auf „Teilen“, dann auf „Zum Home-Bildschirm“, und öffnen Sie Projia von dort.",
+    "push_unsupported": "Dieser Browser kann keine Benachrichtigungen empfangen. Aktualisieren Sie iPhone oder iPad auf iOS 16.4 oder neuer.",
+    "push_blocked": "Benachrichtigungen von Projia sind blockiert. Erlauben Sie sie in den Einstellungen Ihres Browsers oder Handys und kehren Sie dann hierher zurück.",
+    "push_is_on": "Benachrichtigungen sind auf diesem Gerät aktiviert.",
+    "push_is_off": "Benachrichtigungen sind auf diesem Gerät deaktiviert.",
+    "push_failed": "Die Benachrichtigungseinstellung konnte nicht geändert werden. Versuchen Sie es erneut."
+  }
+}

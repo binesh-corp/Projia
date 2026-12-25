@@ -1,0 +1,19 @@
+{
+  "pwa": {
+    "install_title": "Installez Projia sur votre téléphone",
+    "install_description": "Ouvrez-le depuis l’écran d’accueil, comme n’importe quelle application.",
+    "install_ios_steps": "Touchez Partager dans le navigateur, puis « Sur l’écran d’accueil ».",
+    "install": "Installer",
+    "later": "Plus tard",
+    "push_card_title": "Recevoir les notifications sur cet appareil ?",
+    "push_turn_on": "Activer",
+    "push_title": "Notifications sur cet appareil",
+    "push_description": "Les changements des éléments de travail et les messages du chat, même quand Projia est fermé.",
+    "push_needs_install": "Sur iPhone et iPad, les notifications ne fonctionnent que dans l’application installée (iOS 16.4 ou version ultérieure). Touchez Partager, puis « Sur l’écran d’accueil », et ouvrez Projia depuis cet écran.",
+    "push_unsupported": "Ce navigateur ne peut pas recevoir de notifications. Sur iPhone et iPad, passez à iOS 16.4 ou version ultérieure.",
+    "push_blocked": "Les notifications de Projia sont bloquées. Autorisez-les dans les réglages du navigateur ou du téléphone, puis revenez ici.",
+    "push_is_on": "Les notifications sont activées sur cet appareil.",
+    "push_is_off": "Les notifications sont désactivées sur cet appareil.",
+    "push_failed": "Le réglage des notifications n’a pas pu être modifié. Réessayez."
+  }
+}

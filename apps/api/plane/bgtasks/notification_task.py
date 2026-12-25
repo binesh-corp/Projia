@@ -31,6 +31,7 @@ from celery import shared_task
 from bs4 import BeautifulSoup
 
 from plane.bgtasks.notification_channel_task import queue_notification_channel_logs
+from plane.bgtasks.push_task import WORK_ITEM, queue_push
 
 
 # =========== Issue Description Html Parsing and notification Functions ======================
@@ -672,6 +673,8 @@ def notifications(
             EmailNotificationLog.objects.bulk_create(bulk_email_logs, batch_size=100, ignore_conflicts=True)
             # queue the same events on the external channels, ie SMS and Bale
             queue_notification_channel_logs(bulk_notifications)
+            # and on the phones and browsers the receivers turned push on for
+            queue_push(WORK_ITEM, bulk_notifications)
         return
     except Exception as e:
         print(e)

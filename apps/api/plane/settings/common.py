@@ -384,6 +384,7 @@ CELERY_IMPORTS = (
     "plane.bgtasks.email_notification_task",
     "plane.bgtasks.cleanup_task",
     "plane.bgtasks.workflow_rule_task",
+    "plane.bgtasks.push_task",
     "plane.license.bgtasks.telemetry_metrics",
     # management tasks
     "plane.bgtasks.dummy_data_task",
@@ -398,6 +399,14 @@ FILE_SIZE_LIMIT = int(os.environ.get("FILE_SIZE_LIMIT", 5242880))
 UNSPLASH_ACCESS_KEY = os.environ.get("UNSPLASH_ACCESS_KEY")
 # Github Access Token
 GITHUB_ACCESS_TOKEN = os.environ.get("GITHUB_ACCESS_TOKEN", False)
+
+# Web Push. Make a pair with `python manage.py generate_vapid_keys`; without it push stays hidden.
+VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "")
+VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "")
+# Who the push services may contact about this server. They accept only a mailto: or https: address.
+VAPID_SUBJECT = os.environ.get("VAPID_SUBJECT") or os.environ.get("WEB_URL") or ""
+if not VAPID_SUBJECT.startswith(("mailto:", "https://")):
+    VAPID_SUBJECT = "https://localhost"
 
 # Analytics
 ANALYTICS_SECRET_KEY = os.environ.get("ANALYTICS_SECRET_KEY", False)

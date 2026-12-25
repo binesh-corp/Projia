@@ -1,0 +1,19 @@
+{
+  "pwa": {
+    "install_title": "Projia’yı telefonunuza yükleyin",
+    "install_description": "Diğer uygulamalar gibi ana ekranınızdan açın.",
+    "install_ios_steps": "Tarayıcıda Paylaş’a, ardından “Ana Ekrana Ekle”ye dokunun.",
+    "install": "Yükle",
+    "later": "Daha sonra",
+    "push_card_title": "Bu cihazda bildirim almak ister misiniz?",
+    "push_turn_on": "Aç",
+    "push_title": "Bu cihazdaki bildirimler",
+    "push_description": "Projia kapalıyken bile iş öğesi güncellemeleri ve sohbet mesajları.",
+    "push_needs_install": "iPhone ve iPad’de bildirimler yalnızca yüklü uygulamada çalışır (iOS 16.4 veya üzeri). Paylaş’a, ardından “Ana Ekrana Ekle”ye dokunun ve Projia’yı oradan açın.",
+    "push_unsupported": "Bu tarayıcı bildirim alamıyor. iPhone ve iPad’de iOS 16.4 veya üzerine güncelleyin.",
+    "push_blocked": "Projia bildirimleri engellenmiş. Tarayıcınızın veya telefonunuzun ayarlarından izin verip buraya dönün.",
+    "push_is_on": "Bu cihazda bildirimler açık.",
+    "push_is_off": "Bu cihazda bildirimler kapalı.",
+    "push_failed": "Bildirim ayarı değiştirilemedi. Tekrar deneyin."
+  }
+}

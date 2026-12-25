@@ -4,6 +4,8 @@
 
 """The chat's own notification centre: mentions, private messages and invitations."""
 
+from unittest import mock
+
 import pytest
 
 from plane.db.models import ChatNotification, Notification, User
@@ -150,3 +152,22 @@ def test_mark_all_read(session_client, workspace, room, make_member):
     assert first_client.post(chat_url(workspace, "notifications", "read")).status_code == 204
 
     assert inbox(first_client, workspace)[0]["read_at"] is not None
+
+
+def test_a_private_message_is_handed_to_push(
+    session_client,
+    workspace,
+    make_member,  # noqa: F811
+    settings,
+    django_capture_on_commit_callbacks,
+):
+    settings.VAPID_PUBLIC_KEY = settings.VAPID_PRIVATE_KEY = "key"
+    other, _ = make_member("other")
+    chat = direct(session_client, workspace, other).data["id"]
+
+    with mock.patch("plane.bgtasks.push_task.push_notifications.delay") as delay:
+        with django_capture_on_commit_callbacks(execute=True):
+            say(session_client, workspace, chat, "<p>hello</p>")
+
+    row = ChatNotification.objects.get(receiver=other, kind="message")
+    delay.assert_called_once_with("chat", [str(row.id)])

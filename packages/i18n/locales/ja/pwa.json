@@ -1,0 +1,19 @@
+{
+  "pwa": {
+    "install_title": "Projia をスマートフォンにインストール",
+    "install_description": "ほかのアプリと同じように、ホーム画面から開けます。",
+    "install_ios_steps": "ブラウザの共有ボタンをタップし、「ホーム画面に追加」を選択してください。",
+    "install": "インストール",
+    "later": "後で",
+    "push_card_title": "このデバイスで通知を受け取りますか？",
+    "push_turn_on": "オンにする",
+    "push_title": "このデバイスの通知",
+    "push_description": "Projia を閉じていても、作業項目の更新とチャットのメッセージが届きます。",
+    "push_needs_install": "iPhone と iPad では、インストールしたアプリ（iOS 16.4 以降）でのみ通知を利用できます。共有ボタンから「ホーム画面に追加」を選択し、ホーム画面から Projia を開いてください。",
+    "push_unsupported": "このブラウザは通知を受信できません。iPhone と iPad では iOS 16.4 以降に更新してください。",
+    "push_blocked": "Projia の通知がブロックされています。ブラウザまたはスマートフォンの設定で許可してから、この画面に戻ってください。",
+    "push_is_on": "このデバイスの通知をオンにしました。",
+    "push_is_off": "このデバイスの通知をオフにしました。",
+    "push_failed": "通知の設定を変更できませんでした。もう一度お試しください。"
+  }
+}

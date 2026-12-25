@@ -134,3 +134,4 @@ from .time_tracking import ProjectTimeTrackingSetting, IssueWorklog
 from .issue_log import IssueLog, IssueLogEvent
 
 from .chat import ChatAttachment, ChatConversation, ChatMessage, ChatNotification, ChatParticipant
+from .push import PushSubscription

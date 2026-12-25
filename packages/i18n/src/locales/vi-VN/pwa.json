@@ -1,0 +1,19 @@
+{
+  "pwa": {
+    "install_title": "Cài đặt Projia trên điện thoại",
+    "install_description": "Mở từ màn hình chính như mọi ứng dụng khác.",
+    "install_ios_steps": "Nhấn Chia sẻ trong trình duyệt, rồi chọn “Thêm vào MH chính”.",
+    "install": "Cài đặt",
+    "later": "Để sau",
+    "push_card_title": "Nhận thông báo trên thiết bị này?",
+    "push_turn_on": "Bật",
+    "push_title": "Thông báo trên thiết bị này",
+    "push_description": "Cập nhật mục công việc và tin nhắn trò chuyện, ngay cả khi Projia đã đóng.",
+    "push_needs_install": "Trên iPhone và iPad, thông báo chỉ hoạt động trong ứng dụng đã cài đặt (iOS 16.4 trở lên). Nhấn Chia sẻ, chọn “Thêm vào MH chính”, rồi mở Projia từ đó.",
+    "push_unsupported": "Trình duyệt này không thể nhận thông báo. Trên iPhone và iPad, hãy cập nhật lên iOS 16.4 trở lên.",
+    "push_blocked": "Thông báo từ Projia đang bị chặn. Hãy cho phép trong cài đặt trình duyệt hoặc điện thoại, rồi quay lại đây.",
+    "push_is_on": "Đã bật thông báo trên thiết bị này.",
+    "push_is_off": "Đã tắt thông báo trên thiết bị này.",
+    "push_failed": "Không thể thay đổi cài đặt thông báo. Hãy thử lại."
+  }
+}

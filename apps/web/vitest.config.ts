@@ -27,6 +27,7 @@ export default defineConfig({
       "components/**/*.test.{ts,tsx}",
       "helpers/**/*.test.{ts,tsx}",
       "hooks/**/*.test.{ts,tsx}",
+      "lib/**/*.test.{ts,tsx}",
       "store/**/*.test.{ts,tsx}",
     ],
     setupFiles: ["./vitest.setup.ts"],

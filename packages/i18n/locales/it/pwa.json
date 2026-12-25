@@ -1,0 +1,19 @@
+{
+  "pwa": {
+    "install_title": "Installa Projia sul telefono",
+    "install_description": "Aprilo dalla schermata Home, come qualsiasi altra app.",
+    "install_ios_steps": "Tocca Condividi nel browser, poi “Aggiungi alla schermata Home”.",
+    "install": "Installa",
+    "later": "Più tardi",
+    "push_card_title": "Ricevere le notifiche su questo dispositivo?",
+    "push_turn_on": "Attiva",
+    "push_title": "Notifiche su questo dispositivo",
+    "push_description": "Modifiche agli elementi di lavoro e messaggi della chat, anche quando Projia è chiuso.",
+    "push_needs_install": "Su iPhone e iPad le notifiche funzionano solo nell’app installata (iOS 16.4 o successivo). Tocca Condividi, poi “Aggiungi alla schermata Home”, e apri Projia da lì.",
+    "push_unsupported": "Questo browser non può ricevere notifiche. Su iPhone e iPad, aggiorna a iOS 16.4 o successivo.",
+    "push_blocked": "Le notifiche di Projia sono bloccate. Consentile nelle impostazioni del browser o del telefono, poi torna qui.",
+    "push_is_on": "Le notifiche sono attive su questo dispositivo.",
+    "push_is_off": "Le notifiche sono disattivate su questo dispositivo.",
+    "push_failed": "Impossibile modificare l’impostazione delle notifiche. Riprova."
+  }
+}

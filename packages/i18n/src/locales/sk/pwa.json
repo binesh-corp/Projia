@@ -1,0 +1,19 @@
+{
+  "pwa": {
+    "install_title": "Nainštalujte si Projia do telefónu",
+    "install_description": "Otvárajte ju z plochy ako každú inú aplikáciu.",
+    "install_ios_steps": "V prehliadači ťuknite na Zdieľať a potom na „Pridať na plochu“.",
+    "install": "Nainštalovať",
+    "later": "Neskôr",
+    "push_card_title": "Chcete na tomto zariadení dostávať oznámenia?",
+    "push_turn_on": "Zapnúť",
+    "push_title": "Oznámenia na tomto zariadení",
+    "push_description": "Zmeny pracovných položiek a správy z chatu, aj keď je Projia zatvorená.",
+    "push_needs_install": "Na iPhone a iPade fungujú oznámenia len v nainštalovanej aplikácii (iOS 16.4 alebo novší). Ťuknite na Zdieľať, potom na „Pridať na plochu“ a otvorte Projia odtiaľ.",
+    "push_unsupported": "Tento prehliadač nemôže prijímať oznámenia. Na iPhone a iPade aktualizujte na iOS 16.4 alebo novší.",
+    "push_blocked": "Oznámenia z Projia sú blokované. Povoľte ich v nastaveniach prehliadača alebo telefónu a vráťte sa sem.",
+    "push_is_on": "Oznámenia na tomto zariadení sú zapnuté.",
+    "push_is_off": "Oznámenia na tomto zariadení sú vypnuté.",
+    "push_failed": "Nastavenie oznámení sa nepodarilo zmeniť. Skúste to znova."
+  }
+}

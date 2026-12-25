@@ -92,7 +92,7 @@ export const FEATURE_SECTIONS: TSection[] = [
       {
         key: "connections",
         labelKey: "plans.packages.connections",
-        codes: ["webhooks", "external_notification_channels"],
+        codes: ["webhooks", "external_notification_channels", "push_notifications"],
       },
       { key: "ai", labelKey: "plans.packages.ai", codes: ["ai_features"] },
     ],

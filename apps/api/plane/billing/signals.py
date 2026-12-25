@@ -22,6 +22,7 @@ from plane.billing.models import FeatureFlag, Plan, PlanFeatureFlag
 # a grant without a number is refused anyway, so an operator sets it per plan.
 DEFAULT_ON_FOR_NEW_PLANS = (
     "chat",
+    "push_notifications",
     "public_pricing",
     "multi_month_billing",
     "multi_currency_hourly_rate",

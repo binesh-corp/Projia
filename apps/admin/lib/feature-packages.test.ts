@@ -17,7 +17,7 @@ describe("feature packages", () => {
     expect(packages).toHaveLength(15);
   });
 
-  it("places each of the 51 flags once, five of them as system flags", () => {
+  it("places each of the 52 flags once, five of them as system flags", () => {
     expect(SYSTEM_FLAG_CODES).toEqual([
       "design_system",
       "design_system_template",
@@ -25,8 +25,8 @@ describe("feature packages", () => {
       "public_pricing",
       "multi_month_billing",
     ]);
-    expect(packaged).toHaveLength(46);
-    expect(new Set([...packaged, ...SYSTEM_FLAG_CODES]).size).toBe(51);
+    expect(packaged).toHaveLength(47);
+    expect(new Set([...packaged, ...SYSTEM_FLAG_CODES]).size).toBe(52);
   });
 
   it("leaves out system flags and keeps a flag it does not know on its own", () => {
