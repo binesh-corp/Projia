@@ -13,6 +13,7 @@ import type { TProfileSettingsTabs } from "@plane/types";
 import { LogoSpinner } from "@/components/common/logo-spinner";
 import { PageHead } from "@/components/core/page-title";
 import { ProfileSettingsContent } from "@/components/settings/profile/content";
+import { ProfileSettingsMobileNav } from "@/components/settings/profile/mobile-nav";
 import { ProfileSettingsSidebarRoot } from "@/components/settings/profile/sidebar";
 // hooks
 import { useUser } from "@/hooks/store/user";
@@ -28,6 +29,8 @@ function ProfileSettingsPage(props: Route.ComponentProps) {
   const { data: currentUser } = useUser();
   // translation
   const { t } = useTranslation();
+  // handlers
+  const updateActiveTab = (tab: TProfileSettingsTabs) => router.push(`/settings/profile/${tab}`);
   // derived values
   const isAValidTab = PROFILE_SETTINGS_TABS.includes(profileTabId as TProfileSettingsTabs);
 
@@ -42,15 +45,19 @@ function ProfileSettingsPage(props: Route.ComponentProps) {
     <>
       <PageHead title={`${t("profile.label")} - ${t("general_settings")}`} />
       <div className="relative size-full">
-        <div className="flex size-full">
+        <div className="flex size-full flex-col md:flex-row">
+          <ProfileSettingsMobileNav
+            activeTab={profileTabId as TProfileSettingsTabs}
+            updateActiveTab={updateActiveTab}
+          />
           <ProfileSettingsSidebarRoot
             activeTab={profileTabId as TProfileSettingsTabs}
-            className="w-[250px]"
-            updateActiveTab={(tab) => router.push(`/settings/profile/${tab}`)}
+            className="hidden w-[250px] md:flex"
+            updateActiveTab={updateActiveTab}
           />
           <ProfileSettingsContent
             activeTab={profileTabId as TProfileSettingsTabs}
-            className="mx-auto w-fit max-w-225 grow px-page-x py-20"
+            className="w-full grow md:mx-auto md:w-fit md:max-w-225 md:px-page-x md:py-20"
           />
         </div>
       </div>
