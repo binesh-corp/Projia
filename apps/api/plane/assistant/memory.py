@@ -156,6 +156,7 @@ def compact(conversation, window: int) -> bool:
             model=conversation.model_id,
             workspace=conversation.workspace,
             user=conversation.user,
+            thinking="off",
         )
         summary = client.text_of(response).strip() or summary
     except client.AIBusy:

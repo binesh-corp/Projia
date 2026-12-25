@@ -68,6 +68,7 @@ export function ModelRow({ model, onChanged }: { model: TAIModel; onChanged: () 
     model.supports_vision && t("ai_providers.vision"),
     model.supports_video && t("ai_providers.video"),
     model.supports_documents && t("ai_providers.documents"),
+    model.supports_thinking && t("ai_providers.thinking"),
   ].filter(Boolean);
 
   const run = async (action: () => Promise<unknown>) => {

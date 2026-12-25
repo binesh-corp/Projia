@@ -52,6 +52,8 @@ class AIQuotaSettings(BaseModel):
     # running: which queued job a free worker takes. 0 means a workspace has no cap of its own
     congestion_policy = models.CharField(max_length=8, choices=CongestionPolicy.choices, default=CongestionPolicy.FAIR)
     workspace_concurrency = models.PositiveSmallIntegerField(default=4)
+    # how much of a token the service had cached counts against the quota
+    cached_percent = models.PositiveSmallIntegerField(default=100, db_default=100)
 
     class Meta:
         db_table = "ai_quota_settings"
@@ -118,6 +120,10 @@ class AIUsage(models.Model):
     tokens = models.PositiveBigIntegerField()
     input_tokens = models.PositiveIntegerField(default=0)
     output_tokens = models.PositiveIntegerField(default=0)
+    # part of input_tokens that the service had already cached
+    cached_tokens = models.PositiveIntegerField(default=0, db_default=0)
+    # what the call cost at the prices of its day; empty when the model had none
+    cost_toman = models.DecimalField(max_digits=16, decimal_places=4, null=True, blank=True)
     created_at = models.DateTimeField()
 
     class Meta:

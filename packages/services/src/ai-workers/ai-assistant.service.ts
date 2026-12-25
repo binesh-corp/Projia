@@ -6,11 +6,17 @@
 
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
-import type { TAIAssistantStatus, TAIConversation, TAIScreenContext, TAIAssistantMode } from "@plane/types";
+import type {
+  TAIAssistantStatus,
+  TAIConversation,
+  TAIScreenContext,
+  TAIAssistantMode,
+  TAIThinking,
+} from "@plane/types";
 // api service
 import { APIService } from "../api.service";
 
-type TSendOptions = { model?: string; mode?: TAIAssistantMode; skills?: string[] };
+type TSendOptions = { model?: string; mode?: TAIAssistantMode; skills?: string[]; thinking?: TAIThinking };
 
 /**
  * The assistant: a user's own conversations in a workspace, and the changes waiting for their approval.

@@ -18,7 +18,13 @@ import {
   UserCircleOutline,
 } from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
-import type { TAIAssistantMode, TAIAssistantStatus, TAIConversation, TAIScreenContext } from "@plane/types";
+import type {
+  TAIAssistantMode,
+  TAIThinking,
+  TAIAssistantStatus,
+  TAIConversation,
+  TAIScreenContext,
+} from "@plane/types";
 import { useChosenModel } from "@/components/ai/use-chosen-model";
 import { useUser } from "@/hooks/store/user";
 import useLocalStorage from "@/hooks/use-local-storage";
@@ -73,6 +79,11 @@ export function AssistantPanel(props: TProps) {
   const [deciding, setDeciding] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const { models, model, setModel } = useChosenModel(workspaceSlug, status.models ?? []);
+  const { storedValue: thinkingStored, setValue: setThinking } = useLocalStorage<TAIThinking>(
+    `ai_thinking_${workspaceSlug}`,
+    ""
+  );
+  const thinking: TAIThinking = thinkingStored ?? "";
   const { storedValue, setValue: setMode } = useLocalStorage<TAIAssistantMode>(`ai_mode_${workspaceSlug}`, "ask");
   // null until the user changes it here; until then the chat's own choice stands
   const [picked, setPicked] = useState<string[] | null>(null);
@@ -111,9 +122,10 @@ export function AssistantPanel(props: TProps) {
         ? await aiAssistantService.send(workspaceSlug, conversationId, message, screen(), {
             model,
             mode,
+            thinking,
             skills: chosen,
           })
-        : await aiAssistantService.start(workspaceSlug, message, screen(), { model, mode, skills: chosen });
+        : await aiAssistantService.start(workspaceSlug, message, screen(), { model, mode, thinking, skills: chosen });
       // only what was sent: not what was typed while it went
       clear(message);
       if (conversationId) await mutate(next, { revalidate: false });
@@ -241,6 +253,8 @@ export function AssistantPanel(props: TProps) {
               models={models}
               model={model}
               onModelChange={setModel}
+              thinking={thinking}
+              onThinkingChange={setThinking}
               modes={modes}
               mode={mode}
               onModeChange={setMode}

@@ -19,8 +19,15 @@ export type TModelDraft = {
   supports_vision: boolean;
   supports_video: boolean;
   supports_documents: boolean;
+  supports_thinking: boolean;
+  price_input: string;
+  price_cached_input: string;
+  price_output: string;
   enabled: boolean;
 };
+
+const PRICES = ["price_input", "price_cached_input", "price_output"] as const;
+const price = (text: string) => (text.trim() === "" ? null : Number(text));
 
 export const newDraft = (model?: TAIModel): TModelDraft => ({
   model_id: model?.model_id ?? "",
@@ -31,6 +38,10 @@ export const newDraft = (model?: TAIModel): TModelDraft => ({
   supports_vision: model?.supports_vision ?? false,
   supports_video: model?.supports_video ?? false,
   supports_documents: model?.supports_documents ?? false,
+  supports_thinking: model?.supports_thinking ?? false,
+  price_input: model?.price_input?.toString() ?? "",
+  price_cached_input: model?.price_cached_input?.toString() ?? "",
+  price_output: model?.price_output?.toString() ?? "",
   enabled: model?.enabled ?? true,
 });
 
@@ -40,6 +51,9 @@ export const draftPayload = (draft: TModelDraft) => ({
   label: draft.label.trim(),
   context_length: Number(draft.context_length),
   max_output: Number(draft.max_output),
+  price_input: price(draft.price_input),
+  price_cached_input: price(draft.price_cached_input),
+  price_output: price(draft.price_output),
 });
 
 const SWITCHES = [
@@ -47,6 +61,7 @@ const SWITCHES = [
   ["supports_vision", "ai_providers.vision"],
   ["supports_video", "ai_providers.video"],
   ["supports_documents", "ai_providers.documents"],
+  ["supports_thinking", "ai_providers.thinking"],
   ["enabled", "ai_providers.enabled"],
 ] as const;
 
@@ -106,7 +121,22 @@ export function ModelFields({ value, onChange }: { value: TModelDraft; onChange:
             onChange={(e) => set({ max_output: e.target.value })}
           />
         )}
+        {PRICES.map((key) => (
+          <div key={key}>
+            {field(
+              t(`ai_providers.${key}`),
+              <Input
+                size="lg"
+                type="number"
+                min={0}
+                value={value[key]}
+                onChange={(e) => set({ [key]: e.target.value })}
+              />
+            )}
+          </div>
+        ))}
       </div>
+      <p className="text-body-xs-regular text-tertiary">{t("ai_providers.price_hint")}</p>
       <div className="flex flex-wrap gap-x-6 gap-y-2">
         {SWITCHES.map(([key, label]) => (
           <div key={key} className="flex items-center gap-2">

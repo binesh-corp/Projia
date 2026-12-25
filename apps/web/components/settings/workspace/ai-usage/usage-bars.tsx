@@ -26,7 +26,7 @@ export function AIUsageBars({ title, usage, blocked = {} }: TProps) {
       <h4 className="text-h6-medium text-primary">{title}</h4>
       <div className="grid gap-3 md:grid-cols-3">
         {AI_WINDOWS.map((window) => {
-          const { limit, used, resets_at } = usage[window];
+          const { limit, used, cached, resets_at } = usage[window];
           const stopped = window in blocked || (limit !== null && used >= limit);
           const until = blocked[window] ?? resets_at;
           const share = limit ? Math.min((used / limit) * 100, 100) : stopped ? 100 : 0;
@@ -46,6 +46,11 @@ export function AIUsageBars({ title, usage, blocked = {} }: TProps) {
                   style={{ width: `${share}%` }}
                 />
               </div>
+              {cached > 0 && (
+                <span className="text-body-xs-regular text-tertiary">
+                  {t("assistant.usage.cached", { total: number(cached) })}
+                </span>
+              )}
               {until && used + (stopped ? 1 : 0) > 0 && (
                 <span className="text-body-xs-regular text-tertiary">
                   {t(

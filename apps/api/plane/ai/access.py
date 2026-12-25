@@ -52,6 +52,7 @@ def public(model) -> dict:
         "supports_vision": model.supports_vision,
         "supports_video": model.supports_video,
         "supports_documents": model.supports_documents,
+        "supports_thinking": model.supports_thinking,
     }
 
 

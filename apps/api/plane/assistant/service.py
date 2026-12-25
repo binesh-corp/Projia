@@ -9,7 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 # Module imports
-from plane.ai import access
+from plane.ai import access, client
 from plane.assistant import agent, plan, skills, tools
 from plane.assistant.gateway import ToolError
 from plane.billing.services.entitlements import has_feature
@@ -100,7 +100,7 @@ def modes(workspace) -> list:
     return ["ask", "auto", "plan"] if agent.may_auto(workspace) else ["ask", "plan"]
 
 
-def send(conversation, text: str, context, model_id=None, mode=None, chosen=None) -> None:
+def send(conversation, text: str, context, model_id=None, mode=None, chosen=None, thinking=None) -> None:
     text = str(text or "").strip()
     if not text:
         raise Refused("empty_message", 400)
@@ -112,6 +112,9 @@ def send(conversation, text: str, context, model_id=None, mode=None, chosen=None
     mode = mode or "ask"
     if mode not in modes(conversation.workspace):
         raise Refused("mode_not_allowed", 403)
+    thinking = thinking or ""
+    if thinking and thinking not in client.THINKING:
+        raise Refused("thinking_not_allowed", 400)
     chosen = skills.pick(conversation.workspace, conversation.user, chosen or [])
     if chosen is None:
         raise Refused("skill_not_allowed", 403)
@@ -134,6 +137,7 @@ def send(conversation, text: str, context, model_id=None, mode=None, chosen=None
         conversation.context = _clean_context(context)
         conversation.model = model
         conversation.mode = mode
+        conversation.thinking = thinking
         conversation.skills = chosen
         # a finished checklist belongs to the earlier task; an unfinished one is carried on
         if plan.finished(conversation.plan):

@@ -49,6 +49,12 @@ class AIModel(models.Model):
     supports_vision = models.BooleanField(default=False, db_default=False)
     supports_video = models.BooleanField(default=False, db_default=False)
     supports_documents = models.BooleanField(default=False, db_default=False)
+    # it can think before answering, and be told how much (the "thinking" and "reasoning_effort" fields)
+    supports_thinking = models.BooleanField(default=False, db_default=False)
+    # what the service charges, in toman per million tokens; only the instance admin sees it
+    price_input = models.PositiveBigIntegerField(null=True, blank=True)
+    price_cached_input = models.PositiveBigIntegerField(null=True, blank=True)
+    price_output = models.PositiveBigIntegerField(null=True, blank=True)
     enabled = models.BooleanField(default=True, db_default=True)
     # its place in the fallback order of each role; empty means not used for it
     default_rank = models.SmallIntegerField(null=True, blank=True)

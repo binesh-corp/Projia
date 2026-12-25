@@ -55,6 +55,7 @@ export function AssistantUsage({ conversation }: { conversation: TAIConversation
       )}
       <span>{t("assistant.usage.tokens", { total: number(total) })}</span>
       <span>{t("assistant.usage.split", { in: number(usage.tokens_in), out: number(usage.tokens_out) })}</span>
+      {usage.tokens_cached > 0 && <span>{t("assistant.usage.cached", { total: number(usage.tokens_cached) })}</span>}
       {usage.answered_by && <span>{t("assistant.usage.answered_by", { model: usage.answered_by })}</span>}
       {usage.compactions > 0 && <span>{t("assistant.usage.compacted", { times: number(usage.compactions) })}</span>}
       {memories.length > 0 && (

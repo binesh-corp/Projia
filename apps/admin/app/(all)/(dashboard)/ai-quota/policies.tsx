@@ -15,7 +15,14 @@ import { LabeledSelect } from "./select";
 
 const SALES: TAISalesPolicy[] = ["strict", "factor", "usage", "open", "stopped"];
 const CONGESTION: TAICongestionPolicy[] = ["fair", "priority", "reject"];
-const NUMBERS = ["sales_factor", "usage_percent", "usage_days", "alert_percent", "workspace_concurrency"] as const;
+const NUMBERS = [
+  "sales_factor",
+  "usage_percent",
+  "usage_days",
+  "alert_percent",
+  "workspace_concurrency",
+  "cached_percent",
+] as const;
 
 type TProps = { settings: TAIQuotaSettings; onSave: (data: Partial<TAIQuotaSettings>) => Promise<unknown> };
 

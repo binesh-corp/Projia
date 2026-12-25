@@ -1023,7 +1023,9 @@
       "me_q": "How do I introduce myself?",
       "me_a": "Use the “Me and the AI” button at the top of this panel and write under About me. The assistant uses it in all your chats in this workspace. Workspace rules rank above it.",
       "notifications_q": "Smart notifications",
-      "notifications_a": "Open your profile settings, go to Notifications, choose Explained by AI and say what you want. It is set per workspace. Work item notifications in the inbox get a personal note. The original never changes; without allowance or service you just see it as usual. Email, SMS and Bale stay as they are."
+      "notifications_a": "Open your profile settings, go to Notifications, choose Explained by AI and say what you want. It is set per workspace. Work item notifications in the inbox get a personal note. The original never changes; without allowance or service you just see it as usual. Email, SMS and Bale stay as they are.",
+      "thinking_q": "Thinking level",
+      "thinking_a": "For models that can, choose next to the model how much it thinks before answering. More thinking is slower, uses more tokens and may answer better."
     },
     "priority": {
       "urgent": "Urgent",
@@ -1055,7 +1057,8 @@
       "answered_by": "Answered by: {model}",
       "title": "Usage of this chat ({share}% of context)",
       "compacted": "Older messages were summarised {times} time(s); the full text is kept.",
-      "memories": "Memory of this chat"
+      "memories": "Memory of this chat",
+      "cached": "{total} tokens from cache"
     },
     "sources": "Web sources",
     "skills": {
@@ -1192,6 +1195,14 @@
     "note": {
       "label": "AI",
       "important": "Important"
+    },
+    "thinking_level": {
+      "label": "Thinking",
+      "auto": "Model default",
+      "off": "Off",
+      "low": "Low",
+      "high": "High",
+      "max": "Maximum"
     }
   }
 }

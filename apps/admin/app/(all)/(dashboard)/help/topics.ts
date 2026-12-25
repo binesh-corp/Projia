@@ -259,6 +259,23 @@ export const HELP_TOPICS: THelpTopic[] = [
         ],
       },
       {
+        title: ["توکن کش‌شده، هزینه و سود", "Cached tokens, cost and profit"],
+        body: [
+          [
+            "سرویس مدل، بخش تکراری ابتدای هر درخواست را کش می‌کند و ارزان‌تر حساب می‌کند. «سهم توکن کش‌شده از سهمیه» تعیین می‌کند هر توکن کش‌شده چند درصد از سهمیهٔ کاربر، ورک‌اسپیس و سامانه کم کند (۱۰۰ یعنی مثل بقیه).",
+            "The model service caches the repeated beginning of a request and charges less for it. The cached-token quota share sets how much of each cached token counts against the member, workspace and platform quota (100 means like any other).",
+          ],
+          [
+            "قیمت هر مدل را در «هوش مصنوعی» ← ویرایش مدل وارد کنید: تومان برای هر ۱ میلیون توکن ورودی، ورودی کش‌شده و خروجی. هزینه با قیمت روزِ هر فراخوانی ثبت می‌شود و تغییر قیمت گذشته را عوض نمی‌کند. فراخوانی‌های پیش از ثبت قیمت هزینه ندارند.",
+            "Enter each model's prices under AI, Edit model: toman per 1M input, cached input and output tokens. Each call is costed at that day's prices and later changes do not rewrite the past. Calls made before a price was set have no cost.",
+          ],
+          [
+            "بخش «هزینه و سود و زیان» هزینهٔ کل، هر ورک‌اسپیس و هر مدل را نشان می‌دهد. سود یعنی فروش پلن و بستهٔ توکن منهای هزینهٔ مدل‌ها؛ هزینه‌های دیگر و بازگشت وجه در آن نیست. این اعداد فقط برای مدیر سامانه است.",
+            "Cost, profit and loss shows the cost in total, per workspace and per model. Profit is plan and pack sales minus model cost; other costs and refunds are not in it. Only the instance admin sees these figures.",
+          ],
+        ],
+      },
+      {
         title: ["سیاست فروش و ازدحام", "Sales and congestion policies"],
         body: [
           [
