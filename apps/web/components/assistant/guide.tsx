@@ -17,6 +17,8 @@ const TOPICS = [
   "draft",
   "skills",
   "rules",
+  "me",
+  "notifications",
   "memory",
   "web",
   "privacy",

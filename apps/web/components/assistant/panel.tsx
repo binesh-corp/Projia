@@ -6,9 +6,17 @@
 
 import { useState } from "react";
 import useSWR from "swr";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Button } from "@makeplane/propel/components/button";
-import { AddOutline, CloseOutline, FullScreenOutline, HelpOutline, HistoryOutline } from "@makeplane/propel/icons";
+import {
+  AddOutline,
+  CloseOutline,
+  FullScreenOutline,
+  HelpOutline,
+  HistoryOutline,
+  UserCircleOutline,
+} from "@makeplane/propel/icons";
 import { useTranslation } from "@plane/i18n";
 import type { TAIAssistantMode, TAIAssistantStatus, TAIConversation, TAIScreenContext } from "@plane/types";
 import { useChosenModel } from "@/components/ai/use-chosen-model";
@@ -19,7 +27,7 @@ import { AssistantComposer } from "./composer";
 import { AssistantGuide } from "./guide";
 import { AssistantHistory } from "./history";
 import { AssistantPlan } from "./plan";
-import { AssistantSkillPicker } from "./skill-picker";
+import { AssistantSkillChips, AssistantSkillPicker } from "./skill-picker";
 import { aiAssistantService, errorKey, refusalCode } from "./shared";
 import { AssistantThread } from "./thread";
 import { draftKey, useDraft } from "./use-draft";
@@ -155,6 +163,15 @@ export function AssistantPanel(props: TProps) {
             Icon={HistoryOutline}
             onClick={() => setView(view === "history" ? "chat" : "history")}
           />
+          <Link
+            href={`/${workspaceSlug}/settings/ai-usage/`}
+            className="grid size-7 place-items-center rounded-md text-secondary hover:bg-surface-2"
+            aria-label={t("assistant.profile.title")}
+            title={t("assistant.profile.title")}
+            onClick={onClose}
+          >
+            <UserCircleOutline className="size-4" />
+          </Link>
           <HeaderButton
             label={t("assistant.help")}
             Icon={HelpOutline}
@@ -227,6 +244,7 @@ export function AssistantPanel(props: TProps) {
               modes={modes}
               mode={mode}
               onModeChange={setMode}
+              above={<AssistantSkillChips skills={skills} chosen={chosen} onChange={setPicked} />}
             >
               <AssistantSkillPicker skills={skills} chosen={chosen} onChange={setPicked} />
               {conversation && conversationId && <AssistantUsage conversation={conversation} />}

@@ -73,3 +73,23 @@ class AIInstruction(models.Model):
                 fields=["workspace", "project"], condition=Q(project__isnull=False), name="ai_instruction_project_uniq"
             ),
         ]
+
+
+class AIUserProfile(models.Model):
+    """What a member tells the AI about themselves, and how they want to be notified, in one workspace."""
+
+    class Notifications(models.TextChoices):
+        ORDINARY = "ordinary"
+        AI = "ai"  # the ordinary notification, plus a few words written for this member
+
+    id = models.BigAutoField(primary_key=True)
+    workspace = models.ForeignKey("db.Workspace", on_delete=models.CASCADE, related_name="+")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    about = models.TextField(blank=True, default="")
+    notification_mode = models.CharField(max_length=10, choices=Notifications.choices, default=Notifications.ORDINARY)
+    notification_instruction = models.TextField(blank=True, default="")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "ai_user_profiles"
+        constraints = [models.UniqueConstraint(fields=["workspace", "user"], name="ai_user_profile_uniq")]

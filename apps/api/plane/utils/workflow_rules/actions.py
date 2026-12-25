@@ -201,6 +201,10 @@ def notify(rule, issue, config) -> str:
             for user in users
         ]
         Notification.objects.bulk_create(notifications, batch_size=100)
+        # imported here: the assistant's modules reach back into the rules
+        from plane.assistant import notify as ai_notify
+
+        ai_notify.queue(notifications)
 
     # SMS and Bale cost money: only the plan that has them, only the people who switched them on
     external = [EXTERNAL_CHANNELS[channel] for channel in config["channels"] if channel != "in_app"]

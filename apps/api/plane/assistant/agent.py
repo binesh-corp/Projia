@@ -18,7 +18,7 @@ from django.utils import timezone
 
 # Module imports
 from plane.ai import client, quota
-from plane.assistant import memory, plan, skills, tools, web
+from plane.assistant import memory, plan, profile, skills, tools, web
 from plane.billing.services.entitlements import has_feature
 from plane.assistant.gateway import ToolError
 from plane.db.models import AIAction, AIConversation, AIMessage, Project
@@ -89,6 +89,9 @@ def system_prompt(conversation, ctx, active_skills=()) -> str:
         lines.append(plan.RULE)
         if conversation.plan:
             lines.append(plan.prompt(conversation.plan))
+    about = profile.prompt(conversation.workspace, ctx.user)
+    if about:
+        lines.append(about)
     block = skills.prompt(active_skills)
     if block:
         lines.append(block)

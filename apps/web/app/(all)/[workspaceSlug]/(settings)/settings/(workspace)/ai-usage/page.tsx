@@ -18,6 +18,7 @@ import { AIMemberCaps } from "@/components/settings/workspace/ai-usage/member-ca
 import { AIUsageBars } from "@/components/settings/workspace/ai-usage/usage-bars";
 import { AIUsageGuide } from "@/components/settings/workspace/ai-usage/guide";
 import { AIWorkspaceInstructions } from "@/components/settings/workspace/ai-usage/instructions";
+import { AIMyProfile } from "@/components/settings/workspace/ai-usage/profile";
 import { AISkills } from "@/components/settings/workspace/ai-usage/skills";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -50,6 +51,7 @@ function AIUsagePage() {
           <p className="text-body-sm-regular text-tertiary">{t("loading")}</p>
         ) : (
           <>
+            <AIMyProfile workspaceSlug={slug} />
             <AIUsageBars
               title={t("workspace_settings.settings.ai_usage.mine")}
               usage={data.me}

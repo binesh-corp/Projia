@@ -30,6 +30,7 @@ from django.db.models import Subquery
 from celery import shared_task
 from bs4 import BeautifulSoup
 
+from plane.assistant import notify as ai_notify
 from plane.bgtasks.notification_channel_task import queue_notification_channel_logs
 
 
@@ -672,6 +673,7 @@ def notifications(
             EmailNotificationLog.objects.bulk_create(bulk_email_logs, batch_size=100, ignore_conflicts=True)
             # queue the same events on the external channels, ie SMS and Bale
             queue_notification_channel_logs(bulk_notifications)
+            ai_notify.queue(bulk_notifications)
         return
     except Exception as e:
         print(e)

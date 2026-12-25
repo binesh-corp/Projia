@@ -386,6 +386,7 @@ CELERY_ACCEPT_CONTENT = ["application/json"]
 
 CELERY_IMPORTS = (
     "plane.bgtasks.assistant_task",
+    "plane.bgtasks.ai_notification_task",
     # scheduled tasks
     "plane.bgtasks.issue_automation_task",
     "plane.bgtasks.exporter_expired_task",

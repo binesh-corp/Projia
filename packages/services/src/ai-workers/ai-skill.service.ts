@@ -6,7 +6,7 @@
 
 // plane imports
 import { API_BASE_URL } from "@plane/constants";
-import type { TAIInstructions, TAISkill, TAISkillDraft, TAIWorkspaceSkills } from "@plane/types";
+import type { TAIInstructions, TAIProfile, TAISkill, TAISkillDraft, TAIWorkspaceSkills } from "@plane/types";
 // api service
 import { APIService } from "../api.service";
 
@@ -49,6 +49,14 @@ export class AISkillService extends APIService {
 
   async saveInstruction(workspaceSlug: string, text: string, project?: string): Promise<TAIInstructions> {
     return this.unwrap(this.put(`/api/workspaces/${workspaceSlug}/ai-instructions/`, { text, project }));
+  }
+
+  async profile(workspaceSlug: string): Promise<TAIProfile> {
+    return this.unwrap(this.get(`/api/workspaces/${workspaceSlug}/ai-profile/`));
+  }
+
+  async saveProfile(workspaceSlug: string, changes: Partial<TAIProfile>): Promise<TAIProfile> {
+    return this.unwrap(this.put(`/api/workspaces/${workspaceSlug}/ai-profile/`, changes));
   }
 
   async instanceList(): Promise<{ skills: TAISkill[] }> {

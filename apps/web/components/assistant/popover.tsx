@@ -43,7 +43,7 @@ export function ComposerPopover({ label, trigger, children }: TProps) {
         <div
           role="dialog"
           aria-label={label}
-          className="shadow-lg absolute inset-x-3 bottom-full z-10 mb-1 flex max-h-80 flex-col gap-2 overflow-y-auto rounded-lg border border-strong bg-surface-1 p-3 text-body-xs-regular text-secondary"
+          className="shadow-lg absolute inset-x-3 bottom-full z-10 mb-1 flex max-h-96 flex-col gap-2 overflow-y-auto rounded-lg border border-strong bg-surface-1 p-3 text-body-xs-regular text-secondary"
         >
           {children}
         </div>

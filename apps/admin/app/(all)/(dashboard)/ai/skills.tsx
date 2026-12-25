@@ -20,6 +20,7 @@ const FIELD =
 /** The skills of every workspace: the shipped ones, and those the instance admin writes. */
 export function AISkills() {
   const { t } = useAdminLanguage();
+  type TKey = Parameters<typeof t>[0];
   const { data, mutate } = useSWR("INSTANCE_AI_SKILLS", () => service.instanceList());
   const [editing, setEditing] = useState<{ id?: string; draft: TAISkillDraft } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -38,6 +39,15 @@ export function AISkills() {
       setBusy(false);
     }
   };
+
+  // the shipped skills are translated; the rest are as written
+  const shown = (skill: TAISkill) =>
+    skill.scope === "system"
+      ? {
+          title: t(`ai_skills.builtin.${skill.name}.title` as TKey),
+          about: t(`ai_skills.builtin.${skill.name}.about` as TKey),
+        }
+      : { title: skill.name, about: skill.description };
 
   const set = (changes: Partial<TAISkillDraft>) =>
     setEditing((value) => value && { ...value, draft: { ...value.draft, ...changes } });
@@ -130,14 +140,14 @@ export function AISkills() {
           <div key={skill.id} className="flex items-start justify-between gap-3 py-2">
             <div className="flex min-w-0 flex-col">
               <span className="text-body-sm-medium text-primary">
-                <bdi>{skill.name}</bdi>
+                <bdi>{shown(skill).title}</bdi>
                 <span className="ms-2 text-caption-sm-regular text-tertiary">
                   {t(skill.scope === "system" ? "ai_skills.system" : "ai_skills.instance")}
                   {!skill.enabled && ` · ${t("ai_skills.off")}`}
                 </span>
               </span>
               <span dir="auto" className="line-clamp-2 text-body-xs-regular text-tertiary">
-                {skill.description}
+                {shown(skill).about}
               </span>
             </div>
             {skill.scope === "instance" && (
