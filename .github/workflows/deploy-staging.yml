@@ -79,14 +79,15 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    environment: staging
     steps:
       - name: Redeploy staging stack on Dokploy
         env:
-          DOKPLOY_STAGING_WEBHOOK_URL: ${{ secrets.DOKPLOY_STAGING_WEBHOOK_URL }}
+          DOKPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_WEBHOOK_URL }}
         run: |
           set -eu
-          : "${DOKPLOY_STAGING_WEBHOOK_URL:?Add the DOKPLOY_STAGING_WEBHOOK_URL repository secret}"
+          : "${DOKPLOY_WEBHOOK_URL:?Add the DOKPLOY_WEBHOOK_URL secret to the staging environment}"
           # Dokploy's compose webhook redeploys the staging stack. The compose pins pull_policy: always,
           # so the :staging images built above are pulled on every deploy.
-          curl -fsS -X POST "$DOKPLOY_STAGING_WEBHOOK_URL" -H "Content-Type: application/json" -d '{}'
+          curl -fsS -X POST "$DOKPLOY_WEBHOOK_URL" -H "Content-Type: application/json" -d '{}'
           echo "Dokploy staging deploy requested for ${GITHUB_SHA}"
