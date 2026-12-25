@@ -10,6 +10,7 @@ from plane.app.views import GPTIntegrationEndpoint, WorkspaceGPTIntegrationEndpo
 from plane.app.views.ai_models import WorkspaceAIModelAccessEndpoint, WorkspaceAIModelsEndpoint
 from plane.app.views.ai_skills import (
     WorkspaceAIInstructionsEndpoint,
+    WorkspaceAIProfileEndpoint,
     WorkspaceAISkillEndpoint,
     WorkspaceAISkillsEndpoint,
 )
@@ -41,6 +42,7 @@ urlpatterns = [
         WorkspaceAIInstructionsEndpoint.as_view(),
         name="workspace-ai-instructions",
     ),
+    path("workspaces/<str:slug>/ai-profile/", WorkspaceAIProfileEndpoint.as_view(), name="workspace-ai-profile"),
     path("unsplash/", UnsplashEndpoint.as_view(), name="unsplash"),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/ai-assistant/",

@@ -15,10 +15,10 @@ from rest_framework import status
 from rest_framework.response import Response
 
 # Module imports
-from plane.assistant import skill_forms, skills
+from plane.assistant import notify, profile, skill_forms, skills
 from plane.app.permissions import ROLE, allow_permission
 from plane.billing.services.entitlements import ai_features_rejection, has_feature
-from plane.db.models import AIInstruction, AISkill, Project, Workspace, WorkspaceMember
+from plane.db.models import AIInstruction, AISkill, AIUserProfile, Project, Workspace, WorkspaceMember
 from plane.utils.access_policy import Capability
 from plane.utils.project_roles import has_workspace_capability
 
@@ -205,3 +205,57 @@ class WorkspaceAIInstructionsEndpoint(_Gated):
                 workspace=workspace, project=project, defaults={"text": text, "updated_by": request.user}
             )
         return Response(self._body(workspace))
+
+
+class WorkspaceAIProfileEndpoint(BaseAPIView):
+    """A member's own profile. Nobody reaches anyone else's."""
+
+    def _body(self, workspace, user) -> dict:
+        row = profile.of(workspace, user)
+        return {
+            "about": row.about if row else "",
+            "notification_mode": row.notification_mode if row else "ordinary",
+            "notification_instruction": row.notification_instruction if row else "",
+            "about_available": has_feature(workspace, profile.FLAG),
+            "notifications_available": has_feature(workspace, notify.FLAG),
+        }
+
+    def _gate(self, slug):
+        workspace = Workspace.objects.get(slug=slug)
+        rejection = ai_features_rejection(workspace)
+        return workspace, Response(rejection, status=status.HTTP_403_FORBIDDEN) if rejection else None
+
+    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
+    def get(self, request, slug):
+        workspace, refusal = self._gate(slug)
+        return refusal or Response(self._body(workspace, request.user))
+
+    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
+    def put(self, request, slug):
+        workspace, refusal = self._gate(slug)
+        if refusal:
+            return refusal
+        changes = {}
+        for field, limit, flag in (
+            ("about", profile.MAX_ABOUT, profile.FLAG),
+            ("notification_instruction", profile.MAX_INSTRUCTION, notify.FLAG),
+        ):
+            if field not in request.data:
+                continue
+            text = str(request.data[field] or "").strip()
+            if len(text) > limit:
+                return _error(f"Up to {limit} characters")
+            if text and not has_feature(workspace, flag):
+                return _error("This feature is not part of your plan.", status.HTTP_403_FORBIDDEN)
+            changes[field] = text
+        if "notification_mode" in request.data:
+            mode = request.data["notification_mode"]
+            if mode not in AIUserProfile.Notifications.values:
+                return _error("notification_mode is ordinary or ai")
+            # going back to ordinary is always allowed
+            if mode == "ai" and not has_feature(workspace, notify.FLAG):
+                return _error("This feature is not part of your plan.", status.HTTP_403_FORBIDDEN)
+            changes["notification_mode"] = mode
+        if changes:
+            AIUserProfile.objects.update_or_create(workspace=workspace, user=request.user, defaults=changes)
+        return Response(self._body(workspace, request.user))

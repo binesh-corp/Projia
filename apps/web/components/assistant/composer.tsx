@@ -24,6 +24,8 @@ type TProps = {
   modes: TAIAssistantMode[];
   mode: TAIAssistantMode;
   onModeChange: (mode: TAIAssistantMode) => void;
+  /** what the message will carry, above the box */
+  above?: React.ReactNode;
   /** further controls of the button row */
   children?: React.ReactNode;
 };
@@ -42,6 +44,7 @@ export function AssistantComposer(props: TProps) {
     modes,
     mode,
     onModeChange,
+    above,
     children,
   } = props;
   const { t } = useTranslation();
@@ -63,6 +66,7 @@ export function AssistantComposer(props: TProps) {
         onSend();
       }}
     >
+      {above}
       <textarea
         ref={box}
         dir="auto"

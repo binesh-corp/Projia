@@ -12,6 +12,7 @@ import { Avatar } from "@makeplane/propel/components/avatar";
 import { Row } from "@plane/blocks/layout";
 import { cn, calculateTimeAgo, renderFormattedDate, renderFormattedTime, getFileURL } from "@plane/utils";
 // hooks
+import { useTranslation } from "@plane/i18n";
 import { useWorkspaceNotifications } from "@/hooks/store/notifications";
 import { useNotification } from "@/hooks/store/notifications/use-notification";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
@@ -38,6 +39,7 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
   const [isSnoozeStateModalOpen, setIsSnoozeStateModalOpen] = useState(false);
   const [customSnoozeModal, setCustomSnoozeModal] = useState(false);
 
+  const { t } = useTranslation();
   // derived values
   const projectId = notification?.project || undefined;
   const issueId = notification?.data?.issue?.id || undefined;
@@ -124,6 +126,18 @@ export const NotificationItem = observer(function NotificationItem(props: TNotif
               setCustomSnoozeModal={setCustomSnoozeModal}
             />
           </div>
+
+          {notification.data?.ai?.summary && (
+            <p
+              dir="auto"
+              className="rounded-md bg-accent-primary/10 px-2 py-1 text-body-xs-regular break-words text-primary"
+            >
+              <span className="text-body-xs-semibold text-accent-primary">
+                ✦ {t(notification.data.ai.important ? "assistant.note.important" : "assistant.note.label")}:{" "}
+              </span>
+              {notification.data.ai.summary}
+            </p>
+          )}
 
           <div className="relative flex items-center gap-3 text-caption-sm-regular text-secondary">
             <div className="line-clamp-1 w-full truncate overflow-hidden break-words whitespace-normal">

@@ -6,7 +6,7 @@ from .analytic import AnalyticView
 from .api import APIActivityLog, APIToken
 from .domain_event import DomainEvent
 from .ai_provider import AIModel, AIModelBlock, AIProvider
-from .ai_skill import AIInstruction, AISkill
+from .ai_skill import AIInstruction, AISkill, AIUserProfile
 from .assistant import AIChatMemory, AIAction, AIConversation, AIMessage
 from .ai_quota import (
     AIMemberQuota,

@@ -10,6 +10,7 @@ import { Button } from "@makeplane/propel/components/button";
 import { useTranslation } from "@plane/i18n";
 import { AISkillService } from "@plane/services";
 import type { TAISkill, TAISkillDraft, TAIWorkspaceSkills } from "@plane/types";
+import { skillText } from "@/components/assistant/skill-text";
 // local imports
 import { AISkillForm } from "./skill-form";
 
@@ -106,7 +107,7 @@ export function AISkills({ workspaceSlug }: { workspaceSlug: string }) {
           <div key={skill.id} className="flex items-start justify-between gap-3 py-2">
             <div className="flex min-w-0 flex-col">
               <span className="text-body-sm-medium text-primary">
-                <bdi>{skill.name}</bdi>
+                <bdi>{skillText(t, skill).title}</bdi>
                 <span className="ms-2 text-caption-sm-regular text-tertiary">
                   {[
                     t(`assistant.skills.scope.${skill.scope}`),
@@ -118,7 +119,7 @@ export function AISkills({ workspaceSlug }: { workspaceSlug: string }) {
                 </span>
               </span>
               <span dir="auto" className="line-clamp-2 text-body-xs-regular text-tertiary">
-                {skill.description}
+                {skillText(t, skill).about}
               </span>
             </div>
             {skill.editable && (

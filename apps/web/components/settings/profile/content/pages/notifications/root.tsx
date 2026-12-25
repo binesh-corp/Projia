@@ -14,6 +14,7 @@ import { EmailSettingsLoader } from "@/components/ui/loader/settings/email";
 // services
 import { UserService } from "@/services/user.service";
 // local imports
+import { AINotificationSettings } from "./ai-notification-settings";
 import { NotificationsProfileSettingsForm } from "./email-notification-form";
 import { NotificationChannelsSettings } from "./notification-channels-settings";
 
@@ -32,6 +33,9 @@ export const NotificationsProfileSettings = observer(function NotificationsProfi
 
   return (
     <div className="size-full">
+      <div className="mb-7 border-b border-subtle pb-7 empty:hidden">
+        <AINotificationSettings />
+      </div>
       <ProfileSettingsHeading
         title={t("account_settings.notifications.heading")}
         description={t("account_settings.notifications.description")}

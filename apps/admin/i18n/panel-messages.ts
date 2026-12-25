@@ -755,6 +755,86 @@ export const PANEL_MESSAGES = {
     "اسکیل‌های سیستمی: obra/superpowers (© Jesse Vincent) و mattpocock/skills (© Matt Pocock)، هر دو با مجوز MIT.",
     "System skills: obra/superpowers (© Jesse Vincent) and mattpocock/skills (© Matt Pocock), both MIT licensed.",
   ],
+  "ai_skills.builtin.brainstorming.title": ["ایده‌پردازی پیش از ساخت", "Brainstorming"],
+  "ai_skills.builtin.brainstorming.about": [
+    "پیش از هر کار تازه، نیاز و طرح را با پرسش روشن می‌کند.",
+    "Settles what is wanted before anything new is built.",
+  ],
+  "ai_skills.builtin.diagnosing-superpowers.title": ["بررسی ناکامی اسکیل‌ها", "Diagnosing a skills session"],
+  "ai_skills.builtin.diagnosing-superpowers.about": [
+    "وقتی کار با اسکیل‌ها خوب پیش نرفته، علتش را پیدا می‌کند.",
+    "Finds why a session with skills went wrong.",
+  ],
+  "ai_skills.builtin.dispatching-parallel-agents.title": ["تقسیم کارهای مستقل", "Splitting independent work"],
+  "ai_skills.builtin.dispatching-parallel-agents.about": [
+    "چند کار بی‌ارتباط را از هم جدا و هم‌زمان پیش می‌برد.",
+    "Handles unrelated tasks side by side.",
+  ],
+  "ai_skills.builtin.executing-plans.title": ["اجرای برنامه", "Executing a plan"],
+  "ai_skills.builtin.executing-plans.about": [
+    "برنامهٔ نوشته‌شده را گام‌به‌گام و با بازبینی اجرا می‌کند.",
+    "Carries out a written plan step by step, with checks.",
+  ],
+  "ai_skills.builtin.finishing-a-development-branch.title": ["جمع‌بندی و تحویل کار", "Finishing the work"],
+  "ai_skills.builtin.finishing-a-development-branch.about": [
+    "پس از پایان کار، راه تحویل یا ادغام آن را مشخص می‌کند.",
+    "Decides how finished work is delivered or merged.",
+  ],
+  "ai_skills.builtin.grill-me.title": ["مرا سؤال‌پیچ کن", "Grill me"],
+  "ai_skills.builtin.grill-me.about": [
+    "با پرسش‌های پی‌درپی، طرح یا تصمیم شما را پخته می‌کند.",
+    "A relentless interview that sharpens a plan or design.",
+  ],
+  "ai_skills.builtin.receiving-code-review.title": ["دریافت بازخورد", "Receiving review feedback"],
+  "ai_skills.builtin.receiving-code-review.about": [
+    "بازخورد را پیش از اعمال، دقیق و نقادانه می‌سنجد.",
+    "Weighs feedback carefully before acting on it.",
+  ],
+  "ai_skills.builtin.requesting-code-review.title": ["درخواست بازبینی", "Requesting a review"],
+  "ai_skills.builtin.requesting-code-review.about": [
+    "پیش از تحویل، کار را برای بازبینی آماده می‌کند.",
+    "Prepares work to be reviewed before delivery.",
+  ],
+  "ai_skills.builtin.subagent-driven-development.title": ["اجرا با دستیارهای فرعی", "Working through sub-agents"],
+  "ai_skills.builtin.subagent-driven-development.about": [
+    "برنامه را به کارهای کوچک می‌شکند و هرکدام را جدا بازبینی می‌کند.",
+    "Breaks a plan into small tasks, each reviewed on its own.",
+  ],
+  "ai_skills.builtin.systematic-debugging.title": ["رفع اشکال روشمند", "Systematic debugging"],
+  "ai_skills.builtin.systematic-debugging.about": [
+    "پیش از پیشنهاد راه‌حل، ریشهٔ خطا را پیدا می‌کند.",
+    "Finds the root cause before proposing a fix.",
+  ],
+  "ai_skills.builtin.test-driven-development.title": ["توسعهٔ آزمون‌محور", "Test-driven development"],
+  "ai_skills.builtin.test-driven-development.about": [
+    "اول آزمون می‌نویسد، بعد کد.",
+    "Writes the test first, then the code.",
+  ],
+  "ai_skills.builtin.using-git-worktrees.title": ["کار در فضای جداگانه", "Using git worktrees"],
+  "ai_skills.builtin.using-git-worktrees.about": [
+    "کار تازه را با git worktree از بقیه جدا نگه می‌دارد.",
+    "Keeps new work apart with a git worktree.",
+  ],
+  "ai_skills.builtin.using-superpowers.title": ["به‌کارگیری اسکیل‌ها", "Using skills"],
+  "ai_skills.builtin.using-superpowers.about": [
+    "پیش از هر پاسخ، اسکیل مناسب را پیدا و به کار می‌گیرد.",
+    "Looks for a fitting skill before every answer.",
+  ],
+  "ai_skills.builtin.verification-before-completion.title": ["راستی‌آزمایی پیش از پایان", "Verify before done"],
+  "ai_skills.builtin.verification-before-completion.about": [
+    "پیش از گفتن «تمام شد»، با شواهد بررسی می‌کند.",
+    "Checks the evidence before claiming work is done.",
+  ],
+  "ai_skills.builtin.writing-plans.title": ["نوشتن برنامهٔ اجرا", "Writing plans"],
+  "ai_skills.builtin.writing-plans.about": [
+    "کار چندمرحله‌ای را پیش از شروع برنامه‌ریزی می‌کند.",
+    "Plans multi-step work before starting it.",
+  ],
+  "ai_skills.builtin.writing-skills.title": ["ساخت اسکیل", "Writing skills"],
+  "ai_skills.builtin.writing-skills.about": [
+    "اسکیل تازه می‌سازد، ویرایش و آزمایش می‌کند.",
+    "Creates, edits and tests skills.",
+  ],
   // AI quota
   "menu.ai_quota": ["سهمیهٔ هوش مصنوعی", "AI quota"],
   "menu.ai_quota_hint": [

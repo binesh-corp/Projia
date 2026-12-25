@@ -28,6 +28,8 @@ export type TNotificationIssueLite = {
 };
 
 export type TNotificationData = {
+  /** a note the AI wrote for the receiver, when they asked for smart notifications */
+  ai?: { summary: string; important: boolean };
   issue: TNotificationIssueLite | undefined;
   issue_activity: {
     id: string | undefined;

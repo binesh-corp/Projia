@@ -297,3 +297,11 @@ export type TAIInstructions = {
 };
 
 export type TAIScreenContext = { project_id?: string; work_item?: string };
+
+export type TAIProfile = {
+  about: string;
+  notification_mode: "ordinary" | "ai";
+  notification_instruction: string;
+  about_available: boolean;
+  notifications_available: boolean;
+};

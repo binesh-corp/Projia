@@ -1019,7 +1019,11 @@
       "plan_q": "The plan and its ticks",
       "plan_a": "For work with several steps the assistant first writes them down and ticks them as it goes. To see the plan before anything changes, use Plan only; then switch the mode and tell it to go ahead. The ticks are the assistant's own report; what really changed is in the change cards.",
       "draft_q": "Unsent text",
-      "draft_a": "What you write is saved in this browser as you type, and survives a reload or a lost connection. It is removed once sent."
+      "draft_a": "What you write is saved in this browser as you type, and survives a reload or a lost connection. It is removed once sent.",
+      "me_q": "How do I introduce myself?",
+      "me_a": "Use the “Me and the AI” button at the top of this panel and write under About me. The assistant uses it in all your chats in this workspace. Workspace rules rank above it.",
+      "notifications_q": "Smart notifications",
+      "notifications_a": "Open your profile settings, go to Notifications, choose Explained by AI and say what you want. It is set per workspace. Work item notifications in the inbox get a personal note. The original never changes; without allowance or service you just see it as usual. Email, SMS and Bale stay as they are."
     },
     "priority": {
       "urgent": "Urgent",
@@ -1079,7 +1083,78 @@
       "cancel": "Cancel",
       "edit": "Edit",
       "delete_confirm": "Delete the skill “{name}”?",
-      "failed": "That did not work."
+      "failed": "That did not work.",
+      "search": "Search skills…",
+      "none_found": "No skill found.",
+      "counter": "{count} of {max} chosen",
+      "clear": "Clear",
+      "remove": "Remove {name}",
+      "builtin": {
+        "brainstorming": {
+          "title": "Brainstorming",
+          "about": "Settles what is wanted before anything new is built."
+        },
+        "diagnosing-superpowers": {
+          "title": "Diagnosing a skills session",
+          "about": "Finds why a session with skills went wrong."
+        },
+        "dispatching-parallel-agents": {
+          "title": "Splitting independent work",
+          "about": "Handles unrelated tasks side by side."
+        },
+        "executing-plans": {
+          "title": "Executing a plan",
+          "about": "Carries out a written plan step by step, with checks."
+        },
+        "finishing-a-development-branch": {
+          "title": "Finishing the work",
+          "about": "Decides how finished work is delivered or merged."
+        },
+        "grill-me": {
+          "title": "Grill me",
+          "about": "A relentless interview that sharpens a plan or design."
+        },
+        "receiving-code-review": {
+          "title": "Receiving review feedback",
+          "about": "Weighs feedback carefully before acting on it."
+        },
+        "requesting-code-review": {
+          "title": "Requesting a review",
+          "about": "Prepares work to be reviewed before delivery."
+        },
+        "subagent-driven-development": {
+          "title": "Working through sub-agents",
+          "about": "Breaks a plan into small tasks, each reviewed on its own."
+        },
+        "systematic-debugging": {
+          "title": "Systematic debugging",
+          "about": "Finds the root cause before proposing a fix."
+        },
+        "test-driven-development": {
+          "title": "Test-driven development",
+          "about": "Writes the test first, then the code."
+        },
+        "using-git-worktrees": {
+          "title": "Using git worktrees",
+          "about": "Keeps new work apart with a git worktree."
+        },
+        "using-superpowers": {
+          "title": "Using skills",
+          "about": "Looks for a fitting skill before every answer."
+        },
+        "verification-before-completion": {
+          "title": "Verify before done",
+          "about": "Checks the evidence before claiming work is done."
+        },
+        "writing-plans": {
+          "title": "Writing plans",
+          "about": "Plans multi-step work before starting it."
+        },
+        "writing-skills": {
+          "title": "Writing skills",
+          "about": "Creates, edits and tests skills."
+        }
+      }
     },
     "instructions": {
       "title": "Assistant instructions",
@@ -1098,6 +1173,25 @@
       "done": "Done"
     },
     "full_screen": "Full screen",
-    "exit_full_screen": "Exit full screen"
+    "exit_full_screen": "Exit full screen",
+    "profile": {
+      "title": "Me and the AI",
+      "description": "Introduce yourself so answers fit you. It is yours alone, in this workspace. Choose how notifications reach you in your profile settings, under Notifications.",
+      "about": "About me",
+      "about_example": "For example: I am a junior back-end developer. Keep answers short and explain technical terms.",
+      "notifications": "Smart notifications",
+      "ordinary": "Ordinary",
+      "ordinary_hint": "Notifications as usual.",
+      "ai": "Explained by AI",
+      "ai_hint": "The ordinary notification arrives, and a note written for you is added under it a few seconds later. It uses your token allowance.",
+      "instruction": "What do you want from notifications?",
+      "instruction_example": "For example: say what is asked of me; only due dates and urgent priority are important.",
+      "workspace": "Workspace",
+      "unavailable": "Smart notifications are not part of this workspace's plan."
+    },
+    "note": {
+      "label": "AI",
+      "important": "Important"
+    }
   }
 }
