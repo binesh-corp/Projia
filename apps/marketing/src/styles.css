@@ -1488,6 +1488,10 @@ body {
   gap: 6px 24px;
   font-style: normal;
 }
+.foot small {
+  flex-basis: 100%;
+  font-size: 14px;
+}
 /* Contact */
 .contact {
   display: grid;

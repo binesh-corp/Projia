@@ -28,6 +28,7 @@ export function Footer({ v }: { v: Chrome }) {
           </a>
           <span>{v.u.coPlace}</span>
         </address>
+        <small>{v.u.copyright}</small>
       </footer>
     </>
   );

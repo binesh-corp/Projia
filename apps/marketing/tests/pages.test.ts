@@ -56,6 +56,7 @@ describe("built pages", () => {
       expect(html).toContain(`href="${page === "home" ? "" : url[lang]}#contact"`);
       expect(html).toContain('href="tel:+982122227375"');
       expect(html).toContain(LOCALES[lang].ui.coPlace);
+      expect(html).toContain(LOCALES[lang].ui.copyright);
     }
   });
 
