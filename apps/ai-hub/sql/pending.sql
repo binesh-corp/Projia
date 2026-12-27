@@ -2,6 +2,7 @@
 -- $1: the partitions, $2: the partition count.
 -- "wanted" marks the ones the workflow engine must hear of: a work item whose state changed,
 -- not by the engine itself, and not so long ago that nobody is waiting any more.
+-- Chat events are left for chat_relay, which marks them once Redis has them.
 SELECT id,
        event_id::text,
        (type = 'work_item.updated'
@@ -10,6 +11,7 @@ SELECT id,
         AND occurred_at > now() - interval '24 hours') AS wanted
 FROM domain_events
 WHERE published_at IS NULL
+  AND type NOT LIKE 'chat.%'
   AND ((hashtext(workspace_id::text)::bigint + 2147483648) % $2::int)::int = ANY ($1::int[])
 ORDER BY id
 LIMIT 200

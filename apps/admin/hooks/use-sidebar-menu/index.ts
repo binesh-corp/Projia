@@ -22,6 +22,7 @@ export function useSidebarMenu(): TSidebarMenuItem[] {
     coreSidebarMenuLinks.ai,
     coreSidebarMenuLinks["ai-workers"],
     coreSidebarMenuLinks["ai-quota"],
+    coreSidebarMenuLinks["chat-workers"],
     coreSidebarMenuLinks.image,
   ];
 }

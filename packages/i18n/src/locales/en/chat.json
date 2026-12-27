@@ -62,6 +62,23 @@
     "emoji_activities": "Activities",
     "emoji_objects": "Objects",
     "emoji_symbols": "Symbols",
-    "emoji_flags": "Flags"
+    "emoji_flags": "Flags",
+    "presence": {
+      "label": "{count, plural, one{# member online} other{# members online}}",
+      "title": "Project members",
+      "online": "Online",
+      "offline": "Offline"
+    },
+    "spotlight": {
+      "idle": "Spotlight is off",
+      "own": "You are broadcasting your view to the project",
+      "broadcasting": "{name} is broadcasting their view",
+      "start": "Start spotlight",
+      "stop": "Stop spotlight",
+      "back_to_presenter": "Back to presenter",
+      "error": "Spotlight could not be changed",
+      "presenting": "You are broadcasting",
+      "already_active": "Another spotlight is already running in this workspace"
+    }
   }
 }

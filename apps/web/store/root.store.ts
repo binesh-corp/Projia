@@ -64,6 +64,8 @@ import type { IRouterStore } from "./router.store";
 import { RouterStore } from "./router.store";
 import type { IChatStore } from "./chat.store";
 import { ChatStore } from "./chat.store";
+import type { IPresenceStore } from "./presence.store";
+import { PresenceStore } from "./presence.store";
 import type { IStickyStore } from "./sticky/sticky.store";
 import { StickyStore } from "./sticky/sticky.store";
 import type { IThemeStore } from "./theme.store";
@@ -102,6 +104,7 @@ export class CoreRootStore {
   favorite: IFavoriteStore;
   stickyStore: IStickyStore;
   chat: IChatStore;
+  presence: IPresenceStore;
   editorAssetStore: IEditorAssetStore;
   workItemFilters: IWorkItemFilterStore;
   powerK: IPowerKStore;
@@ -134,6 +137,7 @@ export class CoreRootStore {
     this.favorite = new FavoriteStore(this);
     this.stickyStore = new StickyStore();
     this.chat = new ChatStore(this);
+    this.presence = new PresenceStore();
     this.editorAssetStore = new EditorAssetStore();
     this.analytics = new AnalyticsStore();
     this.workItemFilters = new WorkItemFilterStore();
@@ -170,6 +174,7 @@ export class CoreRootStore {
     this.favorite = new FavoriteStore(this);
     this.stickyStore = new StickyStore();
     this.chat = new ChatStore(this);
+    this.presence = new PresenceStore();
     this.editorAssetStore = new EditorAssetStore();
     this.workItemFilters = new WorkItemFilterStore();
     this.powerK = new PowerKStore();

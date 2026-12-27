@@ -62,6 +62,23 @@
     "emoji_activities": "فعالیت‌ها",
     "emoji_objects": "اشیا",
     "emoji_symbols": "نمادها",
-    "emoji_flags": "پرچم‌ها"
+    "emoji_flags": "پرچم‌ها",
+    "presence": {
+      "label": "{count, plural, one{# عضو آنلاین} other{# عضو آنلاین}}",
+      "title": "اعضای پروژه",
+      "online": "آنلاین",
+      "offline": "آفلاین"
+    },
+    "spotlight": {
+      "idle": "اسپات‌لایت خاموش است",
+      "own": "نمای شما برای اعضای پروژه پخش می‌شود",
+      "broadcasting": "{name} نمای خود را پخش می‌کند",
+      "start": "شروع اسپات‌لایت",
+      "stop": "پایان اسپات‌لایت",
+      "back_to_presenter": "بازگشت به ارائه‌دهنده",
+      "error": "تغییر اسپات‌لایت انجام نشد",
+      "presenting": "شما در حال پخش هستید",
+      "already_active": "یک اسپات‌لایت دیگر هم‌اکنون در این ورک‌اسپیس فعال است"
+    }
   }
 }

@@ -2,13 +2,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""What is published for the live server, and to whom."""
-
-import json
+"""Which events a chat change puts into the outbox, and for whom."""
 
 import pytest
 
-from plane.db.models import ProjectMember
+from plane.db.models import ChatMessage, DomainEvent, ProjectMember
 from plane.tests.contract.app.chat_fixtures import (  # noqa: F401
     chat_url,
     direct,
@@ -22,22 +20,21 @@ pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
 
 @pytest.fixture
-def published(monkeypatch, django_capture_on_commit_callbacks):
-    """Run a call and return the events it published."""
-    events = []
-
-    class Redis:
-        def publish(self, channel, payload):
-            assert channel == "chat:events"
-            events.append(json.loads(payload))
-
-    monkeypatch.setattr("plane.utils.chat.events.redis_instance", lambda: Redis())
+def published(workspace):
+    """Run a call and return the events it recorded."""
 
     def run(call):
-        events.clear()
-        with django_capture_on_commit_callbacks(execute=True):
-            call()
-        return events
+        last = DomainEvent.objects.order_by("-id").values_list("id", flat=True).first() or 0
+        call()
+        return [
+            {
+                "type": row.type.removeprefix("chat."),
+                "conversation_id": str(row.entity_id),
+                "workspace_id": row.workspace_id,
+                **row.current,
+            }
+            for row in DomainEvent.objects.filter(id__gt=last).order_by("id")
+        ]
 
     return run
 
@@ -55,7 +52,7 @@ def test_message_is_published_to_members_only(session_client, workspace, create_
 
     [event] = of_type(events, "message.created")
     assert sorted(event["recipients"]) == sorted([str(create_user.id), str(other.id)])
-    assert event["workspace_slug"] == workspace.slug
+    assert event["workspace_id"] == workspace.id
     assert event["conversation_id"] == room
     assert event["data"]["body_html"] == "<p>hi</p>"
     [notification] = of_type(events, "notification.created")
@@ -105,16 +102,29 @@ def test_new_private_chat_is_announced(session_client, workspace, make_member, p
     assert str(other.id) in of_type(events, "conversation.updated")[0]["recipients"]
 
 
-def test_redis_down_still_stores_the_message(
-    session_client, workspace, monkeypatch, django_capture_on_commit_callbacks
-):
-    def down():
-        raise ConnectionError("redis is down")
+def test_leaver_of_an_emptied_chat_is_told(session_client, workspace, create_user, make_member, published):
+    second, _ = make_member("second")
+    third, third_client = make_member("third")
+    room = direct(session_client, workspace, second, third).data["id"]
+    session_client.delete(chat_url(workspace, "conversations", room, "members", second.id))
+    session_client.delete(chat_url(workspace, "conversations", room, "members", third.id))
+    url = chat_url(workspace, "conversations", room, "members", create_user.id)
 
-    monkeypatch.setattr("plane.utils.chat.events.redis_instance", down)
+    [event] = of_type(published(lambda: session_client.delete(url)), "conversation.updated")
+
+    assert event["recipients"] == [str(create_user.id)]
+
+
+def test_message_is_not_stored_without_its_event(session_client, workspace, monkeypatch):
     room = of_kind(session_client, workspace, "workspace")[0]["id"]
 
-    with django_capture_on_commit_callbacks(execute=True):
-        response = say(session_client, workspace, room, "<p>hi</p>")
+    def broken(*args, **kwargs):
+        raise RuntimeError("outbox is broken")
 
-    assert response.status_code == 201
+    monkeypatch.setattr("plane.utils.chat.events.record_chat_event", broken)
+    session_client.raise_request_exception = False
+
+    response = say(session_client, workspace, room, "<p>hi</p>")
+
+    assert response.status_code == 500
+    assert not ChatMessage.objects.exists()

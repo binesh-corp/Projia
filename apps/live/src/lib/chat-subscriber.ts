@@ -6,11 +6,16 @@
 
 import type Redis from "ioredis";
 import { logger } from "@plane/logger";
+import { handlePresenceEvent, PRESENCE_EVENTS_PATTERN, sweepPresence } from "@/chat/presence";
+import { projectRooms } from "@/chat/rooms";
+import { CHAT_PATH_PATTERN, handleChatPathEvent } from "@/chat/spotlight";
 import { chatHub } from "@/lib/chat-hub";
 import { redisManager } from "@/redis";
 
-const CHANNEL = "chat:events";
+// how late "offline" may be announced after the TTL ran out
+const SWEEP_INTERVAL_MS = 10_000;
 let subscriber: Redis | null = null;
+let sweeper: NodeJS.Timeout | undefined;
 
 /** A subscribed connection can do nothing else, so chat takes its own. */
 export async function startChatSubscriber(): Promise<void> {
@@ -20,11 +25,25 @@ export async function startChatSubscriber(): Promise<void> {
     return;
   }
   subscriber = client.duplicate();
-  subscriber.on("message", (_channel: string, payload: string) => chatHub.dispatch(payload));
-  await subscriber.subscribe(CHANNEL);
+  subscriber.on("pmessage", (pattern: string, channel: string, payload: string) => {
+    if (pattern === PRESENCE_EVENTS_PATTERN) {
+      handlePresenceEvent(channel, payload);
+      return;
+    }
+    chatHub.dispatch(payload);
+    handleChatPathEvent(channel, payload).catch((error) => logger.error("CHAT: failed to handle an event", error));
+  });
+  await subscriber.psubscribe(PRESENCE_EVENTS_PATTERN, CHAT_PATH_PATTERN);
+  sweeper = setInterval(() => {
+    for (const { workspaceId, projectId } of projectRooms.active()) {
+      sweepPresence(workspaceId, projectId).catch((error) => logger.error("CHAT: presence sweep failed", error));
+    }
+  }, SWEEP_INTERVAL_MS);
 }
 
 export async function stopChatSubscriber(): Promise<void> {
+  clearInterval(sweeper);
+  projectRooms.clear();
   chatHub.closeAll();
   const current = subscriber;
   subscriber = null;

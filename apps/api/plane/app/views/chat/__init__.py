@@ -12,3 +12,5 @@ from .message import (
     ChatReadEndpoint,
     ChatStateEndpoint,
 )
+from .presence import PresenceModeEndpoint
+from .spotlight import ProjectSpotlightEndpoint

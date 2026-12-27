@@ -10,9 +10,11 @@ import { useParams, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
+import { SpotlightIndicator } from "@/components/chat/spotlight-indicator";
 import { TopNavPowerK } from "@/components/navigation";
 import { TopProjectSwitcher } from "@/components/navigation/top-project-switcher";
 import { HeaderTimer } from "@/components/time-tracking/header-timer";
+import { PresencePopover } from "@/components/workspace/presence/presence-popover";
 import { HelpMenuRoot } from "@/components/workspace/sidebar/help-section/root";
 import { UserMenuRoot } from "@/components/workspace/sidebar/user-menu-root";
 import { WorkspaceMenuRoot } from "@/components/workspace/sidebar/workspace-menu-root";
@@ -64,6 +66,10 @@ export const TopNavigationRoot = observer(function TopNavigationRoot() {
         <span aria-hidden className="h-4 shrink-0 border-s border-strong" />
         {/* the project the user works in, next to the workspace */}
         <TopProjectSwitcher />
+        {/* who else is in the open project */}
+        <PresencePopover />
+        {/* who is broadcasting their view, while someone is */}
+        <SpotlightIndicator />
       </div>
       {/* Power K Search, with the active timer on its right. They are centred together. */}
       <div className="desktop-header-actions flex min-w-0 flex-1 items-center gap-2 md:flex-initial">

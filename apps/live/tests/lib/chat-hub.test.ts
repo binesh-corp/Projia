@@ -11,7 +11,7 @@ import { isAllowedChatOrigin } from "@/lib/chat-origin";
 
 const socket = () => ({ readyState: 1, send: vi.fn(), close: vi.fn() });
 const event = (recipients: string[]) =>
-  JSON.stringify({ type: "message.created", recipients, conversation_id: "c1", data: { body_html: "<p>hi</p>" } });
+  JSON.stringify({ id: "e1", type: "message.created", recipients, conversation_id: "c1", data: { body_html: "<p>hi</p>" } });
 
 describe("ChatHub", () => {
   it("sends an event only to the recipients' sockets, without the recipient list", () => {
@@ -24,6 +24,7 @@ describe("ChatHub", () => {
     hub.dispatch(event(["a"]));
 
     expect(JSON.parse(mine.send.mock.calls[0][0])).toEqual({
+      id: "e1",
       type: "message.created",
       conversation_id: "c1",
       data: { body_html: "<p>hi</p>" },

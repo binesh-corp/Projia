@@ -15,7 +15,7 @@ import {
   ShieldOutline,
   WorkspaceOutline,
 } from "@makeplane/propel/icons";
-import { CreditCard, Layers, Server, Workflow, Gauge } from "lucide-react";
+import { CreditCard, Layers, Server, Workflow, Gauge, MessagesSquare } from "lucide-react";
 // types
 import type { TSidebarMenuItem } from "./types";
 
@@ -32,6 +32,7 @@ export type TCoreSidebarMenuKey =
   | "ai"
   | "ai-workers"
   | "ai-quota"
+  | "chat-workers"
   | "image";
 
 export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem> = {
@@ -106,6 +107,12 @@ export const coreSidebarMenuLinks: Record<TCoreSidebarMenuKey, TSidebarMenuItem>
     nameKey: "menu.ai_quota",
     descriptionKey: "menu.ai_quota_hint",
     href: `/ai-quota/`,
+  },
+  "chat-workers": {
+    Icon: MessagesSquare,
+    nameKey: "menu.chat_workers",
+    descriptionKey: "menu.chat_workers_hint",
+    href: `/chat-workers/`,
   },
   image: {
     Icon: ImageOutline,

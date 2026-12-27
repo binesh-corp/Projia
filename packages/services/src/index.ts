@@ -6,6 +6,7 @@
 
 export * from "./ai";
 export * from "./ai-workers";
+export * from "./workers";
 export * from "./developer";
 export * from "./auth";
 export * from "./billing";

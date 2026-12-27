@@ -10,6 +10,7 @@ import { Outlet } from "react-router";
 import { Header, Row } from "@plane/blocks/layout";
 import { cn } from "@plane/utils";
 // components
+import { SpotlightBanner } from "@/components/chat/spotlight-banner";
 import { TabNavigationRoot } from "@/components/navigation/tab-navigation-root";
 import { AppSidebarToggleButton } from "@/components/sidebar/sidebar-toggle-button";
 // hooks
@@ -50,6 +51,7 @@ function ProjectLayout({ params }: Route.ComponentProps) {
           </Row>
         </div>
       )}
+      <SpotlightBanner workspaceSlug={workspaceSlug} projectId={projectId} onlyWhenAway />
       <ProjectAuthWrapper workspaceSlug={workspaceSlug} projectId={projectId}>
         <Outlet />
       </ProjectAuthWrapper>

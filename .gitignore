@@ -129,7 +129,7 @@ packages/i18n/src/types/keys.generated.ts
 
 # orkas conversation scratch + tool logs (working dirs inside the repo)
 .orkas-logs/
-chat-*/
+/chat-*/
 *.orig.rej
 
 # Local pnpm store

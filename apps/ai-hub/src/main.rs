@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use ai_hub::config::Config;
-use ai_hub::{Result, gateway};
+use ai_hub::{Result, chat_relay, gateway};
 use ai_hub::health::{self, Shared};
 use ai_hub::relay::{BATCH, Hub};
 use tokio::net::TcpListener;
@@ -14,10 +14,26 @@ const MAX_BACKOFF: Duration = Duration::from_secs(10);
 fn main() -> Result<()> {
     let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build()?;
     runtime.block_on(async {
-        let config = Config::from_env()?;
-        if std::env::args().nth(1).as_deref() == Some("healthcheck") {
-            return health::check(config.health_port).await;
+        let mut config = Config::from_env()?;
+        match std::env::args().nth(1).as_deref() {
+            Some("healthcheck") => return health::check(config.health_port).await,
+            // only the chat relay, as a worker the instance admin registered
+            Some("chat-worker") => {
+                if config.chat_worker_credential.is_none() {
+                    return Err("CHAT_WORKER_CREDENTIAL is not set".into());
+                }
+                let mut stop = signal(SignalKind::terminate())?;
+                tokio::select! {
+                    _ = chat_relay::run(&config) => {}
+                    _ = stop.recv() => {}
+                    _ = tokio::signal::ctrl_c() => {}
+                }
+                return Ok(());
+            }
+            _ => {}
         }
+        // the hub's own relay is not one of the registered workers
+        config.chat_worker_credential = None;
 
         let status = Shared::default();
         let listener = TcpListener::bind(("0.0.0.0", config.health_port)).await?;
@@ -31,6 +47,7 @@ fn main() -> Result<()> {
         tokio::select! {
             _ = run(&config, &status) => {}
             served = gateway => served?,
+            _ = chat_relay::run(&config) => {}
             _ = stop.recv() => {}
             _ = tokio::signal::ctrl_c() => {}
         }

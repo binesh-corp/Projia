@@ -12,11 +12,19 @@ import type { TChatConversation } from "@plane/types";
 import { useChat } from "@/hooks/store/use-chat";
 // local
 import { ChatConversationView } from "./conversation-view";
+import { SpotlightBanner } from "./spotlight-banner";
 
 /** The chat of one project, opened from the project's menu. */
 export const ProjectChat = observer(function ProjectChat(props: { workspaceSlug: string; projectId: string }) {
   const chat = useChat();
-  return <GroupChat workspaceSlug={props.workspaceSlug} conversation={chat.projectConversation(props.projectId)} />;
+  return (
+    <div className="flex h-full min-h-0 w-full flex-col">
+      <SpotlightBanner workspaceSlug={props.workspaceSlug} projectId={props.projectId} />
+      <div className="min-h-0 flex-1">
+        <GroupChat workspaceSlug={props.workspaceSlug} conversation={chat.projectConversation(props.projectId)} />
+      </div>
+    </div>
+  );
 });
 
 /** The chat of the whole workspace, opened from the Workspace group of the menu. */

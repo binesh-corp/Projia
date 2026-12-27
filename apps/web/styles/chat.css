@@ -54,3 +54,43 @@
     animation: none;
   }
 }
+
+/* Spotlight: a soft rainbow ring around the app while someone broadcasts their view. */
+@property --spotlight-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.spotlight-frame {
+  padding: 3px;
+  background: conic-gradient(
+    from var(--spotlight-angle),
+    #ff9aa2,
+    #ffc48a,
+    #ffe58a,
+    #a8e6a1,
+    #8fd3f4,
+    #b9a7f5,
+    #f3a6e0,
+    #ff9aa2
+  );
+  /* keep only the padding, so that the gradient shows as a border */
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: spotlight-turn 8s linear infinite;
+}
+
+@keyframes spotlight-turn {
+  to {
+    --spotlight-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-frame {
+    animation: none;
+  }
+}
