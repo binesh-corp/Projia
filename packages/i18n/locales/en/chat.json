@@ -76,7 +76,9 @@
       "start": "Start spotlight",
       "stop": "Stop spotlight",
       "back_to_presenter": "Back to presenter",
-      "error": "Spotlight could not be changed"
+      "error": "Spotlight could not be changed",
+      "presenting": "You are broadcasting",
+      "already_active": "Another spotlight is already running in this workspace"
     }
   }
 }

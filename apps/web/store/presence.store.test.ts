@@ -5,7 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HEARTBEAT_MS, presenterPath, startHeartbeat } from "./presence.helpers";
+import { broadcastPath, HEARTBEAT_MS, presenterPath, startHeartbeat } from "./presence.helpers";
 import { PresenceStore } from "./presence.store";
 
 describe("PresenceStore", () => {
@@ -35,6 +35,19 @@ describe("PresenceStore", () => {
 
     store.applyEvent({ type: "spotlight.stopped", project_id: "p1", user_id: "a" });
     expect(store.spotlightIn("p1")).toBeNull();
+  });
+
+  it("keeps the presenter's latest path, and nobody else's", () => {
+    const store = new PresenceStore();
+    store.applyEvent({ type: "spotlight.path", project_id: "p1", user_id: "a", path: "/x" });
+    expect(store.spotlightIn("p1")).toBeNull();
+
+    store.applyEvent({ type: "spotlight.started", project_id: "p1", user_id: "a", data: {} });
+    store.applyEvent({ type: "spotlight.path", project_id: "p1", user_id: "a", path: "/one" });
+    store.applyEvent({ type: "spotlight.path", project_id: "p1", user_id: "a", path: "/two" });
+    store.applyEvent({ type: "spotlight.path", project_id: "p1", user_id: "b", path: "/three" });
+
+    expect(store.spotlightIn("p1")).toEqual({ user_id: "a", data: { path: "/two" } });
   });
 
   it("takes the spotlight state sent with each heartbeat", () => {
@@ -90,5 +103,33 @@ describe("presenterPath", () => {
     expect(presenterPath(spotlightWith("https://evil.example"), "acme", "p1")).toBeUndefined();
     expect(presenterPath(spotlightWith(undefined), "acme", "p1")).toBeUndefined();
     expect(presenterPath(null, "acme", "p1")).toBeUndefined();
+  });
+});
+
+describe("broadcastPath", () => {
+  it("shares only a page inside the same project", () => {
+    expect(broadcastPath("/acme/projects/p1/issues/", "acme", "p1")).toBe("/acme/projects/p1/issues/");
+    expect(broadcastPath("/acme/projects/p2/issues/", "acme", "p1")).toBeUndefined();
+    expect(broadcastPath("/acme/projects/p1/%2e%2E/p2/", "acme", "p1")).toBeUndefined();
+    expect(broadcastPath(`/acme/projects/p1/${"a".repeat(600)}`, "acme", "p1")).toBeUndefined();
+    expect(broadcastPath("/acme/settings/", "acme", "p1")).toBeUndefined();
+  });
+});
+
+describe("follow", () => {
+  it("is on until the viewer leaves it, survives a reconnect, and ends with the broadcast", () => {
+    const store = new PresenceStore();
+    expect(store.isFollowing("p1")).toBe(true);
+
+    store.unfollow("p1");
+    store.reset();
+    expect(store.isFollowing("p1")).toBe(false);
+
+    store.applyEvent({ type: "spotlight.stopped", project_id: "p1", user_id: "a" });
+    expect(store.isFollowing("p1")).toBe(true);
+
+    store.unfollow("p1");
+    store.applyEvent({ type: "spotlight.state", project_id: "p1", broadcasting: null });
+    expect(store.isFollowing("p1")).toBe(true);
   });
 });

@@ -16,19 +16,24 @@ import { useTranslation } from "@plane/i18n";
 import { useMember } from "@/hooks/store/use-member";
 import { usePresence } from "@/hooks/store/use-presence";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
-import { useAppRouter } from "@/hooks/use-app-router";
 import { useWorkspaceFeatureFlag } from "@/hooks/use-workspace-feature-flag";
 // services
 import { PresenceService } from "@/services/presence.service";
-import { presenterPath } from "@/store/presence.helpers";
+import { presenterPath, spotlightErrorKey } from "@/store/presence.helpers";
 
 const presenceService = new PresenceService();
 
+type Props = {
+  workspaceSlug: string;
+  projectId: string;
+  /** For the other pages of the project: shown only to a viewer who has gone their own way. */
+  onlyWhenAway?: boolean;
+};
+
 /** Says who is broadcasting their view to the project; an admin starts and stops it here. */
-export const SpotlightBanner = observer(function SpotlightBanner(props: { workspaceSlug: string; projectId: string }) {
-  const { workspaceSlug, projectId } = props;
+export const SpotlightBanner = observer(function SpotlightBanner(props: Props) {
+  const { workspaceSlug, projectId, onlyWhenAway } = props;
   const { t } = useTranslation();
-  const router = useAppRouter();
   const pathname = usePathname();
   const presence = usePresence();
   const { getUserDetails } = useMember();
@@ -43,7 +48,10 @@ export const SpotlightBanner = observer(function SpotlightBanner(props: { worksp
   if (!isEnabled || (!spotlight && !isAdmin)) return null;
 
   const isOwn = !!spotlight && spotlight.user_id === currentUser?.id;
-  const path = isOwn ? undefined : presenterPath(spotlight, workspaceSlug, projectId);
+  // the way back, for a viewer who turned follow off
+  const isAway = !isOwn && !presence.isFollowing(projectId) && !!presenterPath(spotlight, workspaceSlug, projectId);
+  // the chat page has its own banner
+  if (onlyWhenAway && (!isAway || pathname.startsWith(`/${workspaceSlug}/projects/${projectId}/chat`))) return null;
   const name = (spotlight && getUserDetails(spotlight.user_id)?.display_name) || "—";
 
   let message = t("chat.spotlight.idle");
@@ -55,7 +63,7 @@ export const SpotlightBanner = observer(function SpotlightBanner(props: { worksp
       await request;
     } catch (error) {
       console.error("Spotlight failed", error);
-      setToast({ type: "error", title: t("chat.spotlight.error"), message: "" });
+      setToast({ type: "error", title: t(spotlightErrorKey(error)), message: "" });
     } finally {
       setIsSaving(false);
     }
@@ -71,16 +79,16 @@ export const SpotlightBanner = observer(function SpotlightBanner(props: { worksp
         className={spotlight ? "size-2 rounded-full bg-accent-primary" : "size-2 rounded-full bg-layer-3"}
       />
       <span className="min-w-0 flex-1 text-start">{message}</span>
-      {path && path !== pathname && (
+      {isAway && (
         <Button
           variant="secondary"
           size="sm"
           stretch="auto"
           label={t("chat.spotlight.back_to_presenter")}
-          onClick={() => router.push(path)}
+          onClick={() => presence.follow(projectId)}
         />
       )}
-      {isAdmin && (
+      {isAdmin && !onlyWhenAway && (
         <Button
           variant={spotlight ? "secondary" : "primary"}
           size="sm"

@@ -8,7 +8,7 @@ import pytest
 from rest_framework import status
 
 from plane.billing.models import FeatureFlag
-from plane.db.models import DomainEvent, ProjectMember
+from plane.db.models import DomainEvent, Project, ProjectMember, Workspace, WorkspaceMember
 from plane.tests.contract.app.chat_fixtures import make_chat_project, make_member  # noqa: F401
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
@@ -26,6 +26,11 @@ def recorded():
 
 def spotlight_url(workspace, project):
     return f"/api/workspaces/{workspace.slug}/projects/{project.id}/spotlight/"
+
+
+def second_project(workspace):
+    """The project of the somebody else, whose admin they are."""
+    return Project.objects.get(workspace=workspace, identifier="BBB")
 
 
 def mode_url(workspace):
@@ -101,6 +106,55 @@ def test_unknown_project_is_not_found(session_client, workspace):
     response = session_client.post(f"/api/workspaces/{workspace.slug}/projects/{workspace.id}/spotlight/")
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+def test_a_second_project_is_refused_while_a_spotlight_is_active(workspace, team):
+    team["lead_client"].post(spotlight_url(workspace, team["project"]))
+
+    response = team["stranger_client"].post(spotlight_url(workspace, second_project(workspace)))
+
+    assert response.status_code == status.HTTP_409_CONFLICT
+    assert response.data["code"] == "spotlight_active"
+    assert recorded().count() == 1
+
+
+def test_stopping_frees_the_workspace_for_another_project(workspace, team):
+    team["lead_client"].post(spotlight_url(workspace, team["project"]))
+    team["lead_client"].delete(spotlight_url(workspace, team["project"]))
+
+    response = team["stranger_client"].post(spotlight_url(workspace, second_project(workspace)))
+
+    assert response.status_code == status.HTTP_204_NO_CONTENT
+
+
+def test_starting_the_same_project_twice_is_allowed(workspace, team):
+    team["lead_client"].post(spotlight_url(workspace, team["project"]))
+
+    response = team["lead_client"].post(spotlight_url(workspace, team["project"]))
+
+    assert response.status_code == status.HTTP_204_NO_CONTENT
+
+
+def test_stopping_another_project_does_not_release_the_lock(workspace, team):
+    other = second_project(workspace)
+    team["lead_client"].post(spotlight_url(workspace, team["project"]))
+
+    stopped = team["stranger_client"].delete(spotlight_url(workspace, other))
+    response = team["stranger_client"].post(spotlight_url(workspace, other))
+
+    assert stopped.status_code == status.HTTP_204_NO_CONTENT
+    assert response.status_code == status.HTTP_409_CONFLICT
+
+
+def test_another_workspace_is_not_blocked(session_client, create_user, workspace, team):
+    other = Workspace.objects.create(name="Other", slug="other-workspace", owner=create_user)
+    WorkspaceMember.objects.create(workspace=other, member=create_user, role=20)
+    project = Project.objects.create(name="CCC", identifier="CCC", workspace=other)
+    team["lead_client"].post(spotlight_url(workspace, team["project"]))
+
+    response = session_client.post(spotlight_url(other, project))
+
+    assert response.status_code == status.HTTP_204_NO_CONTENT
 
 
 def test_presence_mode_is_read_by_a_member(workspace, team):

@@ -8,11 +8,11 @@ import { z } from "zod";
 import { logger } from "@plane/logger";
 import { heartbeat, onlineUsers } from "@/chat/presence";
 import { projectRooms } from "@/chat/rooms";
-import { readSpotlight } from "@/chat/spotlight";
+import { moveSpotlight, readSpotlight } from "@/chat/spotlight";
 import type { TChatSocket } from "@/lib/chat-hub";
 import { MembershipService, type TProjectClaim } from "@/services/membership.service";
 
-const MAX_MESSAGE_LENGTH = 1024;
+const MAX_MESSAGE_LENGTH = 1024; // room for the longest accepted path
 
 // the slug goes into an API path and the ids into Redis keys
 const heartbeatMessage = z.object({
@@ -21,6 +21,8 @@ const heartbeatMessage = z.object({
   workspace_id: z.string().uuid(),
   project_id: z.string().uuid(),
   mode: z.string(),
+  // checked where it is used: a bad path must not cost the heartbeat
+  path: z.unknown().optional(),
 });
 
 export type TChatUser = { userId: string; cookie: string };
@@ -44,7 +46,7 @@ export async function handleClientMessage(
   } catch {
     return;
   }
-  const { workspace_slug: workspaceSlug, workspace_id: workspaceId, project_id: projectId, mode } = message;
+  const { workspace_slug: workspaceSlug, workspace_id: workspaceId, project_id: projectId, mode, path } = message;
   const claim = { workspaceSlug, workspaceId, projectId, userId };
 
   try {
@@ -58,6 +60,7 @@ export async function handleClientMessage(
     }
     // joined before reading, so nothing that happens in between is missed
     projectRooms.join(workspaceId, projectId, socket);
+    await moveSpotlight({ workspaceId, projectId, userId }, workspaceSlug, path);
     const [online, broadcasting] = await Promise.all([
       onlineUsers(workspaceId, projectId),
       readSpotlight(workspaceId, projectId),

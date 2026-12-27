@@ -221,8 +221,31 @@ services:
     depends_on:
       - event-hub
 
+  # Extra chat relay, registered in god-mode (docs/chat-workers.md). Off unless the profile is named.
+  chat-worker:
+    profiles: ["chat-worker"]
+    build:
+      context: ./apps/ai-hub
+      dockerfile: Dockerfile.dev
+    command: cargo watch -w src -w sql -w proto -w build.rs -w Cargo.toml -x "run --bin ai-hub -- chat-worker"
+    restart: unless-stopped
+    networks:
+      - dev_env
+    volumes:
+      - ./apps/ai-hub:/app
+      - chat_worker_target:/target
+      - hub_registry:/usr/local/cargo/registry
+    env_file:
+      - ./apps/api/.env
+    environment:
+      CHAT_WORKER_CREDENTIAL: ${CHAT_WORKER_CREDENTIAL:-}
+    depends_on:
+      - plane-db
+      - plane-redis
+
 volumes:
   worker_target:
+  chat_worker_target:
   hub_target:
   hub_registry:
   redisdata:

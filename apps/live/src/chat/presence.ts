@@ -23,13 +23,18 @@ const userKey = (workspaceId: string, projectId: string, userId: string) =>
 // how the browser counts "online"; the settings that pick it are not read here yet
 const MODE = /^[a-z_]{1,32}$/;
 
+/** Reaches the project's members on every instance, this one included. */
+export async function publishToProject(workspaceId: string, projectId: string, event: Record<string, unknown>) {
+  await redisManager.getClient()?.publish(`presence:events:${workspaceId}:${projectId}`, JSON.stringify(event));
+}
+
 async function announce(workspaceId: string, projectId: string, userId: string, status: "online" | "offline") {
-  await redisManager
-    .getClient()
-    ?.publish(
-      `presence:events:${workspaceId}:${projectId}`,
-      JSON.stringify({ type: "presence.changed", project_id: projectId, user_id: userId, status })
-    );
+  await publishToProject(workspaceId, projectId, {
+    type: "presence.changed",
+    project_id: projectId,
+    user_id: userId,
+    status,
+  });
 }
 
 /**

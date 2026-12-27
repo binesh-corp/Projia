@@ -8,6 +8,7 @@ import React from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { cn } from "@plane/utils";
+import { SpotlightFrame } from "@/components/chat/spotlight-indicator";
 import { AppRailRoot } from "@/components/navigation";
 import { useAppRailVisibility } from "@/lib/app-rail";
 import { TopNavigationRoot } from "@/components/navigation/top-navigation-root";
@@ -23,6 +24,7 @@ export const WorkspaceContentWrapper = observer(function WorkspaceContentWrapper
 
   return (
     <div className="relative flex size-full flex-col overflow-hidden bg-canvas transition-all duration-300 ease-in-out">
+      <SpotlightFrame />
       <TopNavigationRoot />
       <CartBanner />
       <div className="relative flex size-full overflow-hidden">

@@ -71,8 +71,8 @@ export const PresencePopover = observer(function PresencePopover() {
               return (
                 <li key={userId} className="flex items-center gap-2 px-3 py-1.5">
                   <ChatAvatar userId={userId} />
-                  <span dir="auto" className="min-w-0 flex-1 truncate text-start text-body-xs-regular text-primary">
-                    {nameOf(userId)}
+                  <span className="min-w-0 flex-1 truncate text-start text-body-xs-regular text-primary">
+                    <bdi>{nameOf(userId)}</bdi>
                   </span>
                   <span className="flex shrink-0 items-center gap-1 text-caption-sm-regular text-tertiary">
                     <span
