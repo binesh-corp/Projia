@@ -28,6 +28,7 @@ import { hasYourWorkMenuItem, useHomeTabsAccess, useWorkspaceFeatureAccess } fro
 import { ANALYTICS_FLAG_CODE, isAnalyticsEntryShown } from "@/components/analytics/analytics-access";
 import { ANALYTIC_FLAG_CODE } from "@/components/analytics/overview/task-report/use-analytic-access";
 // hooks
+import { useChat } from "@/hooks/store/use-chat";
 import { useUserPermissions } from "@/hooks/store/user";
 import useLocalStorage from "@/hooks/use-local-storage";
 import {
@@ -35,6 +36,7 @@ import {
   useWorkspaceNavigationPreferences,
 } from "@/hooks/use-navigation-preferences";
 import { SidebarItemBase } from "./sidebar-item";
+import { ChatUnreadBadge } from "@/components/chat/unread-badge";
 import { useCanInviteToWorkspace } from "@/hooks/use-can-invite-to-workspace";
 
 type TSidebarMenuItemsProps = {
@@ -129,6 +131,10 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
   const { allowed: isChartsAllowed } = useWorkspaceFeatureAccess(workspaceSlug?.toString(), ANALYTICS_FLAG_CODE);
   const { allowed: isTaskReportAllowed } = useWorkspaceFeatureAccess(workspaceSlug?.toString(), ANALYTIC_FLAG_CODE);
   const showAnalytics = isAnalyticsEntryShown(isChartsAllowed, isTaskReportAllowed);
+
+  const chat = useChat();
+  const { allowed: isChatAllowed } = useWorkspaceFeatureAccess(workspaceSlug?.toString(), "chat");
+  const workspaceChatId = chat.workspaceConversation?.id;
 
   const toggleListDisclosure = (isOpen: boolean) => {
     toggleWorkspaceMenu(isOpen);
@@ -236,6 +242,12 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
               <SidebarItemBase key={`dynamic_${_index}`} item={item} />
             ))}
             {showActions && <WorkspaceActionItems />}
+            {isChatAllowed === true && !!workspaceChatId && (
+              <SidebarItemBase
+                item={WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["workspace-chat"]}
+                additionalRender={() => <ChatUnreadBadge count={chat.unreadOf(workspaceChatId)} />}
+              />
+            )}
           </div>
         </Collapsible>
       )}

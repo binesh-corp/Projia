@@ -12,6 +12,11 @@ const state = vi.hoisted(() => ({
   allowed: true as boolean | undefined,
   homeTabs: true as boolean | undefined,
   asked: [] as string[],
+  chat: {
+    totalUnread: 0,
+    workspaceConversation: undefined as { id: string } | undefined,
+    unreadOf: (_id?: string): number => 0,
+  },
 }));
 
 vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -31,6 +36,7 @@ vi.mock("@/hooks/store/user", () => ({
   useUserPermissions: () => ({ allowPermissions: (access: number[]) => access.includes(state.role) }),
 }));
 vi.mock("@/hooks/store/use-app-theme", () => ({ useAppTheme: () => ({ toggleSidebar: () => {} }) }));
+vi.mock("@/hooks/store/use-chat", () => ({ useChat: () => state.chat }));
 vi.mock("@/hooks/use-local-storage", () => ({ default: () => ({ setValue: () => {}, storedValue: true }) }));
 vi.mock("@/hooks/use-navigation-preferences", () => ({
   usePersonalNavigationPreferences: () => ({ preferences: { items: { your_work: { enabled: true, sort_order: 1 } } } }),
@@ -44,6 +50,7 @@ vi.mock("@/components/home/home-tabs-access", () => ({
     return { isLoading: state.allowed === undefined, allowed: state.allowed };
   },
 }));
+vi.mock("@/hooks/use-can-invite-to-workspace", () => ({ useCanInviteToWorkspace: () => true }));
 
 import { SidebarMenuItems } from "./sidebar-menu-items";
 
@@ -140,5 +147,45 @@ describe("SidebarMenuItems: My work items", () => {
     render(<SidebarMenuItems showWorkspace={false} />);
 
     expect(myWorkItemsLink()).toBeNull();
+  });
+});
+
+describe("SidebarMenuItems: chat", () => {
+  const chatLink = () => screen.queryByRole("link", { name: /^chat\.menu/ });
+  const workspaceChatLink = () => screen.queryByRole("link", { name: /^chat\.workspace_chat/ });
+
+  beforeEach(() => {
+    state.role = 20;
+    state.allowed = true;
+    state.homeTabs = true;
+    state.chat = {
+      totalUnread: 3,
+      workspaceConversation: { id: "c1" },
+      unreadOf: (id?: string) => (id === "c1" ? 2 : 0),
+    };
+  });
+
+  it("leaves Chat to the main menu and keeps the Workspace chat item with its own unread", () => {
+    render(<SidebarMenuItems />);
+
+    expect(chatLink()).toBeNull();
+    expect(workspaceChatLink()?.getAttribute("href")).toBe("/acme/workspace-chat/");
+    expect(workspaceChatLink()?.textContent).toContain("2");
+  });
+
+  it("puts Workspace chat at the end of the Workspace group", () => {
+    render(<SidebarMenuItems showStatic={false} showActions />);
+
+    const names = screen.getAllByRole("link").map((link) => link.textContent);
+    expect(names.at(-2)).toBe("project_settings.members.invite_members.title");
+    expect(names.at(-1)).toContain("chat.workspace_chat");
+  });
+
+  it.each([false, undefined])("has no Workspace chat while the flag is %s", (allowed) => {
+    state.allowed = allowed;
+
+    render(<SidebarMenuItems />);
+
+    expect(workspaceChatLink()).toBeNull();
   });
 });

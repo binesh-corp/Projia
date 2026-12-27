@@ -111,6 +111,20 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(":workspaceSlug/teams/members", "./(all)/[workspaceSlug]/(projects)/teams/members/page.tsx"),
         ]),
 
+        // Workspace chat, beside the menu like a project's chat
+        layout("./(all)/[workspaceSlug]/(projects)/workspace-chat/layout.tsx", [
+          route(":workspaceSlug/workspace-chat", "./(all)/[workspaceSlug]/(projects)/workspace-chat/page.tsx"),
+        ]),
+
+        // Chat
+        layout("./(all)/[workspaceSlug]/(projects)/chat/layout.tsx", [
+          route(":workspaceSlug/chat", "./(all)/[workspaceSlug]/(projects)/chat/page.tsx"),
+          route(
+            ":workspaceSlug/chat/:conversationId",
+            "./(all)/[workspaceSlug]/(projects)/chat/[conversationId]/page.tsx"
+          ),
+        ]),
+
         // Notifications
         layout("./(all)/[workspaceSlug]/(projects)/notifications/layout.tsx", [
           route(":workspaceSlug/notifications", "./(all)/[workspaceSlug]/(projects)/notifications/page.tsx"),
@@ -204,6 +218,14 @@ export const coreRoutes: RouteConfigEntry[] = [
             route(
               ":workspaceSlug/projects/:projectId/modules/:moduleId",
               "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/modules/(detail)/[moduleId]/page.tsx"
+            ),
+          ]),
+
+          // Project chat
+          layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/chat/layout.tsx", [
+            route(
+              ":workspaceSlug/projects/:projectId/chat",
+              "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/chat/page.tsx"
             ),
           ]),
 
