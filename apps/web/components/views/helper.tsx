@@ -20,6 +20,7 @@ export type TWorkspaceLayoutProps = {
   fetchNextPages: () => void;
   globalViewsLoading: boolean;
   issuesLoading: boolean;
+  groupByProject?: boolean;
 };
 
 export function WorkspaceActiveLayout(props: TWorkspaceLayoutProps) {
@@ -34,6 +35,7 @@ export function WorkspaceActiveLayout(props: TWorkspaceLayoutProps) {
     fetchNextPages,
     globalViewsLoading,
     issuesLoading,
+    groupByProject,
   } = props;
   switch (activeLayout) {
     case EIssueLayoutTypes.SPREADSHEET:
@@ -48,6 +50,7 @@ export function WorkspaceActiveLayout(props: TWorkspaceLayoutProps) {
           fetchNextPages={fetchNextPages}
           globalViewsLoading={globalViewsLoading}
           issuesLoading={issuesLoading}
+          groupByProject={groupByProject}
         />
       );
     default:

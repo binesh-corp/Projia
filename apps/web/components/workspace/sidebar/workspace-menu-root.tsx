@@ -132,7 +132,9 @@ export const WorkspaceMenuRoot = observer(function WorkspaceMenuRoot(props: Work
                     alt={activeWorkspace?.name}
                     aria-hidden
                   />
-                  <h4 className="truncate text-body-sm-medium text-primary">{activeWorkspace?.name ?? t("loading")}</h4>
+                  <h4 className="hidden truncate text-body-sm-medium text-primary md:block">
+                    {activeWorkspace?.name ?? t("loading")}
+                  </h4>
                 </div>
                 <ChevronDownOutline
                   className={cn("size-4 flex-shrink-0 text-placeholder duration-300", {

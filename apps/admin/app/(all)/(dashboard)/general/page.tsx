@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 import useSWR from "swr";
 // components
 import { PageWrapper } from "@/components/common/page-wrapper";
+import { FaviconSection } from "@/components/general/favicon-section";
 // hooks
 import { useInstance } from "@/hooks/store";
 // local imports
@@ -30,11 +31,14 @@ function GeneralPage() {
       }}
     >
       {instance && instanceAdmins && formattedConfig && (
-        <GeneralConfigurationForm
-          instance={instance}
-          instanceAdmins={instanceAdmins}
-          defaultLanguage={formattedConfig.DEFAULT_LANGUAGE}
-        />
+        <div className="space-y-8">
+          <GeneralConfigurationForm
+            instance={instance}
+            instanceAdmins={instanceAdmins}
+            defaultLanguage={formattedConfig.DEFAULT_LANGUAGE}
+          />
+          <FaviconSection />
+        </div>
       )}
     </PageWrapper>
   );

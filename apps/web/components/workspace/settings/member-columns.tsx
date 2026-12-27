@@ -168,7 +168,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
                 pinSelected={false}
               >
                 <Select.Trigger<TRoleOption> variant="select-ghost-md">
-                  <span className="min-w-0 flex-1 truncate text-left">{PROJECT_ROLE[roleChoice]}</span>
+                  <span className="min-w-0 flex-1 truncate text-start">{PROJECT_ROLE[roleChoice]}</span>
                 </Select.Trigger>
               </Select>
             </div>

@@ -107,6 +107,10 @@ class Project(ChangeTrackerMixin, BaseModel):
     is_time_tracking_enabled = models.BooleanField(default=False)
     is_issue_type_enabled = models.BooleanField(default=False)
     guest_view_all_features = models.BooleanField(default=False)
+    # Visibility of views created by members: 0 = Private (only the creator sees it), 1 = Public (whole project).
+    default_view_access = models.PositiveSmallIntegerField(default=1, choices=((0, "Private"), (1, "Public")))
+    # When False, members cannot change a view's access; it always follows default_view_access.
+    members_can_change_view_access = models.BooleanField(default=True)
     cover_image = models.TextField(blank=True, null=True)
     cover_image_asset = models.ForeignKey(
         "db.FileAsset",

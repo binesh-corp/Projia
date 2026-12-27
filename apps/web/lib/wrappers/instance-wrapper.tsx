@@ -4,12 +4,14 @@
  * See the LICENSE file for details.
  */
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { observer } from "mobx-react";
 import useSWR from "swr";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
 import { InstanceNotReady, MaintenanceView } from "@/components/instance";
+// helpers
+import { applyInstanceFavicon } from "@/helpers/apply-instance-favicon";
 // hooks
 import { useInstance } from "@/hooks/store/use-instance";
 
@@ -27,6 +29,12 @@ const InstanceWrapper = observer(function InstanceWrapper(props: TInstanceWrappe
     async () => await fetchInstanceInfo(),
     { revalidateOnFocus: false }
   );
+
+  const favicon = instance?.favicon;
+  useEffect(() => {
+    // undefined means the instance is not loaded yet
+    if (favicon !== undefined) applyInstanceFavicon(favicon);
+  }, [favicon]);
 
   // loading state
   if ((isLoading || isInstanceSWRLoading) && !instance)

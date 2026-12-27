@@ -9,6 +9,7 @@ import type { TUserPermissions } from "../enums";
 import type { TEstimateCurrency } from "../estimate";
 import type { TStateGroups } from "../state";
 import type { IUser, IUserLite } from "../users";
+import type { EViewAccess } from "../views";
 import type { IWorkspace } from "../workspace";
 
 export enum EUserProjectRoles {
@@ -37,6 +38,9 @@ export interface IPartialProject {
   mindmap_view: boolean;
   inbox_view: boolean;
   guest_view_all_features?: boolean;
+  // visibility new member views start with, and whether members may change it
+  default_view_access?: EViewAccess;
+  members_can_change_view_access?: boolean;
   project_lead?: IUserLite | string | null;
   network?: number;
   // Timestamps

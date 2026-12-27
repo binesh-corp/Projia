@@ -169,7 +169,7 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
       <div ref={dayTileRef} className="group relative flex h-full w-full flex-col">
         {/* header */}
         <div
-          className={`hidden flex-shrink-0 items-center justify-end gap-1 px-2 py-1.5 text-right text-caption-sm-regular md:flex ${
+          className={`hidden flex-shrink-0 items-center justify-end gap-1 px-2 py-1.5 text-end text-caption-sm-regular md:flex ${
             isMonthLayout // if month layout, highlight current month days
               ? date.is_current_month
                 ? "font-medium"

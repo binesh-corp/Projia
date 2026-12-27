@@ -10,7 +10,9 @@ import { Controller, useForm } from "react-hook-form";
 // plane imports
 import { InputField } from "@makeplane/propel/components/input-field";
 import { TextAreaField } from "@makeplane/propel/components/text-area-field";
-import { ETabIndices, ISSUE_DISPLAY_FILTERS_BY_PAGE } from "@plane/constants";
+import { SelectField } from "@makeplane/propel/components/select-field";
+import { Switch } from "@makeplane/propel/components/switch";
+import { ETabIndices, EUserPermissions, EUserPermissionsLevel, ISSUE_DISPLAY_FILTERS_BY_PAGE } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import {
@@ -37,10 +39,12 @@ import { DisplayFiltersSelection, FiltersDropdown } from "@/components/issues/is
 import { WorkItemFiltersRow } from "@/components/work-item-filters/filters-row";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
+import { useUserPermissions } from "@/hooks/store/user";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local imports
 import { LayoutDropDown } from "../dropdowns/layout";
 import { ProjectLevelWorkItemFiltersHOC } from "../work-item-filters/filters-hoc/project-level";
+import { getViewAccessPayload, getViewAccessState } from "./access";
 
 type Props = {
   data?: IProjectView | null;
@@ -54,7 +58,6 @@ type Props = {
 const DEFAULT_VALUES: Partial<IProjectView> = {
   name: "",
   description: "",
-  access: EViewAccess.PUBLIC,
   display_properties: getComputedDisplayProperties(),
   display_filters: { ...getComputedDisplayFilters(), group_by: "state" },
 };
@@ -67,6 +70,7 @@ export const ProjectViewForm = observer(function ProjectViewForm(props: Props) {
   const [isOpen, setIsOpen] = useState(false);
   // store hooks
   const { getProjectById } = useProject();
+  const { allowPermissions } = useUserPermissions();
   const { isMobile } = usePlatformOS();
   // form info
   const defaultValues = {
@@ -88,6 +92,21 @@ export const ProjectViewForm = observer(function ProjectViewForm(props: Props) {
   // derived values
   const projectDetails = getProjectById(projectId);
   const logoValue = watch("logo_props");
+  const isProjectAdmin = allowPermissions(
+    [EUserPermissions.ADMIN],
+    EUserPermissionsLevel.PROJECT,
+    workspaceSlug,
+    projectId
+  );
+  const selectedAccess = watch("access");
+  const isShared = !!watch("is_locked");
+  const accessState = getViewAccessState({ isProjectAdmin, project: projectDetails, selectedAccess, isShared });
+  const getAccessLabel = (access: EViewAccess) =>
+    access === EViewAccess.PUBLIC ? t("common.access.public") : t("common.access.private");
+  const accessOptions = [EViewAccess.PUBLIC, EViewAccess.PRIVATE].map((access) => ({
+    value: String(access),
+    label: getAccessLabel(access),
+  }));
   const workItemFilters: IIssueFilters = {
     richFilters: getValues("rich_filters"),
     displayFilters: getValues("display_filters"),
@@ -104,7 +123,12 @@ export const ProjectViewForm = observer(function ProjectViewForm(props: Props) {
       rich_filters: formData.rich_filters,
       display_filters: formData.display_filters,
       display_properties: formData.display_properties,
-      access: formData.access,
+      ...getViewAccessPayload({
+        isProjectAdmin,
+        project: projectDetails,
+        selectedAccess: formData.access,
+        isShared: !!formData.is_locked,
+      }),
     } as IProjectView);
 
     reset({
@@ -291,6 +315,39 @@ export const ProjectViewForm = observer(function ProjectViewForm(props: Props) {
                   </ProjectLevelWorkItemFiltersHOC>
                 )}
               />
+            </div>
+            <div className="space-y-3 border-t border-subtle pt-3">
+              {accessState.canChooseAccess ? (
+                <SelectField<string>
+                  label={t("view.access.label")}
+                  size="md"
+                  width="fit"
+                  options={accessOptions}
+                  value={String(accessState.access)}
+                  onValueChange={(value) => {
+                    if (value !== null) setValue("access", Number(value) as EViewAccess);
+                  }}
+                  disabled={accessState.isAccessDisabled}
+                />
+              ) : (
+                <p className="text-body-2xs-regular text-tertiary">
+                  {t("view.access.follows_default", { access: getAccessLabel(accessState.defaultAccess) })}
+                </p>
+              )}
+              {isProjectAdmin && (
+                <div className="flex items-center justify-between gap-x-3">
+                  <div className="flex flex-col gap-0.5">
+                    <h4 className="text-body-sm-medium">{t("view.shared.label")}</h4>
+                    <p className="text-body-2xs-regular text-tertiary">{t("view.shared.description")}</p>
+                  </div>
+                  <Switch
+                    size="sm"
+                    checked={isShared}
+                    onCheckedChange={(value) => setValue("is_locked", value)}
+                    aria-label={t("view.shared.label")}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </DialogBody>

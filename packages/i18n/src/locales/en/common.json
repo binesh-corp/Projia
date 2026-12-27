@@ -807,6 +807,14 @@
     },
     "update": {
       "label": "Update View"
+    },
+    "access": {
+      "label": "Visibility",
+      "follows_default": "Visibility follows the project default: {access}."
+    },
+    "shared": {
+      "label": "Shared with everyone",
+      "description": "Everyone in the project can see this view. Only project admins can edit it."
     }
   },
   "role_details": {

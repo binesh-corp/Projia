@@ -163,6 +163,30 @@ export const PANEL_MESSAGES = {
     "For visitors and new accounts. Existing users keep their own language.",
   ],
 
+  "favicon.title": ["آیکون مرورگر", "Favicon"],
+  "favicon.description": [
+    "آیکونی که در سربرگ مرورگر برای Projia دیده می‌شود. اگر آیکونی نگذارید، آیکون پیش‌فرض می‌ماند.",
+    "The icon shown for Projia in the browser tab. Without a custom icon, the default one is used.",
+  ],
+  "favicon.upload": ["بارگذاری", "Upload"],
+  "favicon.remove": ["حذف", "Remove"],
+  "favicon.none": ["بدون آیکون", "No icon"],
+  "favicon.current": ["آیکون فعلی", "Current favicon"],
+  "favicon.crop_title": ["برش آیکون", "Crop favicon"],
+  "favicon.crop_hint": [
+    "تصویر را بکشید تا جابه‌جا شود و با لغزنده بزرگ‌نمایی کنید.",
+    "Drag the image to move it and use the slider to zoom.",
+  ],
+  "favicon.zoom": ["بزرگ‌نمایی", "Zoom"],
+  "favicon.preview": ["پیش‌نمایش", "Preview"],
+  "favicon.apply": ["اعمال", "Apply"],
+  "favicon.saved": ["آیکون ذخیره شد", "Favicon saved"],
+  "favicon.removed": ["آیکون حذف شد", "Favicon removed"],
+  "favicon.save_failed": ["آیکون ذخیره نشد. دوباره تلاش کنید.", "Could not save the favicon. Please try again."],
+  "favicon.invalid_type": ["فقط تصویر PNG، JPG، WebP یا SVG انتخاب کنید.", "Choose a PNG, JPG, WebP or SVG image."],
+  "favicon.too_large": ["حجم تصویر باید حداکثر ۱۰ مگابایت باشد.", "The image must be 10 MB or smaller."],
+  "favicon.read_failed": ["این تصویر خوانده نشد.", "This image could not be read."],
+
   // email
   "email.title": ["ایمیل امن از نمونهٔ خودتان", "Secure emails from your own instance"],
   "email.description": [

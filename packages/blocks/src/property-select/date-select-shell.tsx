@@ -151,7 +151,7 @@ export function DateSelectShell(props: DateSelectShellProps) {
           isEmpty={isEmpty}
           tabIndex={tabIndex}
         >
-          <span className="min-w-0 grow truncate text-left">{label}</span>
+          <span className="min-w-0 grow truncate text-start">{label}</span>
         </SelectTriggerChrome>
       }
     />

@@ -127,7 +127,7 @@ export function StateSelect(props: StateSelectProps) {
           const label = selected?.name ?? placeholder;
           return (
             (!!selected || !!placeholder) && (
-              <span className="flex min-w-0 grow items-center gap-2 truncate text-left">
+              <span className="flex min-w-0 grow items-center gap-2 truncate text-start">
                 <span className="truncate">{label}</span>
                 {selected?.name && appendElement ? appendElement : undefined}
               </span>

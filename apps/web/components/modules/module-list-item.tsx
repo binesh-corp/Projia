@@ -87,7 +87,7 @@ export const ModuleListItem = observer(function ModuleListItem(props: Props) {
           <div className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-2">
             <div className="h-full bg-success-primary" style={{ width: `${progress}%` }} />
           </div>
-          <span className="w-10 text-right text-caption-2xs-regular tabular-nums">{`${progress}%`}</span>
+          <span className="w-10 text-end text-caption-2xs-regular tabular-nums">{`${progress}%`}</span>
         </div>
       }
       actionableItems={<ModuleListItemAction moduleId={moduleId} moduleDetails={moduleDetails} parentRef={parentRef} />}

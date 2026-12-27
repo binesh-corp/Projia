@@ -11,7 +11,7 @@ export function GroupHeader({ group, itemCount, onToggleGroup }: IGroupHeaderPro
     <button
       type="button"
       onClick={() => onToggleGroup(group.id)}
-      className="relative flex w-full flex-shrink-0 flex-row items-center gap-1 py-1.5 text-left text-body-xs-medium text-secondary"
+      className="relative flex w-full flex-shrink-0 flex-row items-center gap-1 py-1.5 text-start text-body-xs-medium text-secondary"
     >
       {group.icon ? (
         <span className="flex size-5 flex-shrink-0 items-center justify-center overflow-hidden rounded-xs">
@@ -20,7 +20,7 @@ export function GroupHeader({ group, itemCount, onToggleGroup }: IGroupHeaderPro
       ) : null}
       <span className="relative flex w-full flex-row items-baseline gap-1 overflow-hidden">
         <span className="line-clamp-1 inline-block truncate overflow-hidden text-primary">{group.name}</span>
-        <span className="flex-shrink-0 pl-2 text-body-xs-medium text-tertiary">{itemCount}</span>
+        <span className="flex-shrink-0 ps-2 text-body-xs-medium text-tertiary">{itemCount}</span>
       </span>
     </button>
   );

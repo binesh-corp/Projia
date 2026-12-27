@@ -7,7 +7,7 @@
 import React, { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
-import { GlobeOutline, LockOutline } from "@makeplane/propel/icons";
+import { GlobeOutline, LockOutline, MembersOutline } from "@makeplane/propel/icons";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel, IS_FAVORITE_MENU_OPEN } from "@plane/constants";
 import { useLocalStorage } from "@plane/hooks";
@@ -97,6 +97,16 @@ export const ViewListItemAction = observer(function ViewListItemAction(props: Pr
           {access === EViewAccess.PUBLIC ? <GlobeOutline className="h-4 w-4" /> : <LockOutline className="h-4 w-4" />}
         </Tooltip>
       </div>
+
+      {view.is_locked && (
+        <div className="cursor-default text-tertiary">
+          <Tooltip label={t("view.shared.description")}>
+            <span role="img" aria-label={t("view.shared.label")}>
+              <MembersOutline className="h-4 w-4" />
+            </span>
+          </Tooltip>
+        </div>
+      )}
 
       {view?.anchor && publishLink ? (
         <button type="button" className="flex-shrink-0 cursor-pointer" onClick={() => setPublishModalOpen(true)}>

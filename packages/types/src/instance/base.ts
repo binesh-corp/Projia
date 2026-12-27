@@ -20,6 +20,9 @@ export interface IInstanceInfo {
   config: IInstanceConfig;
 }
 
+/** PNG data urls of the custom browser icon, keyed by square size in pixels */
+export type TInstanceFavicon = { "32": string; "180": string; "512": string };
+
 export interface IInstance {
   id: string;
   created_at: string;
@@ -42,6 +45,7 @@ export interface IInstance {
   created_by: string | undefined;
   updated_by: string | undefined;
   workspaces_exist: boolean;
+  favicon?: TInstanceFavicon | null;
 }
 
 export interface IInstanceConfig {

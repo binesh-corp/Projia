@@ -16,6 +16,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.ai import client as ai_client
 from plane.app.views import BaseAPIView
+from plane.billing.services.entitlements import has_feature
 from plane.db.models import Workspace
 from plane.license.api.permissions import InstanceAdminPermission
 from plane.license.api.serializers import InstanceSerializer
@@ -25,6 +26,22 @@ from plane.license.utils.language import get_default_language
 from plane.utils.cache import cache_response, invalidate_cache
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import cache_control
+
+
+FAVICON_FEATURE_CODE = "instance_favicon"
+
+
+def instance_favicon_allowed() -> bool:
+    """Whether the instance may change its favicon.
+
+    The favicon belongs to the instance, not to a workspace, so the flag is read on the
+    instance's first workspace (the oldest one, which holds the instance's first plan).
+    With no workspace yet, the instance is still being set up and the flag cannot apply.
+    """
+    workspace = Workspace.objects.order_by("created_at").first()
+    if workspace is None:
+        return True
+    return has_feature(workspace, FAVICON_FEATURE_CODE)
 
 
 class InstanceEndpoint(BaseAPIView):
@@ -170,6 +187,11 @@ class InstanceEndpoint(BaseAPIView):
     def patch(self, request):
         # Get the instance
         instance = Instance.objects.first()
+        if "favicon" in request.data and not instance_favicon_allowed():
+            return Response(
+                {"error": "The custom favicon is not available on the plan of this instance."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         serializer = InstanceSerializer(instance, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()

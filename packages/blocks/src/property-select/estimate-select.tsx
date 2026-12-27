@@ -110,7 +110,7 @@ export function EstimateSelect(props: EstimateSelectProps) {
           const selected = estimates[0];
           const label = selected?.displayValue ?? placeholder;
           return (
-            <>{(!!selected || !!placeholder) && <span className="min-w-0 grow truncate text-left">{label}</span>}</>
+            <>{(!!selected || !!placeholder) && <span className="min-w-0 grow truncate text-start">{label}</span>}</>
           );
         }}
       </Select.Trigger>

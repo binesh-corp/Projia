@@ -46,6 +46,12 @@
         "amount": "Amount per hour ({currency})",
         "exempt": "No income rate needed",
         "admin_only": "Only a workspace admin can set rates. Mark the member, or ask a workspace admin to set the rate first."
+      },
+      "view_access": {
+        "default_title": "Default visibility of member views",
+        "default_description": "New views start with this visibility.",
+        "change_title": "Let members change the visibility of their views",
+        "change_description": "When off, members' views get the default visibility."
       }
     },
     "states": {

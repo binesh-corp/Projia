@@ -4,14 +4,15 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
 // plane imports
 import { ISSUE_DISPLAY_FILTERS_BY_PAGE } from "@plane/constants";
-import { EIssuesStoreType } from "@plane/types";
+import { EIssuesStoreType, type TWorkItemFilterExpression } from "@plane/types";
 // components
+import { useActiveProjectScope, withProjectScope } from "@/components/navigation/active-project-scope";
 import { IssuePeekOverview } from "@/components/issues/peek-overview";
 import { WorkspaceActiveLayout } from "@/components/views/helper";
 import { WorkspaceLevelWorkItemFiltersHOC } from "@/components/work-item-filters/filters-hoc/workspace-level";
@@ -40,6 +41,23 @@ export const HomeMyIssues = observer(function HomeMyIssues() {
   // derived values
   const issueFilters = filters?.[MY_ISSUES_VIEW_ID];
   const activeLayout = issueFilters?.displayFilters?.layout;
+  // the project picked in the top bar; without one, the work items are grouped by project
+  const { activeProjectId } = useActiveProjectScope(workspaceSlug);
+  const appliedProjectScopeRef = useRef<string | null | undefined>(undefined);
+  const hasFilters = !!issueFilters;
+
+  useEffect(() => {
+    if (!workspaceSlug || !hasFilters) return;
+    if (appliedProjectScopeRef.current === activeProjectId) return;
+    appliedProjectScopeRef.current = activeProjectId;
+
+    updateFilterExpression(
+      workspaceSlug,
+      MY_ISSUES_VIEW_ID,
+      withProjectScope(issueFilters?.richFilters, activeProjectId) as TWorkItemFilterExpression
+    );
+    // only a change of the picked project applies the scope; the user's own filters stay in control
+  }, [workspaceSlug, activeProjectId, hasFilters]);
 
   const { isLoading: issuesLoading } = useSWR(
     workspaceSlug ? `HOME_MY_ISSUES_${workspaceSlug}` : null,
@@ -84,6 +102,7 @@ export const HomeMyIssues = observer(function HomeMyIssues() {
                 fetchNextPages={() => fetchNextIssues(workspaceSlug, MY_ISSUES_VIEW_ID)}
                 globalViewsLoading={false}
                 issuesLoading={issuesLoading}
+                groupByProject={!activeProjectId}
               />
             </div>
           </div>

@@ -294,7 +294,7 @@ export function MemberSelect(props: MemberSelectProps) {
             </span>
           )}
           {showLabel && (members.length > 0 || !!placeholder) && (
-            <span className="min-w-0 grow truncate text-left">
+            <span className="min-w-0 grow truncate text-start">
               {triggerLabel(members, showCountOnMultiple, placeholder, multipleLabel)}
             </span>
           )}

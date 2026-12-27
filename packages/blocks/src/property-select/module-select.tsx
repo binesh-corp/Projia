@@ -127,7 +127,7 @@ export function ModuleSelect(props: ModuleSelectProps) {
           {(modules) => {
             const selected = modules[0];
             const label = selected?.name ?? placeholder;
-            return (!!selected || !!placeholder) && <span className="min-w-0 grow truncate text-left">{label}</span>;
+            return (!!selected || !!placeholder) && <span className="min-w-0 grow truncate text-start">{label}</span>;
           }}
         </Select.Trigger>
       </Select>
@@ -197,7 +197,7 @@ export function ModuleSelect(props: ModuleSelectProps) {
             </div>
           ) : (
             (modules.length > 0 || !!placeholder) && (
-              <span className="min-w-0 grow truncate text-left">
+              <span className="min-w-0 grow truncate text-start">
                 {triggerLabel(modules, showCountOnMultiple, placeholder)}
               </span>
             )

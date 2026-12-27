@@ -4,7 +4,6 @@
  * See the LICENSE file for details.
  */
 
-import { set } from "lodash-es";
 import { observable, action, computed, makeObservable, runInAction } from "mobx";
 // plane internal packages
 import type { TInstanceStatus } from "@plane/constants";
@@ -135,7 +134,8 @@ export class InstanceStore implements IInstanceStore {
       const instanceResponse = await this.instanceService.update(data);
       if (instanceResponse) {
         runInAction(() => {
-          if (this.instance) set(this.instance, "instance", instanceResponse);
+          // merged: the PATCH response lacks fields that only GET adds, such as workspaces_exist
+          if (this.instance) this.instance = { ...this.instance, ...instanceResponse };
         });
       }
       return instanceResponse;

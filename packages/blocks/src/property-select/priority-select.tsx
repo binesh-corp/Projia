@@ -91,7 +91,7 @@ export function PrioritySelect(props: PrioritySelectProps) {
         {(priorities) => {
           const priority = priorities[0];
           const label = priority ? labelOf(priority) : placeholder;
-          return (!!priority || !!placeholder) && <span className="min-w-0 grow truncate text-left">{label}</span>;
+          return (!!priority || !!placeholder) && <span className="min-w-0 grow truncate text-start">{label}</span>;
         }}
       </Select.Trigger>
     </Select>

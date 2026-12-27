@@ -119,7 +119,12 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
     EUserPermissionsLevel.PROJECT
   );
 
+  const isProjectAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.PROJECT);
+
   if (!viewDetails) return;
+
+  // a locked view is read-only for everyone but project admins
+  const isReadOnly = viewDetails.is_locked && !isProjectAdmin;
 
   const switcherOptions = (projectViewIds ?? [])
     .map<BreadcrumbNavigationItem | undefined>((id) => {
@@ -203,7 +208,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
           </a>
         )}
         <>
-          {!viewDetails.is_locked && (
+          {!isReadOnly && (
             <LayoutSelection
               layouts={[
                 EIssueLayoutTypes.LIST,
@@ -217,7 +222,7 @@ export const ProjectViewIssuesHeader = observer(function ProjectViewIssuesHeader
             />
           )}
           {viewId && <WorkItemFiltersToggle entityType={EIssuesStoreType.PROJECT_VIEW} entityId={viewId} />}
-          {!viewDetails.is_locked && (
+          {!isReadOnly && (
             <FiltersDropdown
               title={t("common.display")}
               placement="bottom-end"
