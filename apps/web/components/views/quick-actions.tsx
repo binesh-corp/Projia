@@ -25,6 +25,7 @@ import { useViewMenuItems } from "@/components/common/quick-actions-helper";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useViewPublish } from "@/components/views/publish";
 // local imports
+import { canEditView } from "./access";
 import { DeleteProjectViewModal } from "./delete-view-modal";
 import { CreateUpdateProjectViewModal } from "./modal";
 
@@ -71,6 +72,7 @@ export const ViewQuickActions = observer(function ViewQuickActions(props: Props)
 
   const menuResult = useViewMenuItems({
     isOwner,
+    canEdit: canEditView({ isLocked: view?.is_locked, isOwner, isProjectAdmin: isAdmin }),
     isAdmin,
     workspaceSlug,
     projectId,

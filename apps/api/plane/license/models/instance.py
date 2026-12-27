@@ -22,6 +22,8 @@ class InstanceEdition(Enum):
 class Instance(BaseModel):
     # General information
     instance_name = models.CharField(max_length=255)
+    # Favicon set by the instance admin: {"32": "data:image/png;base64,...", "180": ..., "512": ...} or None
+    favicon = models.JSONField(null=True, blank=True, default=None)
     whitelist_emails = models.TextField(blank=True, null=True)
     instance_id = models.CharField(max_length=255, unique=True)
     current_version = models.CharField(max_length=255)

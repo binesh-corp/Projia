@@ -130,7 +130,7 @@ export function CycleSelect(props: CycleSelectProps) {
           const selected = cycles[0];
           const label = selected?.name ?? placeholder;
           return (
-            <>{(!!selected || !!placeholder) && <span className="min-w-0 grow truncate text-left">{label}</span>}</>
+            <>{(!!selected || !!placeholder) && <span className="min-w-0 grow truncate text-start">{label}</span>}</>
           );
         }}
       </Select.Trigger>

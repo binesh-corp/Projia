@@ -143,6 +143,10 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
   // Filter static navigation items based on personal preferences
   const filteredStaticNavigationItems = useMemo(() => {
     const items = [...WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS_LINKS];
+    // My work items sit directly under Home, and come with the Home tabs.
+    if (isHomeTabsAllowed === true && WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["my-work-items"]) {
+      items.splice(1, 0, WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["my-work-items"]);
+    }
     const personalItems: Array<(typeof items)[0] & { sort_order: number }> = [];
 
     // Add personal items based on preferences with their sort_order
@@ -151,14 +155,6 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
       personalItems.push({
         ...stickiesItem,
         sort_order: personalPreferences.items.stickies.sort_order,
-      });
-    }
-    // My work items: the work items assigned to the user, which were a tab of the Home page. It sits
-    // where Your work used to be, and comes with the Home tabs.
-    if (isHomeTabsAllowed === true && WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["my-work-items"]) {
-      personalItems.push({
-        ...WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["my-work-items"],
-        sort_order: personalPreferences.items.your_work?.sort_order ?? 0,
       });
     }
     if (

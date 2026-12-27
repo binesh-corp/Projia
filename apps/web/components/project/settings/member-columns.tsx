@@ -191,7 +191,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
                     variant="select-ghost-md"
                     className={errors.role ? "border border-danger-strong" : undefined}
                   >
-                    <span className="min-w-0 grow truncate text-left">{roleLabel}</span>
+                    <span className="min-w-0 grow truncate text-start">{roleLabel}</span>
                   </Select.Trigger>
                 </Select>
               </div>

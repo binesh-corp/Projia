@@ -267,7 +267,7 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
         id={`issue-${issueId}`}
         ref={cellRef}
         tabIndex={0}
-        className="group/list-block relative left-0 z-10 max-w-lg overflow-y-clip bg-surface-1 md:sticky nth-last-2:[&_.clickable]:border-r-0"
+        className="group/list-block relative start-0 z-10 max-w-lg overflow-y-clip bg-surface-1 md:sticky nth-last-2:[&_.clickable]:border-e-0"
       >
         <ControlLink
           href={workItemLink}
@@ -277,12 +277,13 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
         >
           <Row
             className={cn(
-              "group clickable z-10 flex h-11 w-full cursor-pointer items-center border-r-[0.5px] border-subtle bg-transparent text-body-xs-regular group-[.selected-issue-row]:bg-accent-primary/5 after:absolute group-[.selected-issue-row]:hover:bg-accent-primary/10",
+              "group clickable z-10 flex h-11 w-full cursor-pointer items-center border-e-[0.5px] border-subtle bg-transparent text-body-xs-regular group-[.selected-issue-row]:bg-accent-primary/5 after:absolute group-[.selected-issue-row]:hover:bg-accent-primary/10",
               {
                 "border-b-[0.5px]": !getIsIssuePeeked(issueDetail.id),
                 "border border-accent-strong hover:border-accent-strong":
                   getIsIssuePeeked(issueDetail.id) && nestingLevel === peekIssue?.nestingLevel,
-                "shadow-[8px_22px_22px_10px_rgba(0,0,0,0.05)]": isScrolled.current,
+                "shadow-[8px_22px_22px_10px_rgba(0,0,0,0.05)] rtl:shadow-[-8px_22px_22px_10px_rgba(0,0,0,0.05)]":
+                  isScrolled.current,
               }
             )}
           >
@@ -317,7 +318,7 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
                   layout="stacked"
                   disabled={issueDetail.project_id === projectId}
                 >
-                  <div className="absolute left-0.5 mr-1 grid w-4 flex-shrink-0 place-items-center">
+                  <div className="absolute start-0.5 me-1 grid w-4 flex-shrink-0 place-items-center">
                     <MultipleSelectEntityAction
                       className={cn(
                         "pointer-events-none opacity-0 transition-opacity group-hover/list-block:pointer-events-auto group-hover/list-block:opacity-100",
@@ -359,7 +360,7 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
                   <div className="w-full overflow-hidden">
                     <Tooltip label={issueDetail.name} layout="stacked" disabled={isMobile}>
                       <div
-                        className="h-full w-full cursor-pointer truncate pr-4 text-left text-body-xs-medium text-primary focus:outline-none"
+                        className="h-full w-full cursor-pointer truncate pe-4 text-start text-body-xs-medium text-primary focus:outline-none"
                         tabIndex={-1}
                       >
                         {issueDetail.name}
@@ -367,8 +368,8 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
                     </Tooltip>
                   </div>
                 </div>
-                <WorkItemTimerBadge issueId={issueDetail.id} className="mr-2" />
-                <WorkItemBlockedMark issueId={issueDetail.id} className="mr-2" />
+                <WorkItemTimerBadge issueId={issueDetail.id} className="me-2" />
+                <WorkItemBlockedMark issueId={issueDetail.id} className="me-2" />
               </div>
             </div>
           </Row>
@@ -387,7 +388,7 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
         />
       ))}
       {/* Config column cell, pinned to the right edge: holds the row's quick actions */}
-      <td className="right-0 z-10 w-12 min-w-12 border-b-[0.5px] border-l-[0.5px] border-subtle bg-surface-1 shadow-direction-left md:sticky">
+      <td className="end-0 z-10 w-12 min-w-12 border-s-[0.5px] border-b-[0.5px] border-subtle bg-surface-1 shadow-direction-left md:sticky">
         <div className="flex items-center justify-center">
           {/* Revealed on row hover, while focused from the keyboard, and while its menu is open. */}
           {/* only keeps clicks on the menu from reaching the row */}

@@ -54,14 +54,14 @@ export const SpreadsheetHeader = observer(function SpreadsheetHeader(props: Prop
       <tr>
         {/* Single header column containing both identifier and workitem */}
         <th
-          className="group/list-header relative left-0 z-[15] h-11 min-w-60 border-r-[0.5px] border-b-[0.5px] border-subtle bg-layer-1 text-body-xs-medium nth-last-2:border-r-0 md:sticky"
+          className="group/list-header relative start-0 z-[15] h-11 min-w-60 border-e-[0.5px] border-b-[0.5px] border-subtle bg-layer-1 text-body-xs-medium nth-last-2:border-e-0 md:sticky"
           tabIndex={-1}
         >
           <div className="flex h-full w-full items-center gap-2 px-page-x">
             {/* Workitem header section */}
             <div className="flex h-full min-w-80 flex-grow items-center gap-1 py-2.5">
               {canSelectIssues && (
-                <div className="absolute left-0.5 flex w-4 flex-shrink-0 items-center">
+                <div className="absolute start-0.5 flex w-4 flex-shrink-0 items-center">
                   <MultipleSelectGroupAction
                     className={cn(
                       "pointer-events-none size-3.5 opacity-0 !outline-none group-hover/list-header:pointer-events-auto group-hover/list-header:opacity-100",
@@ -92,7 +92,7 @@ export const SpreadsheetHeader = observer(function SpreadsheetHeader(props: Prop
         ))}
 
         {/* Config column header, pinned to the right edge */}
-        <th className="right-0 z-15 h-11 w-12 min-w-12 border-b-[0.5px] border-l-[0.5px] border-subtle bg-layer-1 shadow-direction-left md:sticky">
+        <th className="end-0 z-15 h-11 w-12 min-w-12 border-s-[0.5px] border-b-[0.5px] border-subtle bg-layer-1 shadow-direction-left md:sticky">
           <div className="flex size-full items-center justify-center">
             {handleDisplayPropertiesUpdate && (
               <SpreadsheetColumnsToggle

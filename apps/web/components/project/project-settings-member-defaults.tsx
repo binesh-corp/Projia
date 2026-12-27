@@ -14,6 +14,8 @@ import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { IProject, IUserLite, IWorkspace } from "@plane/types";
+import { EViewAccess } from "@plane/types";
+import { SelectField } from "@makeplane/propel/components/select-field";
 import { Switch } from "@makeplane/propel/components/switch";
 import { Loader } from "@plane/blocks/skeleton";
 // constants
@@ -138,6 +140,29 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
       });
   };
 
+  const updateViewAccessPolicy = async (
+    data: Pick<Partial<IProject>, "default_view_access" | "members_can_change_view_access">
+  ) => {
+    if (!workspaceSlug || !projectId) return;
+
+    try {
+      await updateProject(workspaceSlug, projectId, data);
+      setToast({
+        title: `${t("success")}!`,
+        type: "success",
+        message: t("project_settings.general.toast.success"),
+      });
+    } catch (err) {
+      console.error(err);
+      setToast({ title: `${t("error")}!`, type: "error", message: t("something_went_wrong") });
+    }
+  };
+
+  const viewAccessOptions = [
+    { value: String(EViewAccess.PUBLIC), label: t("common.access.public") },
+    { value: String(EViewAccess.PRIVATE), label: t("common.access.private") },
+  ];
+
   return (
     <div className="mt-6 mb-10 flex flex-col divide-y divide-subtle overflow-hidden rounded-lg border border-subtle bg-layer-2">
       <DefaultSettingItem title="Project Lead" description="Select the project lead for the project.">
@@ -209,6 +234,43 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
             />
           </div>
         </DefaultSettingItem>
+      )}
+      {currentProjectDetails && (
+        <>
+          <DefaultSettingItem
+            title={t("project_settings.members.view_access.default_title")}
+            description={t("project_settings.members.view_access.default_description")}
+          >
+            <div className="flex items-center justify-end">
+              <SelectField<string>
+                aria-label={t("project_settings.members.view_access.default_title")}
+                size="md"
+                width="fit"
+                options={viewAccessOptions}
+                value={String(currentProjectDetails.default_view_access ?? EViewAccess.PUBLIC)}
+                onValueChange={(value) => {
+                  if (value !== null)
+                    void updateViewAccessPolicy({ default_view_access: Number(value) as EViewAccess });
+                }}
+                disabled={!isAdmin}
+              />
+            </div>
+          </DefaultSettingItem>
+          <DefaultSettingItem
+            title={t("project_settings.members.view_access.change_title")}
+            description={t("project_settings.members.view_access.change_description")}
+          >
+            <div className="flex items-center justify-end">
+              <Switch
+                size="sm"
+                checked={currentProjectDetails.members_can_change_view_access ?? true}
+                onCheckedChange={(value) => void updateViewAccessPolicy({ members_can_change_view_access: value })}
+                disabled={!isAdmin}
+                aria-label={t("project_settings.members.view_access.change_title")}
+              />
+            </div>
+          </DefaultSettingItem>
+        </>
       )}
     </div>
   );

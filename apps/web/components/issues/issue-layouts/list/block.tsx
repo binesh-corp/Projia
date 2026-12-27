@@ -224,7 +224,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                   layout="stacked"
                   disabled={issue.project_id === projectId}
                 >
-                  <div className="absolute left-0.5 grid w-4 flex-shrink-0 place-items-center">
+                  <div className="absolute start-0.5 grid w-4 flex-shrink-0 place-items-center">
                     <MultipleSelectEntityAction
                       className={cn(
                         "pointer-events-none opacity-0 transition-opacity group-hover/list-block:pointer-events-auto group-hover/list-block:opacity-100",
@@ -279,8 +279,8 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
             <Tooltip label={issue.name} layout="stacked" align="start" disabled={isCurrentBlockDragging || isMobile}>
               <p className="cursor-pointer truncate text-body-xs-medium text-primary">{issue.name}</p>
             </Tooltip>
-            <WorkItemTimerBadge issueId={issueId} className="ml-1.5" />
-            <WorkItemBlockedMark issueId={issueId} className="ml-1.5" />
+            <WorkItemTimerBadge issueId={issueId} className="ms-1.5" />
+            <WorkItemBlockedMark issueId={issueId} className="ms-1.5" />
           </div>
           {!issue?.tempId && (
             <div

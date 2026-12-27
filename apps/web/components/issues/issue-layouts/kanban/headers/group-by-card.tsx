@@ -99,7 +99,7 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
         {!sub_group_by && (
           <>
             <span className="max-h-100 vertical-lr truncate text-body-sm-medium text-primary">{title}</span>
-            <span className="pr-0.5 text-body-xs-medium text-tertiary">{count || 0}</span>
+            <span className="pe-0.5 text-body-xs-medium text-tertiary">{count || 0}</span>
           </>
         )}
         <ArrowExpandOutline className="size-3 shrink-0 text-secondary" />
@@ -138,7 +138,7 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
           <div className="line-clamp-1 inline-block truncate overflow-hidden text-body-sm-medium text-primary">
             {title}
           </div>
-          <div className="flex-shrink-0 pl-2 text-body-xs-medium text-tertiary">{count || 0}</div>
+          <div className="flex-shrink-0 ps-2 text-body-xs-medium text-tertiary">{count || 0}</div>
         </div>
 
         <IconButton

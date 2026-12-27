@@ -33,7 +33,7 @@ export function MemberRateCell(props: Props) {
   const emptyText = t(`workspace_settings.settings.members.hourly_rate.${data.can_edit ? "set" : "not_set"}`);
 
   return (
-    <button type="button" className="max-w-36 truncate text-left hover:underline" onClick={onOpen}>
+    <button type="button" className="max-w-36 truncate text-start hover:underline" onClick={onOpen}>
       {rates.length > 0 ? (
         rates.map((rate) => (
           <span key={rate.id} className="block truncate">

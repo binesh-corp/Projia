@@ -45,6 +45,8 @@ interface UseModuleMenuItemsProps {
 
 interface UseViewMenuItemsProps {
   isOwner: boolean;
+  /** Overrides who sees the edit item; the owner when left out. */
+  canEdit?: boolean;
   isAdmin: boolean;
   workspaceSlug: string;
   projectId?: string;
@@ -119,13 +121,13 @@ export const useModuleMenuItems = (props: UseModuleMenuItemsProps): MenuResult =
 
 export const useViewMenuItems = (props: UseViewMenuItemsProps): MenuResult => {
   const factory = useQuickActionsFactory();
-  const { workspaceSlug, isOwner, isAdmin, projectId, view, ...handlers } = props;
+  const { workspaceSlug, isOwner, canEdit, isAdmin, projectId, view, ...handlers } = props;
 
   if (!view) return { items: [], modals: null };
 
   // Assemble final menu items - order defined here
   const items = [
-    factory.createEditMenuItem(handlers.handleEdit, isOwner),
+    factory.createEditMenuItem(handlers.handleEdit, canEdit ?? isOwner),
     factory.createOpenInNewTabMenuItem(handlers.handleOpenInNewTab),
     factory.createCopyLinkMenuItem(handlers.handleCopyLink),
     factory.createDeleteMenuItem(handlers.handleDelete, isOwner || isAdmin),

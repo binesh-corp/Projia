@@ -219,15 +219,15 @@ export const TopNavPowerK = observer(() => {
       >
         <div
           className={cn(
-            "flex h-7 w-full items-center rounded-lg border border-subtle-1 bg-layer-2 p-2 transition-colors duration-200",
+            "flex h-8 w-full cursor-text items-center gap-2 rounded-md border border-transparent bg-layer-1 ps-2.5 pe-1 transition-colors duration-200 hover:bg-layer-1-hover",
             {
-              "bg-layer-1": isOpen,
+              "border-subtle-1 bg-surface-1 hover:bg-surface-1": isOpen,
             }
           )}
           onClick={() => inputRef.current?.focus()}
           role="button"
         >
-          <SearchOutline className="mr-2 size-3.5 shrink-0 text-placeholder" />
+          <SearchOutline className="size-4 shrink-0 text-tertiary" />
           <input
             ref={inputRef}
             type="text"
@@ -240,10 +240,10 @@ export const TopNavPowerK = observer(() => {
             onFocus={handleFocus}
             onKeyDown={handleKeyDown}
             placeholder={t("power_k.page_placeholders.default")}
-            className="placeholder-text-placeholder min-w-0 flex-1 bg-transparent text-body-xs-regular text-primary outline-none"
+            className="placeholder-text-placeholder min-w-0 flex-1 bg-transparent text-body-xs-regular text-ellipsis text-primary outline-none"
           />
           {searchTerm && (
-            <div className="ml-2 flex shrink-0">
+            <div className="flex shrink-0">
               <IconButton
                 type="button"
                 variant="ghost"
@@ -259,7 +259,7 @@ export const TopNavPowerK = observer(() => {
       </div>
       <div
         className={cn(
-          "shadow-lg absolute -top-1.5 left-1/2 z-20 flex -translate-x-1/2 flex-col overflow-hidden rounded-md border border-subtle bg-surface-1 px-0 pt-10 transition-all duration-300 ease-in-out",
+          "shadow-lg absolute -top-1 left-1/2 z-20 flex -translate-x-1/2 flex-col overflow-hidden rounded-md border border-subtle bg-surface-1 px-0 pt-10 transition-all duration-300 ease-in-out",
           {
             "max-h-[80vh] w-143.5 opacity-100 max-md:fixed max-md:inset-x-3 max-md:top-20 max-md:w-auto max-md:translate-x-0":
               isOpen,

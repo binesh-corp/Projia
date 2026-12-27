@@ -174,14 +174,14 @@ export function ProjectSelect(props: ProjectSelectProps) {
                 )}
                 {(!!selected || !!placeholder) &&
                   (selectedDescription ? (
-                    <span className="flex min-w-0 grow flex-col items-start text-left">
+                    <span className="flex min-w-0 grow flex-col items-start text-start">
                       <span className="w-full truncate text-body-sm-medium text-primary">{label}</span>
                       <span className="w-full truncate text-caption-md-regular text-tertiary">
                         {selectedDescription}
                       </span>
                     </span>
                   ) : (
-                    <span className="min-w-0 grow truncate text-left">{label}</span>
+                    <span className="min-w-0 grow truncate text-start">{label}</span>
                   ))}
                 {/* `select` and `select-ghost` chrome get their chevron from SelectContent's own default; pill/table-cell/breadcrumb need it here. */}
                 {selectedDescription ? (
@@ -255,7 +255,7 @@ export function ProjectSelect(props: ProjectSelectProps) {
                   {/* `select` empty state is text-only (pills cover the non-empty case). */}
                   {!isSelect && <TriggerLogos selected={projects} />}
                   {(projects.length > 0 || !!placeholder) && (
-                    <span className="min-w-0 grow truncate text-left">
+                    <span className="min-w-0 grow truncate text-start">
                       {triggerLabel(projects, showCountOnMultiple, placeholder)}
                     </span>
                   )}

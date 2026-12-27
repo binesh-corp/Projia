@@ -23,6 +23,7 @@ from plane.billing.models import FeatureFlag, Plan, PlanFeatureFlag
 DEFAULT_ON_FOR_NEW_PLANS = (
     "chat",
     "public_pricing",
+    "instance_favicon",
     "multi_month_billing",
     "multi_currency_hourly_rate",
     "member_rate_required",

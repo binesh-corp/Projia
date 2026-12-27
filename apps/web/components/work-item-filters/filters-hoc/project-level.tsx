@@ -11,9 +11,10 @@ import { observer } from "mobx-react";
 import { EUserPermissionsLevel } from "@plane/constants";
 import { setToast } from "@plane/blocks/toast";
 import type { IProjectView, TWorkItemFilterExpression } from "@plane/types";
-import { EUserProjectRoles, EViewAccess } from "@plane/types";
+import { EUserProjectRoles } from "@plane/types";
 // components
 import { removeNillKeys } from "@/components/issues/issue-layouts/utils";
+import { canEditView } from "@/components/views/access";
 import { CreateUpdateProjectViewModal } from "@/components/views/modal";
 // hooks
 import { useCycle } from "@/hooks/store/use-cycle";
@@ -61,6 +62,12 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
     workspaceSlug,
     projectId
   );
+  const isProjectAdmin = allowPermissions(
+    [EUserProjectRoles.ADMIN],
+    EUserPermissionsLevel.PROJECT,
+    workspaceSlug,
+    projectId
+  );
   const projectDetails = getProjectById(projectId);
   const viewDetails = entityId ? getViewById(entityId) : null;
   const isViewLocked = viewDetails ? viewDetails?.is_locked : false;
@@ -82,15 +89,15 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
     () =>
       enableUpdateView &&
       !props.updateViewOptions?.isDisabled &&
-      !isViewLocked &&
       hasProjectMemberLevelPermissions &&
-      isCurrentUserOwner,
+      canEditView({ isLocked: isViewLocked, isOwner: isCurrentUserOwner, isProjectAdmin }),
     [
       enableUpdateView,
       props.updateViewOptions?.isDisabled,
       isViewLocked,
       hasProjectMemberLevelPermissions,
       isCurrentUserOwner,
+      isProjectAdmin,
     ]
   );
   const createViewLabel = useMemo(() => props.saveViewOptions?.label, [props.saveViewOptions?.label]);
@@ -110,7 +117,8 @@ export const ProjectLevelWorkItemFiltersHOC = observer(function ProjectLevelWork
       name: viewDetails ? `${viewDetails?.name} 2` : "Untitled",
       description: viewDetails ? viewDetails.description : "",
       logo_props: viewDetails ? viewDetails.logo_props : undefined,
-      access: viewDetails ? viewDetails.access : EViewAccess.PUBLIC,
+      // a new view without a source view gets the project default in the form
+      access: viewDetails?.access,
     }),
     [viewDetails]
   );

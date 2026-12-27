@@ -35,10 +35,11 @@ type Props = {
   fetchNextPages: () => void;
   globalViewsLoading: boolean;
   issuesLoading: boolean;
+  groupByProject?: boolean;
 };
 
 export const WorkspaceSpreadsheetRoot = observer(function WorkspaceSpreadsheetRoot(props: Props) {
-  const { isLoading = false, workspaceSlug, globalViewId, fetchNextPages, issuesLoading } = props;
+  const { isLoading = false, workspaceSlug, globalViewId, fetchNextPages, issuesLoading, groupByProject } = props;
 
   // Custom hooks
   useWorkspaceIssueProperties(workspaceSlug);
@@ -142,6 +143,7 @@ export const WorkspaceSpreadsheetRoot = observer(function WorkspaceSpreadsheetRo
         canLoadMoreIssues={!!nextPageResults}
         loadMoreIssues={fetchNextPages}
         isWorkspaceLevel
+        groupByProject={groupByProject}
       />
     </IssueLayoutHOC>
   );

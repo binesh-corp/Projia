@@ -5,6 +5,7 @@
  */
 
 import React, { useRef } from "react";
+import { groupBy } from "lodash-es";
 import { observer } from "mobx-react";
 // plane constants
 import { SPREADSHEET_SELECT_GROUP, SPREADSHEET_PROPERTY_LIST } from "@plane/constants";
@@ -15,6 +16,7 @@ import { EIssueLayoutTypes } from "@plane/types";
 import { MultipleSelectGroup } from "@/components/core/multiple-select";
 import { IssueBulkOperationsRoot } from "@/components/issues/bulk-operations";
 // hooks
+import { useIssues } from "@/hooks/store/use-issues";
 import { useProject } from "@/hooks/store/use-project";
 import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
 // local imports
@@ -38,6 +40,8 @@ type Props = {
   enableQuickCreateIssue?: boolean;
   disableIssueCreation?: boolean;
   isWorkspaceLevel?: boolean;
+  /** lists the work items of each project together, under the project's name */
+  groupByProject?: boolean;
   isEpic?: boolean;
 };
 
@@ -47,7 +51,7 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
     displayFilters,
     handleDisplayFilterUpdate,
     handleDisplayPropertiesUpdate,
-    issueIds,
+    issueIds: unorderedIssueIds,
     quickActions,
     updateIssue,
     quickAddCallback,
@@ -57,6 +61,7 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
     canLoadMoreIssues,
     loadMoreIssues,
     isWorkspaceLevel = false,
+    groupByProject = false,
     isEpic = false,
   } = props;
   // refs
@@ -64,6 +69,12 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
   const portalRef = useRef<HTMLDivElement | null>(null);
   // store hooks
   const { currentProjectDetails } = useProject();
+  const { issueMap } = useIssues();
+  // rows of one project have to be next to each other, in the order the projects first appear
+  const issueIds =
+    groupByProject && unorderedIssueIds
+      ? Object.values(groupBy(unorderedIssueIds, (id) => issueMap[id]?.project_id)).flat()
+      : unorderedIssueIds;
   // plane web hooks
   const isBulkOperationsEnabled = useBulkOperationStatus();
 
@@ -97,6 +108,7 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
                 handleDisplayFilterUpdate={handleDisplayFilterUpdate}
                 handleDisplayPropertiesUpdate={handleDisplayPropertiesUpdate}
                 issueIds={issueIds}
+                groupByProject={groupByProject}
                 isEstimateEnabled={isEstimateEnabled}
                 portalElement={portalRef}
                 quickActions={quickActions}

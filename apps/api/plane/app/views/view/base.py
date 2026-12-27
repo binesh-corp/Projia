@@ -48,7 +48,9 @@ from .. import BaseViewSet
 from plane.db.models import UserFavorite
 from plane.utils.filters import ComplexFilterBackend
 from plane.utils.filters import IssueFilterSet
-from plane.billing.services.entitlements import VIEWS_FLAG_CODE
+from plane.billing.services.entitlements import VIEWS_FLAG_CODE, has_feature
+
+PROJECT_VIEW_ACCESS_POLICY_CODE = "project_view_access_policy"
 
 
 class WorkspaceViewViewSet(BaseViewSet):
@@ -291,6 +293,38 @@ class WorkspaceViewIssuesViewSet(BaseViewSet):
         )
 
 
+def _project_role(user, project_id):
+    return (
+        ProjectMember.objects.filter(project_id=project_id, member=user, is_active=True)
+        .values_list("role", flat=True)
+        .first()
+    )
+
+
+def _is_admin(role):
+    return role == ROLE.ADMIN.value
+
+
+def _as_bool(value):
+    return value in (True, "true", "True", "1", 1)
+
+
+def _access_policy_enabled(project):
+    return has_feature(project.workspace, PROJECT_VIEW_ACCESS_POLICY_CODE)
+
+
+def _resolve_view_access(project, role, requested):
+    """Access (0 private, 1 public) a view gets. Members follow the project default when the
+    project admin turned off changing view access; otherwise the requested value is used."""
+    if not _is_admin(role) and not project.members_can_change_view_access:
+        return project.default_view_access
+    try:
+        requested = int(requested)
+    except (TypeError, ValueError):
+        return project.default_view_access
+    return requested if requested in (0, 1) else project.default_view_access
+
+
 class IssueViewViewSet(BaseViewSet):
     feature_flag = VIEWS_FLAG_CODE
 
@@ -305,7 +339,22 @@ class IssueViewViewSet(BaseViewSet):
         return super().create(request, slug=slug, project_id=project_id)
 
     def perform_create(self, serializer):
-        serializer.save(project_id=self.kwargs.get("project_id"), owned_by=self.request.user)
+        project = Project.objects.get(id=self.kwargs.get("project_id"))
+        if not _access_policy_enabled(project):
+            # Without the flag the view keeps the original behaviour: public, never locked.
+            serializer.save(project_id=project.id, owned_by=self.request.user, access=1, is_locked=False)
+            return
+        role = _project_role(self.request.user, project.id)
+        is_locked = _is_admin(role) and _as_bool(self.request.data.get("is_locked"))
+        access = _resolve_view_access(project, role, self.request.data.get("access"))
+        if is_locked:
+            access = 1  # admin-defined shared views are visible to the whole project
+        serializer.save(
+            project_id=project.id,
+            owned_by=self.request.user,
+            access=access,
+            is_locked=is_locked,
+        )
 
     def get_queryset(self):
         subquery = UserFavorite.objects.filter(
@@ -391,21 +440,36 @@ class IssueViewViewSet(BaseViewSet):
     def partial_update(self, request, slug, project_id, pk):
         with transaction.atomic():
             issue_view = IssueView.objects.select_for_update().get(pk=pk, workspace__slug=slug, project_id=project_id)
+            project = Project.objects.get(id=project_id)
+            policy_on = _access_policy_enabled(project)
+            role = _project_role(request.user, project_id)
+            is_admin = policy_on and _is_admin(role)
 
-            if issue_view.is_locked:
+            # A locked (shared) view can be changed only by project admins; others cannot touch it.
+            if issue_view.is_locked and not is_admin:
                 return Response({"error": "view is locked"}, status=status.HTTP_400_BAD_REQUEST)
 
-            # Only update the view if owner is updating
-            if issue_view.owned_by_id != request.user.id:
+            # Only the owner can update a view; project admins can also update locked shared views.
+            if issue_view.owned_by_id != request.user.id and not (is_admin and issue_view.is_locked):
                 return Response(
                     {"error": "Only the owner of the view can update the view"},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
+            updates = {}
+            if not policy_on:
+                updates = {}
+            elif is_admin and "is_locked" in request.data:
+                updates["is_locked"] = _as_bool(request.data.get("is_locked"))
+            if "access" in request.data and (is_admin or project.members_can_change_view_access):
+                updates["access"] = _resolve_view_access(project, role, request.data.get("access"))
+            if updates.get("is_locked", issue_view.is_locked):
+                updates["access"] = 1  # locked shared views stay visible to the whole project
+
             serializer = IssueViewSerializer(issue_view, data=request.data, partial=True)
 
             if serializer.is_valid():
-                serializer.save()
+                serializer.save(**updates)
                 return Response(serializer.data, status=status.HTTP_200_OK)
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 

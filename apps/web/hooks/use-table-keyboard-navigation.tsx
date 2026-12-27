@@ -6,7 +6,10 @@
 
 export const useTableKeyboardNavigation = () => {
   const getPreviousRow = (element: HTMLElement) => {
-    const previousRow = element.closest("tr")?.previousSibling;
+    let previousRow = element.closest("tr")?.previousSibling;
+    // group heading rows have no cells to focus
+    while (previousRow instanceof HTMLElement && previousRow.dataset.groupRow !== undefined)
+      previousRow = previousRow.previousSibling;
 
     if (previousRow) return previousRow;
     //if previous row does not exist in the parent check the row with the header of the table
@@ -14,11 +17,12 @@ export const useTableKeyboardNavigation = () => {
   };
 
   const getNextRow = (element: HTMLElement) => {
-    const nextRow = element.closest("tr")?.nextSibling;
+    let nextRow = element.closest("tr")?.nextSibling;
+    while (nextRow instanceof HTMLElement && nextRow.dataset.groupRow !== undefined) nextRow = nextRow.nextSibling;
 
     if (nextRow) return nextRow;
     //if next row does not exist in the parent check the row with the body of the table
-    return element.closest("thead")?.nextSibling?.childNodes?.[0];
+    return (element.closest("thead")?.nextSibling as HTMLElement | null)?.querySelector("tr:not([data-group-row])");
   };
 
   const handleKeyBoardNavigation = function (e: React.KeyboardEvent<HTMLTableElement>) {

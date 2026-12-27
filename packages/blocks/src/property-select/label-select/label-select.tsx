@@ -146,7 +146,7 @@ export function LabelSelect(props: LabelSelectProps) {
       >
         {(labels) => {
           if (labels.length === 0) {
-            return !!placeholder && <span className="min-w-0 grow truncate text-left">{placeholder}</span>;
+            return !!placeholder && <span className="min-w-0 grow truncate text-start">{placeholder}</span>;
           }
           // select / select-ghost variants list every selected label as a soft label pill
           if (isSelectKind) {
@@ -163,7 +163,7 @@ export function LabelSelect(props: LabelSelectProps) {
           return (
             <>
               <Swatch fill={swatchFill(firstLabel)} />
-              <span className="min-w-0 grow truncate text-left">
+              <span className="min-w-0 grow truncate text-start">
                 {labels.length === 1 ? firstLabel.name : t("labels_count", { count: labels.length })}
               </span>
             </>

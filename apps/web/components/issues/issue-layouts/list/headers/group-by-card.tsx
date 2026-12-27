@@ -98,7 +98,7 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
     <>
       <div className="group/list-header flex w-full flex-shrink-0 items-center gap-2 py-1.5">
         {canSelectIssues && (
-          <div className="absolute left-0.5 flex w-4 flex-shrink-0 items-center">
+          <div className="absolute start-0.5 flex w-4 flex-shrink-0 items-center">
             <MultipleSelectGroupAction
               className={cn(
                 "pointer-events-none size-3.5 opacity-0 !outline-none group-focus-within/list-header:pointer-events-auto group-focus-within/list-header:opacity-100 group-hover/list-header:pointer-events-auto group-hover/list-header:opacity-100",
@@ -120,11 +120,11 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
           type="button"
           aria-label={title}
           aria-expanded={isExpanded}
-          className="relative flex w-full min-w-0 cursor-pointer flex-row items-center gap-1 rounded-xs text-left outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
+          className="relative flex w-full min-w-0 cursor-pointer flex-row items-center gap-1 rounded-xs text-start outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
           onClick={() => handleCollapsedGroups(groupID)}
         >
           <span className="line-clamp-1 inline-block truncate text-body-sm-medium text-primary">{title}</span>
-          <span className="pl-2 text-body-xs-medium text-tertiary">{count || 0}</span>
+          <span className="ps-2 text-body-xs-medium text-tertiary">{count || 0}</span>
           <span className="px-2.5" />
         </button>
 
