@@ -14,6 +14,10 @@ pub struct Config {
     pub worker_shared_secret: Option<String>,
     /// Django's, to open the provider keys it sealed.
     pub secret_key: Option<String>,
+    /// Where chat events are published.
+    pub redis_url: String,
+    /// Makes the chat relay one of the workers the instance admin registered.
+    pub chat_worker_credential: Option<String>,
     /// The queue the Celery workers consume.
     pub queue: String,
     /// Keeps the advisory locks of one installation apart from any other user of the database.
@@ -70,6 +74,10 @@ impl Config {
             grpc_port: or("HUB_GRPC_PORT", "3031").parse()?,
             worker_shared_secret: var("AI_WORKER_SHARED_SECRET"),
             secret_key: var("SECRET_KEY"),
+            redis_url: var("REDIS_URL").unwrap_or_else(|| {
+                format!("redis://{}:{}/", or("REDIS_HOST", "localhost"), or("REDIS_PORT", "6379"))
+            }),
+            chat_worker_credential: var("CHAT_WORKER_CREDENTIAL"),
             queue: or("HUB_QUEUE", "celery"),
             lock_namespace: 0x5052_4a41,
         })

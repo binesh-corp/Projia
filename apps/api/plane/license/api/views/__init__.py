@@ -61,3 +61,5 @@ from .ai_quota import (
 )
 
 from .ai_skill import AISkillDetailEndpoint, AISkillEndpoint
+
+from .worker import ChatWorkerDetailEndpoint, ChatWorkerEndpoint, ChatWorkerHeartbeatEndpoint

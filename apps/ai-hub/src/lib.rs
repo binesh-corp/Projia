@@ -3,6 +3,7 @@
 
 pub mod celery;
 pub mod chat;
+pub mod chat_relay;
 pub mod config;
 pub mod db;
 pub mod gateway;

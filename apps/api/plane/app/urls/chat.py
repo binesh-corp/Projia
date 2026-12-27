@@ -17,6 +17,8 @@ from plane.app.views.chat import (
     ChatNotificationReadEndpoint,
     ChatReadEndpoint,
     ChatStateEndpoint,
+    PresenceModeEndpoint,
+    ProjectSpotlightEndpoint,
 )
 
 BASE = "workspaces/<str:slug>/chat/"
@@ -35,4 +37,10 @@ urlpatterns = [
     path(CONVERSATION + "files/<uuid:file_id>/", ChatFileDetailEndpoint.as_view(), name="chat-file"),
     path(CONVERSATION + "read/", ChatReadEndpoint.as_view(), name="chat-read"),
     path(CONVERSATION + "state/", ChatStateEndpoint.as_view(), name="chat-state"),
+    path("workspaces/<str:slug>/presence-mode/", PresenceModeEndpoint.as_view(), name="presence-mode"),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/spotlight/",
+        ProjectSpotlightEndpoint.as_view(),
+        name="project-spotlight",
+    ),
 ]

@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
+# Django imports
+from django.db import transaction
+
 # Third party imports
 from rest_framework import status
 from rest_framework.response import Response
@@ -28,6 +31,7 @@ class ChatConversationListEndpoint(ChatBaseView):
         rows = access.conversations_for(request.user, workspace)
         return Response(conversation_payloads(rows, request.user), status=status.HTTP_200_OK)
 
+    @transaction.atomic
     def post(self, request, slug):
         serializer = ConversationCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -51,6 +55,7 @@ class ChatConversationListEndpoint(ChatBaseView):
 
 
 class ChatConversationDetailEndpoint(ChatBaseView):
+    @transaction.atomic
     def patch(self, request, slug, conversation_id):
         conversation = self.conversation()
         if conversation.kind != access.Kind.PRIVATE or conversation.direct_key:

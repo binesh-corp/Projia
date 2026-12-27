@@ -15,6 +15,7 @@ const chat = vi.hoisted(() => ({
 }));
 vi.mock("@/hooks/store/use-chat", () => ({ useChat: () => chat }));
 vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("./spotlight-banner", () => ({ SpotlightBanner: () => null }));
 vi.mock("./conversation-view", () => ({ ChatConversationView: () => <p>the chat</p> }));
 
 const { ProjectChat, WorkspaceChat } = await import("./project-chat");

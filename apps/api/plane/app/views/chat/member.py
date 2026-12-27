@@ -35,6 +35,7 @@ class ChatPrivateBaseView(ChatBaseView):
 
 
 class ChatMemberListEndpoint(ChatPrivateBaseView):
+    @transaction.atomic
     def post(self, request, slug, conversation_id):
         conversation = self.private_conversation()
         serializer = MembersSerializer(data=request.data)
@@ -46,20 +47,20 @@ class ChatMemberListEndpoint(ChatPrivateBaseView):
 
         present = set(ChatParticipant.objects.filter(conversation=conversation).values_list("user_id", flat=True))
         newcomers = wanted - present
-        with transaction.atomic():
-            ChatParticipant.objects.bulk_create(
-                [ChatParticipant(conversation=conversation, user_id=user_id) for user_id in newcomers],
-                ignore_conflicts=True,
-            )
-            if newcomers and conversation.direct_key:
-                conversation.direct_key = None
-                conversation.save(update_fields=["direct_key", "updated_at", "updated_by"])
+        ChatParticipant.objects.bulk_create(
+            [ChatParticipant(conversation=conversation, user_id=user_id) for user_id in newcomers],
+            ignore_conflicts=True,
+        )
+        if newcomers and conversation.direct_key:
+            conversation.direct_key = None
+            conversation.save(update_fields=["direct_key", "updated_at", "updated_by"])
         announce_conversation(conversation)
         announce_notifications(notify_invite(conversation, request.user, newcomers))
         return Response(conversation_payload(conversation, request.user), status=status.HTTP_200_OK)
 
 
 class ChatMemberDetailEndpoint(ChatPrivateBaseView):
+    @transaction.atomic
     def delete(self, request, slug, conversation_id, user_id):
         conversation = self.private_conversation()
         if conversation.direct_key:
@@ -68,14 +69,13 @@ class ChatMemberDetailEndpoint(ChatPrivateBaseView):
             raise PermissionDenied("Only the person who started the chat can remove others")
 
         participants = ChatParticipant.objects.filter(conversation=conversation)
-        with transaction.atomic():
-            participants.filter(user_id=user_id).delete(soft=False)
-            if user_id == conversation.owner_id:
-                successor = participants.order_by("joined_at", "created_at").first()
-                if successor is None:
-                    conversation.delete()
-                else:
-                    conversation.owner_id = successor.user_id
-                    conversation.save(update_fields=["owner", "updated_at", "updated_by"])
+        participants.filter(user_id=user_id).delete(soft=False)
+        if user_id == conversation.owner_id:
+            successor = participants.order_by("joined_at", "created_at").first()
+            if successor is None:
+                conversation.delete()
+            else:
+                conversation.owner_id = successor.user_id
+                conversation.save(update_fields=["owner", "updated_at", "updated_by"])
         announce_conversation(conversation, extra_ids=[user_id])
         return Response(status=status.HTTP_204_NO_CONTENT)

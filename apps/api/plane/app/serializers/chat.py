@@ -150,7 +150,7 @@ def announce_message(event_type, message):
 
 def announce_conversation(conversation, extra_ids=()):
     """The list changed for these people; each reads it again."""
-    publish("conversation.updated", conversation, {}, [*access.member_ids(conversation), *extra_ids])
+    publish("conversation.updated", conversation, {}, access.member_ids(conversation), former_ids=extra_ids)
 
 
 def announce_notifications(rows):

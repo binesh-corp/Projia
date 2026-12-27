@@ -116,10 +116,10 @@ class ChatMessageListEndpoint(ChatMessageBaseView):
                     client_id=client_id,
                 )
                 unsent.update(message=message)
+                announce_message("message.created", message)
+                announce_notifications(notify_message(message, mentioned_user_ids(body_html)))
         except IntegrityError:
             return Response(message_payload(sent.get()), status=status.HTTP_200_OK)
-        announce_message("message.created", message)
-        announce_notifications(notify_message(message, mentioned_user_ids(body_html)))
         return Response(message_payload(message), status=status.HTTP_201_CREATED)
 
 
@@ -127,6 +127,7 @@ class ChatMessageDetailEndpoint(ChatMessageBaseView):
     def _message(self, conversation):
         return get_object_or_404(ChatMessage, conversation=conversation, pk=self.kwargs["message_id"])
 
+    @transaction.atomic
     def patch(self, request, slug, conversation_id, message_id):
         conversation = self.writable_conversation()
         message = self._message(conversation)
@@ -152,15 +153,17 @@ class ChatMessageDetailEndpoint(ChatMessageBaseView):
         if message.sender_id != request.user.id and not access.can_moderate(request.user, conversation):
             raise PermissionDenied("You cannot delete this message")
         if not message.removed_at:
-            message.body_html = message.body_stripped = ""
-            message.removed_at = timezone.now()
-            message.save(update_fields=["body_html", "body_stripped", "removed_at", "updated_at", "updated_by"])
-            ChatNotification.objects.filter(message=message).delete(soft=False)
-            attachments = ChatAttachment.objects.filter(message=message)
-            keys = list(attachments.values_list("file_key", flat=True))
-            attachments.delete(soft=False)
+            with transaction.atomic():
+                message.body_html = message.body_stripped = ""
+                message.removed_at = timezone.now()
+                message.save(update_fields=["body_html", "body_stripped", "removed_at", "updated_at", "updated_by"])
+                ChatNotification.objects.filter(message=message).delete(soft=False)
+                attachments = ChatAttachment.objects.filter(message=message)
+                keys = list(attachments.values_list("file_key", flat=True))
+                attachments.delete(soft=False)
+                announce_message("message.removed", message)
+            # only once the rows are gone for good
             files.remove(keys)
-            announce_message("message.removed", message)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

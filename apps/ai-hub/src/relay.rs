@@ -19,7 +19,7 @@ pub const PARTITIONS: i32 = 16;
 pub const BATCH: usize = 200;
 const RULES_TASK: &str = "plane.bgtasks.workflow_rule_task.run_rules_for_event";
 /// The second half of the lock every running hub shares; partitions use 0..PARTITIONS.
-const MEMBER_LOCK: i32 = 1000;
+pub(crate) const MEMBER_LOCK: i32 = 1000;
 const CONFIRM_TIMEOUT: Duration = Duration::from_secs(10);
 
 const PENDING: &str = include_str!("../sql/pending.sql");
@@ -70,44 +70,8 @@ impl Hub {
         !self.db.is_closed() && self.amqp.status().connected()
     }
 
-    /// Hold an even share of the partitions: give up the surplus, pick up what is free.
     pub async fn rebalance(&mut self) -> Result<()> {
-        let hubs: i64 = self
-            .db
-            .query_one(
-                "SELECT count(*) FROM pg_locks \
-                 WHERE locktype = 'advisory' AND granted AND objsubid = 2 \
-                   AND classid = $1::int::oid AND objid = $2::int::oid \
-                   AND database = (SELECT oid FROM pg_database WHERE datname = current_database())",
-                &[&self.lock_namespace, &MEMBER_LOCK],
-            )
-            .await?
-            .get(0);
-        let share = (PARTITIONS as usize).div_ceil(hubs.max(1) as usize);
-
-        while self.partitions.len() > share {
-            let Some(partition) = self.partitions.pop() else { break };
-            self.db
-                .execute("SELECT pg_advisory_unlock($1, $2)", &[&self.lock_namespace, &partition])
-                .await?;
-        }
-        for partition in 0..PARTITIONS {
-            if self.partitions.len() >= share {
-                break;
-            }
-            if self.partitions.contains(&partition) {
-                continue;
-            }
-            let taken: bool = self
-                .db
-                .query_one("SELECT pg_try_advisory_lock($1, $2)", &[&self.lock_namespace, &partition])
-                .await?
-                .get(0);
-            if taken {
-                self.partitions.push(partition);
-            }
-        }
-        Ok(())
+        share_partitions(&self.db, self.lock_namespace, &mut self.partitions).await
     }
 
     /// Deliver one batch. An event is marked only once the queue has confirmed it, and nothing
@@ -162,4 +126,42 @@ impl Hub {
     pub async fn oldest_pending_seconds(&self) -> Result<f64> {
         Ok(self.db.query_one(LAG, &[]).await?.get(0))
     }
+}
+
+/// Hold an even share of the partitions: give up the surplus, pick up what is free. `db` is the
+/// connection that holds the locks, among them the shared MEMBER_LOCK of `lock_namespace`.
+pub(crate) async fn share_partitions(db: &Client, lock_namespace: i32, partitions: &mut Vec<i32>) -> Result<()> {
+    let hubs: i64 = db
+        .query_one(
+            "SELECT count(*) FROM pg_locks \
+             WHERE locktype = 'advisory' AND granted AND objsubid = 2 \
+               AND classid = $1::int::oid AND objid = $2::int::oid \
+               AND database = (SELECT oid FROM pg_database WHERE datname = current_database())",
+            &[&lock_namespace, &MEMBER_LOCK],
+        )
+        .await?
+        .get(0);
+    let share = (PARTITIONS as usize).div_ceil(hubs.max(1) as usize);
+
+    while partitions.len() > share {
+        let Some(partition) = partitions.pop() else { break };
+        db.execute("SELECT pg_advisory_unlock($1, $2)", &[&lock_namespace, &partition])
+            .await?;
+    }
+    for partition in 0..PARTITIONS {
+        if partitions.len() >= share {
+            break;
+        }
+        if partitions.contains(&partition) {
+            continue;
+        }
+        let taken: bool = db
+            .query_one("SELECT pg_try_advisory_lock($1, $2)", &[&lock_namespace, &partition])
+            .await?
+            .get(0);
+        if taken {
+            partitions.push(partition);
+        }
+    }
+    Ok(())
 }

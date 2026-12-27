@@ -10,6 +10,8 @@ import type WS from "ws";
 import { Controller, WebSocket as WSDecorator } from "@plane/decorators";
 import { logger } from "@plane/logger";
 // lib
+import { projectRooms } from "@/chat/rooms";
+import { handleClientMessage } from "@/chat/session";
 import { env } from "@/env";
 import { chatHub } from "@/lib/chat-hub";
 import { isAllowedChatOrigin } from "@/lib/chat-origin";
@@ -19,7 +21,7 @@ const POLICY_VIOLATION = 1008;
 // keeps proxies from closing a quiet chat
 const PING_INTERVAL_MS = 30_000;
 
-/** Server to browser only: messages are written through the API. */
+/** Messages are written through the API; the browser only sends presence heartbeats here. */
 @Controller("/chat")
 export class ChatController {
   [key: string]: unknown;
@@ -33,9 +35,10 @@ export class ChatController {
       return;
     }
 
+    const cookie = req.headers.cookie ?? "";
     let userId: string;
     try {
-      userId = (await new UserService().currentUser(req.headers.cookie ?? "")).id;
+      userId = (await new UserService().currentUser(cookie)).id;
     } catch {
       ws.close(POLICY_VIOLATION, "Not signed in");
       return;
@@ -44,11 +47,13 @@ export class ChatController {
     if (ws.readyState !== 1) return;
 
     const remove = chatHub.add(userId, ws);
+    ws.on("message", (data: WS.RawData) => void handleClientMessage(ws, { userId, cookie }, data.toString()));
     ws.send(JSON.stringify({ type: "ready" }));
     const ping = setInterval(() => ws.ping(), PING_INTERVAL_MS);
     ws.on("close", () => {
       clearInterval(ping);
       remove();
+      projectRooms.remove(ws);
     });
   }
 }

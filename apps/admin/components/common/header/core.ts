@@ -18,6 +18,7 @@ export const CORE_HEADER_SEGMENT_KEYS: Record<string, TAdminMessageKey> = {
   ai: "header.ai",
   "ai-workers": "header.ai_workers",
   "ai-quota": "header.ai_quota",
+  "chat-workers": "header.chat_workers",
   help: "header.help",
   email: "header.email",
   authentication: "header.authentication",

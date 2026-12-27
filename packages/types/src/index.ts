@@ -58,6 +58,7 @@ export * from "./views";
 export * from "./waitlist";
 export * from "./webhook";
 export * from "./ai-workers";
+export * from "./workers";
 export * from "./workflow-rules";
 export * from "./workspace";
 export * from "./workspace-draft-issues/base";
