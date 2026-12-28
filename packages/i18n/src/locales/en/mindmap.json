@@ -37,7 +37,25 @@
       "pan": "Move the canvas",
       "pan_keys": "Scroll, drag, Space + drag",
       "zoom_keys": "Ctrl/⌘ + scroll, pinch",
-      "delete_keys": "Ctrl/⌘ + ⌫, or ⌫ on empty"
+      "delete_keys": "Ctrl/⌘ + ⌫, or ⌫ on empty",
+      "menu": "Colour and node menu",
+      "menu_keys": "/ or right click"
+    },
+    "menu": {
+      "color": "Colour",
+      "move_up": "Move up",
+      "move_down": "Move down",
+      "slash_hint": "Press / again to type a slash, Esc to close",
+      "colors": {
+        "none": "No colour",
+        "red": "Red",
+        "orange": "Orange",
+        "yellow": "Yellow",
+        "green": "Green",
+        "blue": "Blue",
+        "purple": "Purple",
+        "pink": "Pink"
+      }
     }
   }
 }

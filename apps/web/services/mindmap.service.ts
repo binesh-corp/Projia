@@ -77,7 +77,7 @@ export class MindmapService extends APIService {
     projectId: string,
     mindmapId: string,
     nodeId: string,
-    data: Partial<Pick<TMindmapNode, "text" | "parent_id" | "position" | "module_id">>
+    data: Partial<Pick<TMindmapNode, "text" | "parent_id" | "position" | "module_id" | "color">>
   ): Promise<TMindmapNode> {
     return this.patch(`${this.basePath(workspaceSlug, projectId)}${mindmapId}/nodes/${nodeId}/`, data)
       .then((response) => response?.data)

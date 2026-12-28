@@ -170,6 +170,7 @@ class MindMapNodeDetailEndpoint(MindMapBaseEndpoint):
                 parent_id=data["parent_id"] if "parent_id" in data else UNSET,
                 position=data.get("position"),
                 module_id=data["module_id"] if "module_id" in data else UNSET,
+                color=data.get("color"),
             )
         return Response(self.node_payload(mindmap, node.id), status=status.HTTP_200_OK)
 

@@ -24,6 +24,9 @@ class MindMap(ProjectBaseModel):
 
 
 class MindMapNode(ProjectBaseModel):
+    # A palette name chosen by the user; empty is the default card.
+    COLORS = ("", "red", "orange", "yellow", "green", "blue", "purple", "pink")
+
     mindmap = models.ForeignKey(MindMap, on_delete=models.CASCADE, related_name="nodes")
     parent = models.ForeignKey(
         "self",
@@ -34,6 +37,7 @@ class MindMapNode(ProjectBaseModel):
     )
     text = models.TextField(blank=True)
     position = models.IntegerField(default=0)
+    color = models.CharField(max_length=16, blank=True, default="")
     # DO_NOTHING and no DB constraint: a deleted module keeps the node and the id. Modules are soft deleted, and the
     # deletion task would clear a SET_NULL binding, so the node could no longer report `module_unavailable`. The
     # serializer treats a missing, deleted or archived module as unavailable.

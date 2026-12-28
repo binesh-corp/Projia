@@ -370,3 +370,22 @@ def test_valid_position_is_saved(session_client, project, good):
 
     assert response.status_code == status.HTTP_200_OK, response.data
     assert MindMapNode.objects.get(pk=a.pk).position == good
+
+
+@pytest.mark.django_db
+def test_node_color_is_saved_and_validated(session_client, project):
+    mindmap = _make_map(project)
+    node = _make_node(mindmap)
+    url = f"{_map_url(project, mindmap)}nodes/{node.id}/"
+
+    response = session_client.patch(url, {"color": "green"}, format="json")
+    assert response.status_code == 200
+    assert response.data["color"] == "green"
+    assert session_client.get(_map_url(project, mindmap)).data["nodes"][0]["color"] == "green"
+
+    # an unrelated edit keeps the colour, and "" clears it
+    assert session_client.patch(url, {"text": "x"}, format="json").data["color"] == "green"
+    assert session_client.patch(url, {"color": ""}, format="json").data["color"] == ""
+
+    assert session_client.patch(url, {"color": "chartreuse"}, format="json").status_code == 400
+    assert session_client.patch(url, {"color": ["red"]}, format="json").status_code == 400

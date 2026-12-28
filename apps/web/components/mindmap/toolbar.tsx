@@ -28,6 +28,7 @@ const SHORTCUTS = [
   ["move", "Shift + ↑ / ↓"],
   ["navigate", "↑ ↓ ← →"],
   ["delete", "delete_keys"],
+  ["menu", "menu_keys"],
   ["pan", "pan_keys"],
   ["zoom", "zoom_keys"],
 ] as const;

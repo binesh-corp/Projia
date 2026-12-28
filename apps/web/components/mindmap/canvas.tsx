@@ -12,6 +12,7 @@ import { useTranslation } from "@plane/i18n";
 import { useModule } from "@/hooks/store/use-module";
 import { handleFrameMouseDown } from "./frame-mouse";
 import { focusAfterDelete, firstChildId, parentId, reorderSiblings, subtreeSize, verticalNeighbor } from "./keyboard";
+import { colorHex } from "./colors";
 import type { TKeyAction } from "./keyboard";
 import { NODE_HEIGHT, NODE_WIDTH, layoutTree, linkPath, viewOrigin } from "./layout";
 import { LinkEdge, LinkLabelEditor } from "./link-edge";
@@ -427,7 +428,8 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
                   key={n.id}
                   d={d}
                   // lines glide with their nodes where the browser can animate `d`
-                  style={{ d: `path("${d}")`, transition: "d 200ms ease-out" }}
+                  // a coloured node colours the line that leads to it
+                  style={{ d: `path("${d}")`, transition: "d 200ms ease-out", color: colorHex(n.color) }}
                   fill="none"
                   stroke="currentColor"
                   className="text-placeholder"
