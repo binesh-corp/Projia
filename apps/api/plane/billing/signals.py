@@ -23,6 +23,7 @@ from plane.billing.models import FeatureFlag, Plan, PlanFeatureFlag
 DEFAULT_ON_FOR_NEW_PLANS = (
     "chat",
     "contact_form",
+    "push_notifications",
     "public_pricing",
     "instance_favicon",
     "project_view_access_policy",

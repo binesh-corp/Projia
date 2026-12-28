@@ -1,0 +1,19 @@
+{
+  "pwa": {
+    "install_title": "Installeer Projia op je telefoon",
+    "install_description": "Open het vanaf je beginscherm, net als elke andere app.",
+    "install_ios_steps": "Tik in je browser op Deel en daarna op ‘Zet op beginscherm’.",
+    "install": "Installeren",
+    "later": "Later",
+    "push_card_title": "Meldingen ontvangen op dit apparaat?",
+    "push_turn_on": "Inschakelen",
+    "push_title": "Meldingen op dit apparaat",
+    "push_description": "Wijzigingen in werkitems en chatberichten, ook als Projia gesloten is.",
+    "push_needs_install": "Op iPhone en iPad werken meldingen alleen in de geïnstalleerde app (iOS 16.4 of nieuwer). Tik op Deel, daarna op ‘Zet op beginscherm’, en open Projia vanaf daar.",
+    "push_unsupported": "Deze browser kan geen meldingen ontvangen. Werk je iPhone of iPad bij naar iOS 16.4 of nieuwer.",
+    "push_blocked": "Meldingen van Projia zijn geblokkeerd. Sta ze toe in de instellingen van je browser of telefoon en kom dan hier terug.",
+    "push_is_on": "Meldingen staan aan op dit apparaat.",
+    "push_is_off": "Meldingen staan uit op dit apparaat.",
+    "push_failed": "De meldingsinstelling kon niet worden gewijzigd. Probeer het opnieuw."
+  }
+}

@@ -17,6 +17,7 @@ import { UserService } from "@/services/user.service";
 import { AINotificationSettings } from "./ai-notification-settings";
 import { NotificationsProfileSettingsForm } from "./email-notification-form";
 import { NotificationChannelsSettings } from "./notification-channels-settings";
+import { PushNotificationsSettings } from "./push-notifications-settings";
 
 const userService = new UserService();
 
@@ -42,6 +43,9 @@ export const NotificationsProfileSettings = observer(function NotificationsProfi
       />
       <div className="mt-7">
         <NotificationsProfileSettingsForm data={data} />
+        <div className="mt-7">
+          <PushNotificationsSettings />
+        </div>
         <div className="mt-7">
           <NotificationChannelsSettings />
         </div>

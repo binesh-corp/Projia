@@ -12,6 +12,7 @@ from django.db.models.functions import Coalesce
 from rest_framework import serializers
 
 # Module imports
+from plane.bgtasks.push_task import CHAT, queue_push
 from plane.db.models import ChatConversation, ChatMessage, ChatParticipant
 from plane.utils.chat import access
 from plane.utils.chat.events import publish, publish_to_members
@@ -156,3 +157,4 @@ def announce_conversation(conversation, extra_ids=()):
 def announce_notifications(rows):
     for row in rows:
         publish("notification.created", row.conversation, notification_payload(row), [row.receiver_id])
+    queue_push(CHAT, rows)

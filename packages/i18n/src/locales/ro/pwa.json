@@ -1,0 +1,19 @@
+{
+  "pwa": {
+    "install_title": "Instalează Projia pe telefon",
+    "install_description": "Deschide-l de pe ecranul principal, ca orice altă aplicație.",
+    "install_ios_steps": "Atinge Partajează în browser, apoi „Adaugă la ecranul principal”.",
+    "install": "Instalează",
+    "later": "Mai târziu",
+    "push_card_title": "Primești notificări pe acest dispozitiv?",
+    "push_turn_on": "Activează",
+    "push_title": "Notificări pe acest dispozitiv",
+    "push_description": "Modificările elementelor de lucru și mesajele din chat, chiar și când Projia este închis.",
+    "push_needs_install": "Pe iPhone și iPad, notificările funcționează doar în aplicația instalată (iOS 16.4 sau mai nou). Atinge Partajează, apoi „Adaugă la ecranul principal”, și deschide Projia de acolo.",
+    "push_unsupported": "Acest browser nu poate primi notificări. Pe iPhone și iPad, actualizează la iOS 16.4 sau mai nou.",
+    "push_blocked": "Notificările de la Projia sunt blocate. Permite-le în setările browserului sau ale telefonului, apoi revino aici.",
+    "push_is_on": "Notificările sunt activate pe acest dispozitiv.",
+    "push_is_off": "Notificările sunt dezactivate pe acest dispozitiv.",
+    "push_failed": "Setarea notificărilor nu a putut fi modificată. Încearcă din nou."
+  }
+}

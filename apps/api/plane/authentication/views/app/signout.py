@@ -10,7 +10,7 @@ from django.utils import timezone
 
 # Module imports
 from plane.authentication.utils.host import user_ip, base_host
-from plane.db.models import User
+from plane.db.models import PushSubscription, User
 
 
 class SignOutAuthEndpoint(View):
@@ -21,6 +21,9 @@ class SignOutAuthEndpoint(View):
             user.last_logout_ip = user_ip(request=request)
             user.last_logout_time = timezone.now()
             user.save()
+            # This device stops receiving the person's notifications
+            if request.session.session_key:
+                PushSubscription.objects.filter(user=user, session_key=request.session.session_key).delete(soft=False)
             # Log the user out
             logout(request)
             return HttpResponseRedirect(base_host(request=request, is_app=True))

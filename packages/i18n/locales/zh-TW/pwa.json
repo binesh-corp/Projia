@@ -1,0 +1,19 @@
+{
+  "pwa": {
+    "install_title": "在手機上安裝 Projia",
+    "install_description": "像其他應用程式一樣，從主畫面開啟。",
+    "install_ios_steps": "在瀏覽器中點一下「分享」，然後選擇「加入主畫面」。",
+    "install": "安裝",
+    "later": "稍後",
+    "push_card_title": "要在此裝置上接收通知嗎？",
+    "push_turn_on": "開啟",
+    "push_title": "此裝置上的通知",
+    "push_description": "即使 Projia 已關閉，也能收到工作項目更新和聊天訊息。",
+    "push_needs_install": "在 iPhone 和 iPad 上，只有已安裝的應用程式才能接收通知（iOS 16.4 或以上版本）。點一下「分享」，選擇「加入主畫面」，然後從主畫面開啟 Projia。",
+    "push_unsupported": "此瀏覽器無法接收通知。在 iPhone 和 iPad 上，請更新至 iOS 16.4 或以上版本。",
+    "push_blocked": "Projia 的通知已被封鎖。請在瀏覽器或手機設定中允許通知，然後返回此處。",
+    "push_is_on": "此裝置的通知已開啟。",
+    "push_is_off": "此裝置的通知已關閉。",
+    "push_failed": "無法變更通知設定，請再試一次。"
+  }
+}

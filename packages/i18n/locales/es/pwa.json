@@ -1,0 +1,19 @@
+{
+  "pwa": {
+    "install_title": "Instala Projia en tu teléfono",
+    "install_description": "Ábrelo desde la pantalla de inicio, como cualquier otra app.",
+    "install_ios_steps": "Toca Compartir en el navegador y luego «Añadir a pantalla de inicio».",
+    "install": "Instalar",
+    "later": "Más tarde",
+    "push_card_title": "¿Recibir notificaciones en este dispositivo?",
+    "push_turn_on": "Activar",
+    "push_title": "Notificaciones en este dispositivo",
+    "push_description": "Cambios en los elementos de trabajo y mensajes del chat, incluso con Projia cerrado.",
+    "push_needs_install": "En iPhone y iPad, las notificaciones solo funcionan en la app instalada (iOS 16.4 o posterior). Toca Compartir, luego «Añadir a pantalla de inicio», y abre Projia desde ahí.",
+    "push_unsupported": "Este navegador no puede recibir notificaciones. En iPhone y iPad, actualiza a iOS 16.4 o posterior.",
+    "push_blocked": "Las notificaciones de Projia están bloqueadas. Permítelas en los ajustes del navegador o del teléfono y vuelve aquí.",
+    "push_is_on": "Las notificaciones están activadas en este dispositivo.",
+    "push_is_off": "Las notificaciones están desactivadas en este dispositivo.",
+    "push_failed": "No se pudo cambiar el ajuste de notificaciones. Inténtalo de nuevo."
+  }
+}

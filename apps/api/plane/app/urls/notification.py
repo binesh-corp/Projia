@@ -18,6 +18,7 @@ from plane.app.views import (
 # Imported directly so the shared views __init__ stays untouched
 from plane.app.views.notification.bale_webhook import BaleWebhookEndpoint
 from plane.app.views.notification.channel import NotificationChannelPairingEndpoint
+from plane.app.views.notification.push import PushSubscriptionEndpoint
 
 
 urlpatterns = [
@@ -56,6 +57,7 @@ urlpatterns = [
         UserNotificationPreferenceEndpoint.as_view(),
         name="user-notification-preferences",
     ),
+    path("users/me/push/", PushSubscriptionEndpoint.as_view(), name="user-push-subscriptions"),
     path(
         "users/me/notification-channels/",
         NotificationChannelEndpoint.as_view(),

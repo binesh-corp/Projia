@@ -13,6 +13,8 @@ import type { IUser, TUserPermissions } from "@plane/types";
 import type { RootStore } from "@/store/root.store";
 import type { IUserPermissionStore } from "@/store/user/base-permissions.store";
 import { UserPermissionStore } from "@/store/user/base-permissions.store";
+// lib
+import { forgetPushOnSignOut } from "@/lib/pwa/push";
 // services
 import { AuthService } from "@/services/auth.service";
 import { UserService } from "@/services/user.service";
@@ -261,6 +263,7 @@ export class UserStore implements IUserStore {
    * @returns {Promise<void>}
    */
   signOut = async (): Promise<void> => {
+    await forgetPushOnSignOut();
     await this.authService.signOut(API_BASE_URL);
     this.store.resetOnSignOut();
   };

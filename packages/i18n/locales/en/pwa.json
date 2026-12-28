@@ -1,0 +1,19 @@
+{
+  "pwa": {
+    "install_title": "Install Projia on your phone",
+    "install_description": "Open it from your home screen, like any other app.",
+    "install_ios_steps": "Tap Share in your browser, then “Add to Home Screen”.",
+    "install": "Install",
+    "later": "Later",
+    "push_card_title": "Get notified on this device?",
+    "push_turn_on": "Turn on",
+    "push_title": "Notifications on this device",
+    "push_description": "Work item updates and chat messages, even when Projia is closed.",
+    "push_needs_install": "On iPhone and iPad, notifications work only in the installed app (iOS 16.4 or later). Tap Share, then “Add to Home Screen”, and open Projia from there.",
+    "push_unsupported": "This browser cannot receive notifications. On iPhone and iPad, update to iOS 16.4 or later.",
+    "push_blocked": "Notifications from Projia are blocked. Allow them in the settings of your browser or phone, then come back here.",
+    "push_is_on": "Notifications are on for this device.",
+    "push_is_off": "Notifications are off for this device.",
+    "push_failed": "The notification setting could not be changed. Try again."
+  }
+}

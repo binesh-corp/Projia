@@ -1,0 +1,19 @@
+{
+  "pwa": {
+    "install_title": "Zainstaluj Projia na telefonie",
+    "install_description": "Otwieraj z ekranu początkowego, jak każdą inną aplikację.",
+    "install_ios_steps": "Stuknij Udostępnij w przeglądarce, a potem „Do ekranu początkowego”.",
+    "install": "Zainstaluj",
+    "later": "Później",
+    "push_card_title": "Otrzymywać powiadomienia na tym urządzeniu?",
+    "push_turn_on": "Włącz",
+    "push_title": "Powiadomienia na tym urządzeniu",
+    "push_description": "Zmiany w elementach pracy i wiadomości z czatu, nawet gdy Projia jest zamknięta.",
+    "push_needs_install": "Na iPhonie i iPadzie powiadomienia działają tylko w zainstalowanej aplikacji (iOS 16.4 lub nowszy). Stuknij Udostępnij, potem „Do ekranu początkowego”, i otwórz Projia stamtąd.",
+    "push_unsupported": "Ta przeglądarka nie może odbierać powiadomień. Na iPhonie i iPadzie zaktualizuj system do iOS 16.4 lub nowszego.",
+    "push_blocked": "Powiadomienia z Projia są zablokowane. Zezwól na nie w ustawieniach przeglądarki lub telefonu i wróć tutaj.",
+    "push_is_on": "Powiadomienia na tym urządzeniu są włączone.",
+    "push_is_off": "Powiadomienia na tym urządzeniu są wyłączone.",
+    "push_failed": "Nie udało się zmienić ustawienia powiadomień. Spróbuj ponownie."
+  }
+}

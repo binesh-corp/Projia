@@ -1,0 +1,19 @@
+{
+  "pwa": {
+    "install_title": "Pasang Projia di ponsel Anda",
+    "install_description": "Buka dari layar utama, seperti aplikasi lainnya.",
+    "install_ios_steps": "Ketuk Bagikan di browser, lalu “Tambah ke Layar Utama”.",
+    "install": "Pasang",
+    "later": "Nanti",
+    "push_card_title": "Terima notifikasi di perangkat ini?",
+    "push_turn_on": "Aktifkan",
+    "push_title": "Notifikasi di perangkat ini",
+    "push_description": "Perubahan item kerja dan pesan obrolan, bahkan saat Projia ditutup.",
+    "push_needs_install": "Di iPhone dan iPad, notifikasi hanya berfungsi di aplikasi yang dipasang (iOS 16.4 atau lebih baru). Ketuk Bagikan, lalu “Tambah ke Layar Utama”, dan buka Projia dari sana.",
+    "push_unsupported": "Browser ini tidak dapat menerima notifikasi. Di iPhone dan iPad, perbarui ke iOS 16.4 atau lebih baru.",
+    "push_blocked": "Notifikasi dari Projia diblokir. Izinkan di pengaturan browser atau ponsel, lalu kembali ke sini.",
+    "push_is_on": "Notifikasi aktif di perangkat ini.",
+    "push_is_off": "Notifikasi nonaktif di perangkat ini.",
+    "push_failed": "Pengaturan notifikasi tidak dapat diubah. Coba lagi."
+  }
+}

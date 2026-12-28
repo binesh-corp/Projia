@@ -10,9 +10,15 @@ import { hydrateRoot } from "react-dom/client";
 import { HydratedRouter } from "react-router/dom";
 
 import polyfills from "@/lib/polyfills";
+import { captureInstallEvent } from "@/lib/pwa/install";
+import { registerServiceWorker } from "@/lib/pwa/service-worker";
 import { isStaleAssetErrorMessage, recoverFromStaleAsset } from "@/lib/stale-asset-error";
 
 void polyfills;
+
+// Before anything renders, because the browser may offer to install the app right away.
+captureInstallEvent();
+if ("serviceWorker" in navigator) registerServiceWorker().catch(() => undefined);
 
 // Production-only: in dev these errors come from the dev server itself (restarts,
 // stale optimized deps) and auto-reloading would mask them.
@@ -47,4 +53,5 @@ void initPromise
         </StrictMode>
       );
     });
+    return undefined;
   });
