@@ -48,8 +48,8 @@ export const ModulesLinksListItem = observer(function ModulesLinksListItem(props
     copyTextToClipboard(text).then(() =>
       setToast({
         type: "success",
-        title: "Copied to clipboard",
-        message: "The URL has been successfully copied to your clipboard",
+        title: t("common.link_copied"),
+        message: t("common.link_copied_to_clipboard"),
       })
     );
   };
@@ -73,10 +73,13 @@ export const ModulesLinksListItem = observer(function ModulesLinksListItem(props
           </a>
         </Tooltip>
         <p className="truncate text-caption-md-regular text-placeholder">
-          Added {calculateTimeAgo(link.created_at, calendarSystem)}{" "}
-          {createdByDetails && (
-            <>by {createdByDetails?.is_bot ? createdByDetails?.first_name + " Bot" : createdByDetails?.display_name}</>
-          )}
+          {t("ui.planning.modules.link_added", { time: calculateTimeAgo(link.created_at, calendarSystem) })}{" "}
+          {createdByDetails &&
+            t("ui.planning.modules.link_added_by", {
+              name: createdByDetails?.is_bot
+                ? t("ui.planning.modules.bot_name", { name: createdByDetails?.first_name })
+                : createdByDetails?.display_name,
+            })}
         </p>
       </div>
       {/* Revealed on hover or focus; always shown on touch screens, which have no hover. */}

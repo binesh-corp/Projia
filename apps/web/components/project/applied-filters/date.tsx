@@ -4,10 +4,11 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { PROJECT_CREATED_AT_FILTER_OPTIONS } from "@plane/constants";
 // helpers
-import { renderFormattedDate, capitalizeFirstLetter } from "@plane/utils";
+import { renderFormattedDate } from "@plane/utils";
 import { useUserProfile } from "@/hooks/store/user";
 import { RemovableChip } from "@/components/common/removable-chip";
 // constants
@@ -22,20 +23,23 @@ export const AppliedDateFilters = observer(function AppliedDateFilters(props: Pr
   const { editable, handleRemove, values } = props;
   // hooks
   const { calendarSystem } = useUserProfile();
+  const { t } = useTranslation();
 
   const getDateLabel = (value: string): string => {
     let dateLabel = "";
 
     const dateDetails = PROJECT_CREATED_AT_FILTER_OPTIONS.find((d) => d.value === value);
 
-    if (dateDetails) dateLabel = dateDetails.name;
+    if (dateDetails) dateLabel = t(`ui.project.date_filters.${dateDetails.name.toLowerCase().replaceAll(" ", "_")}`);
     else {
       const dateParts = value.split(";");
 
       if (dateParts.length === 2) {
         const [date, time] = dateParts;
 
-        dateLabel = `${capitalizeFirstLetter(time)} ${renderFormattedDate(date, undefined, calendarSystem)}`;
+        dateLabel = t(`ui.project.date_filters.${time}`, {
+          date: renderFormattedDate(date, undefined, calendarSystem),
+        });
       }
     }
 

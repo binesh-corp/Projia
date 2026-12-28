@@ -7,6 +7,7 @@
 import { observer } from "mobx-react";
 // hooks
 import { StateOutline } from "@makeplane/propel/icons";
+import { RichMessage } from "@/components/issues/rich-message";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
 import { IssueActivityBlockComponent, IssueLink } from "./";
@@ -30,11 +31,13 @@ export const IssueStateActivity = observer(function IssueStateActivity(props: TI
       activityId={activityId}
       ends={ends}
     >
-      <>
-        set the state to <span className="font-medium text-primary">{activity.new_value}</span>
-        {showIssue ? ` for ` : ``}
-        {showIssue && <IssueLink activityId={activityId} />}.
-      </>
+      <RichMessage
+        i18nKey={`ui.issues.activity.state_set${showIssue ? "_issue" : ""}`}
+        values={{
+          value: <span className="font-medium text-primary">{activity.new_value}</span>,
+          issue: <IssueLink activityId={activityId} />,
+        }}
+      />
     </IssueActivityBlockComponent>
   );
 });

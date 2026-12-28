@@ -10,6 +10,7 @@ import { EUserPermissions } from "@plane/constants";
 
 const state = vi.hoisted(() => ({ isAdmin: false }));
 
+vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode; className?: string }) => (
     <a href={href} {...rest}>
@@ -77,7 +78,7 @@ describe("member table cells", () => {
       <AccountTypeColumn rowData={row({ role: EUserPermissions.MEMBER })} workspaceSlug="test" />
     );
 
-    const roleBox = screen.getByText("Member").parentElement as HTMLElement;
+    const roleBox = screen.getByText("role_details.member.title").parentElement as HTMLElement;
     expect(roleBox).toBe(container.firstElementChild);
     expect(classesOf(roleBox)).toContain("max-w-32");
     expect(classesOf(roleBox)).not.toContain("w-32");
@@ -87,7 +88,7 @@ describe("member table cells", () => {
     const { container } = render(<AccountTypeColumn rowData={row({ is_active: false })} workspaceSlug="test" />);
 
     const badgeBox = container.firstElementChild as HTMLElement;
-    expect(screen.getByText("Suspended")).toBeTruthy();
+    expect(screen.getByText("ui.shell.members.suspended")).toBeTruthy();
     expect(classesOf(badgeBox)).toContain("max-w-32");
     expect(classesOf(badgeBox)).not.toContain("w-32");
   });

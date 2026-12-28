@@ -25,7 +25,7 @@ export const WorkspaceEditionBadge = observer(function WorkspaceEditionBadge() {
 
   return (
     <>
-      <Tooltip label={`Version: v${packageJson.version}`} disabled={isMobile}>
+      <Tooltip label={t("ui.shell.version", { version: packageJson.version })} disabled={isMobile}>
         <Button
           variant="tertiary"
           size="md"

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { dateOptionKey } from "@/components/cycles/dropdowns/filters/date-options";
 import { observer } from "mobx-react";
 import { PAST_DURATION_FILTER_OPTIONS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
@@ -33,14 +34,12 @@ export const InboxIssueAppliedFiltersDate = observer(function InboxIssueAppliedF
   const filteredValues = inboxFilters?.[filterKey] || [];
   const currentOptionDetail = (date: string) => {
     const currentDate = PAST_DURATION_FILTER_OPTIONS.find((d) => d.value === date);
-    if (currentDate) return currentDate;
+    if (currentDate) return { ...currentDate, name: t(dateOptionKey(currentDate.value)) };
     const dateSplit = date.split(";");
     return {
-      name: `${dateSplit[1].charAt(0).toUpperCase() + dateSplit[1].slice(1)} ${renderFormattedDate(
-        dateSplit[0],
-        undefined,
-        calendarSystem
-      )}`,
+      name: t(`ui.planning.date_options.${dateSplit[1]}`, {
+        date: renderFormattedDate(dateSplit[0], undefined, calendarSystem),
+      }),
       value: date,
     };
   };

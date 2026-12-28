@@ -49,6 +49,17 @@ export const MemberHeaderColumn = observer(function MemberHeaderColumn(props: Pr
 
   if (!propertyDetails) return null;
 
+  // the titles come from the shared sort constants in English
+  const sortTitleKeys: Record<string, string> = {
+    A: "ui.project.members.sort.a",
+    Z: "ui.project.members.sort.z",
+    Old: "ui.project.members.sort.old",
+    New: "ui.project.members.sort.new",
+    Guest: "role_details.guest.title",
+    Admin: "role_details.admin.title",
+  };
+  const sortTitle = (title: string) => (sortTitleKeys[title] ? t(sortTitleKeys[title]) : title);
+
   return (
     <Menu>
       <MenuTrigger
@@ -80,13 +91,13 @@ export const MemberHeaderColumn = observer(function MemberHeaderColumn(props: Pr
           <>
             <MenuItem
               icon={<Icon icon={SortDescendingOutline} />}
-              label={`${propertyDetails.ascendingOrderTitle} \u2192 ${propertyDetails.descendingOrderTitle}`}
+              label={`${sortTitle(propertyDetails.ascendingOrderTitle)} \u2192 ${sortTitle(propertyDetails.descendingOrderTitle)}`}
               selected={activeSortingProperty === propertyDetails.ascendingOrderKey}
               onClick={() => handleOrderBy(propertyDetails.ascendingOrderKey, property)}
             />
             <MenuItem
               icon={<Icon icon={SortAscendingOutline} />}
-              label={`${propertyDetails.descendingOrderTitle} \u2192 ${propertyDetails.ascendingOrderTitle}`}
+              label={`${sortTitle(propertyDetails.descendingOrderTitle)} \u2192 ${sortTitle(propertyDetails.ascendingOrderTitle)}`}
               selected={activeSortingProperty === propertyDetails.descendingOrderKey}
               onClick={() => handleOrderBy(propertyDetails.descendingOrderKey, property)}
             />

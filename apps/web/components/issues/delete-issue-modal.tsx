@@ -15,6 +15,7 @@ import type { TDeDupeIssue, TIssue } from "@plane/types";
 // ui
 import { ConfirmDialog } from "@plane/blocks/dialog";
 // hooks
+import { RichMessage } from "@/components/issues/rich-message";
 import { useIssues } from "@/hooks/store/use-issues";
 import { useProject } from "@/hooks/store/use-project";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
@@ -117,12 +118,16 @@ export const DeleteIssueModal = observer(function DeleteIssueModal(props: Props)
       title={t("entity.delete.label", { entity: isEpic ? t("common.epic") : t("common.work_item") })}
       content={
         <>
-          {/* TODO: Translate here */}
-          {`Are you sure you want to delete ${isEpic ? "epic" : "work item"} `}
-          <span className="font-medium break-words text-primary">
-            {projectDetails?.identifier}-{issue?.sequence_id}
-          </span>
-          {` ? All of the data related to the ${isEpic ? "epic" : "work item"} will be permanently removed. This action cannot be undone.`}
+          <RichMessage
+            i18nKey={isEpic ? "ui.issues.delete_epic_confirm" : "ui.issues.delete_work_item_confirm"}
+            values={{
+              id: (
+                <span className="font-medium break-words text-primary">
+                  {projectDetails?.identifier}-{issue?.sequence_id}
+                </span>
+              ),
+            }}
+          />
         </>
       }
     />

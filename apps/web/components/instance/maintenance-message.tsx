@@ -1,3 +1,4 @@
+import { useTranslation } from "@plane/i18n";
 /**
  * Copyright (c) 2023-present Plane Software, Inc. and contributors
  * SPDX-License-Identifier: AGPL-3.0-only
@@ -5,10 +6,11 @@
  */
 
 export function MaintenanceMessage() {
+  const { t } = useTranslation();
   const linkMap = [
     {
       key: "mail_to",
-      label: "Contact Support",
+      label: t("ui.project.instance.contact_support"),
       value: "mailto:support@plane.so",
     },
   ];
@@ -16,12 +18,9 @@ export function MaintenanceMessage() {
   return (
     <>
       <div className="flex flex-col gap-2.5">
-        <h1 className="text-left text-h5-semibold text-primary">
-          &#x1F6A7; Looks like Projia didn&apos;t start up correctly!
-        </h1>
+        <h1 className="text-left text-h5-semibold text-primary">&#x1F6A7; {t("ui.project.instance.startup_failed")}</h1>
         <span className="text-left text-body-sm-medium text-secondary">
-          Some services might have failed to start. Please check your container logs to identify and resolve the issue.
-          If you&apos;re stuck, reach out to our support team for more help.
+          {t("ui.project.instance.startup_failed_description")}
         </span>
       </div>
       <div className="mt-1 flex items-center justify-start gap-6">

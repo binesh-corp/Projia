@@ -80,7 +80,7 @@ export const CustomThemeSelector = observer(function CustomThemeSelector() {
       setToast({
         type: "success",
         title: t("success"),
-        message: "Reloading to apply changes...",
+        message: t("ui.content.theme.reloading"),
       });
       // reload the page after showing the toast
       setTimeout(() => {
@@ -121,7 +121,9 @@ export const CustomThemeSelector = observer(function CustomThemeSelector() {
           size="md"
           stretch="auto"
           type="submit"
-          label={isSubmitting ? t("common.saving") : isLoadingPalette ? "Generating" : t("set_theme")}
+          label={
+            isSubmitting ? t("common.saving") : isLoadingPalette ? t("ui.content.theme.generating") : t("set_theme")
+          }
           loading={isSubmitting || isLoadingPalette}
         />
         {/* Import/Export Section */}

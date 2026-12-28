@@ -4,8 +4,10 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { PriorityOutline } from "@makeplane/propel/icons";
+import { RichMessage } from "@/components/issues/rich-message";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
@@ -15,6 +17,7 @@ type TIssuePriorityActivity = { activityId: string; showIssue?: boolean; ends: "
 
 export const IssuePriorityActivity = observer(function IssuePriorityActivity(props: TIssuePriorityActivity) {
   const { activityId, showIssue = true, ends } = props;
+  const { t } = useTranslation();
   // hooks
   const {
     activity: { getActivityById },
@@ -29,11 +32,13 @@ export const IssuePriorityActivity = observer(function IssuePriorityActivity(pro
       activityId={activityId}
       ends={ends}
     >
-      <>
-        set the priority to <span className="font-medium text-primary">{activity.new_value}</span>
-        {showIssue ? ` for ` : ``}
-        {showIssue && <IssueLink activityId={activityId} />}.
-      </>
+      <RichMessage
+        i18nKey={`ui.issues.activity.priority_set${showIssue ? "_issue" : ""}`}
+        values={{
+          value: <span className="font-medium text-primary">{activity.new_value ? t(activity.new_value) : null}</span>,
+          issue: <IssueLink activityId={activityId} />,
+        }}
+      />
     </IssueActivityBlockComponent>
   );
 });

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -26,6 +27,7 @@ type Props = {
 
 export const ActivityList = observer(function ActivityList(props: Props) {
   const { activity } = props;
+  const { t } = useTranslation();
   // params
   const { workspaceSlug } = useParams();
   // store hooks
@@ -66,11 +68,13 @@ export const ActivityList = observer(function ActivityList(props: Props) {
                       <div>
                         <div className="text-caption-sm-regular">
                           {activityItem.actor_detail.is_bot
-                            ? activityItem.actor_detail.first_name + " Bot"
+                            ? t("ui.project.activity.bot_name", { name: activityItem.actor_detail.first_name })
                             : activityItem.actor_detail.display_name}
                         </div>
                         <p className="mt-0.5 text-caption-sm-regular text-secondary">
-                          Commented {calculateTimeAgo(activityItem.created_at, calendarSystem)}
+                          {t("ui.project.activity.commented", {
+                            time: calculateTimeAgo(activityItem.created_at, calendarSystem),
+                          })}
                         </p>
                       </div>
                       <div className="issue-comments-section p-0">
@@ -100,7 +104,7 @@ export const ActivityList = observer(function ActivityList(props: Props) {
               ) &&
               !activityItem.field ? (
                 <span>
-                  created <IssueLink activity={activityItem} />
+                  {t("ui.project.activity.created")} <IssueLink activity={activityItem} />
                 </span>
               ) : (
                 <ActivityMessage activity={activityItem} showIssue />
@@ -139,7 +143,7 @@ export const ActivityList = observer(function ActivityList(props: Props) {
                               <span className="font-medium text-primary">Projia</span>
                             ) : activityItem.actor_detail.is_bot ? (
                               <span className="font-medium text-primary">
-                                {activityItem.actor_detail.first_name} Bot
+                                {t("ui.project.activity.bot_name", { name: activityItem.actor_detail.first_name })}
                               </span>
                             ) : (
                               <Link
@@ -148,7 +152,7 @@ export const ActivityList = observer(function ActivityList(props: Props) {
                               >
                                 <span className="font-medium text-primary">
                                   {currentUser?.id === activityItem.actor_detail.id
-                                    ? "You"
+                                    ? t("ui.project.activity.you")
                                     : activityItem.actor_detail.display_name}
                                 </span>
                               </Link>

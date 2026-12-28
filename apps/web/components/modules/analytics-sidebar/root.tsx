@@ -210,23 +210,27 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
         await deleteModuleLink(workspaceSlug.toString(), projectId.toString(), moduleId.toString(), linkId);
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module link deleted successfully.",
+          title: t("common.success"),
+          message: t("ui.planning.modules.link_deleted"),
         });
       } catch (_error) {
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Some error occurred",
+          title: t("common.error.label"),
+          message: t("common.error.message"),
         });
       }
     },
-    [workspaceSlug, projectId, moduleId, deleteModuleLink]
+    [workspaceSlug, projectId, moduleId, deleteModuleLink, t]
   );
 
   const handleCopyLink = () =>
     copyUrlToClipboard(`${workspaceSlug}/projects/${projectId}/modules/${moduleId}`).then(() => {
-      setToast({ type: "success", title: "Link Copied!", message: "Module link copied to clipboard." });
+      setToast({
+        type: "success",
+        title: t("common.link_copied"),
+        message: t("ui.planning.modules.link_copied_message"),
+      });
       return null;
     });
 
@@ -237,8 +241,8 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
     });
     setToast({
       type: "success",
-      title: "Success!",
-      message: "Module updated successfully.",
+      title: t("common.success"),
+      message: t("ui.planning.modules.updated"),
     });
   };
 
@@ -274,11 +278,13 @@ export const ModuleAnalyticsSidebar = observer(function ModuleAnalyticsSidebar(p
 
   const numbers = progress ?? moduleDetails;
   const issueCount =
-    numbers.total_issues === 0 ? "0 work items" : `${numbers.completed_issues}/${numbers.total_issues}`;
+    numbers.total_issues === 0
+      ? t("ui.planning.common.work_items_count", { count: 0 })
+      : `${numbers.completed_issues}/${numbers.total_issues}`;
 
   const issueEstimatePointCount =
     numbers.total_estimate_points === 0
-      ? "0 work items"
+      ? t("ui.planning.common.work_items_count", { count: 0 })
       : `${numbers.completed_estimate_points}/${numbers.total_estimate_points}`;
 
   const isEditingAllowed = allowPermissions(

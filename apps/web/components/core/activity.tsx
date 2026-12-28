@@ -4,9 +4,10 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
+import { useTranslation } from "@plane/i18n";
 // store hooks
 // icons
 import {
@@ -44,6 +45,7 @@ export function IssueLink({ activity }: { activity: IIssueActivity }) {
   // router params
   const { workspaceSlug } = useParams();
   const { isMobile } = usePlatformOS();
+  const { t } = useTranslation();
 
   const workItemLink = generateWorkItemLink({
     workspaceSlug: workspaceSlug?.toString() ?? activity.workspace_detail?.slug,
@@ -55,7 +57,7 @@ export function IssueLink({ activity }: { activity: IIssueActivity }) {
 
   return (
     <Tooltip
-      label={activity?.issue_detail ? activity.issue_detail.name : "This work item has been deleted"}
+      label={activity?.issue_detail ? activity.issue_detail.name : t("ui.content.activity.work_item_deleted")}
       layout="stacked"
       disabled={isMobile}
     >
@@ -72,7 +74,7 @@ export function IssueLink({ activity }: { activity: IIssueActivity }) {
         </a>
       ) : (
         <span className="inline-flex items-center gap-1 font-medium whitespace-nowrap text-primary">
-          {" a work item"}{" "}
+          {` ${t("ui.content.activity.a_work_item")} `}
         </span>
       )}
     </Tooltip>
@@ -116,39 +118,103 @@ const LabelPill = observer(function LabelPill({ labelId, workspaceSlug }: { labe
   );
 });
 
-const inboxActivityMessage = {
-  declined: {
-    showIssue: "declined work item",
-    noIssue: "declined this work item from intake.",
-  },
-  snoozed: {
-    showIssue: "snoozed work item",
-    noIssue: "snoozed this work item.",
-  },
-  accepted: {
-    showIssue: "accepted work item",
-    noIssue: "accepted this work item from intake.",
-  },
-  markedDuplicate: {
-    showIssue: "declined work item",
-    noIssue: "declined this work item from intake by marking a duplicate work item.",
-  },
+/**
+ * One whole activity sentence. The links and values inside it are passed as `parts`, so each
+ * language decides the word order.
+ */
+function Sentence({ id, parts = {} }: { id: string; parts?: Record<string, React.ReactNode> }) {
+  const { t } = useTranslation();
+  const markers = Object.fromEntries(Object.keys(parts).map((name) => [name, `\u0000${name}\u0000`]));
+  const chunks = t(`ui.content.activity.${id}`, markers).split("\u0000");
+
+  return (
+    <>
+      {chunks.map((chunk, index) => (
+        // the chunks of a sentence never reorder
+        // oxlint-disable-next-line react/no-array-index-key
+        <Fragment key={index}>{index % 2 ? parts[chunk] : chunk}</Fragment>
+      ))}
+    </>
+  );
+}
+
+/** A sentence with a second form that also names the work item. */
+function IssueSentence(props: {
+  id: string;
+  activity: IIssueActivity;
+  showIssue: boolean;
+  parts?: Record<string, React.ReactNode>;
+}) {
+  const { id, activity, showIssue, parts } = props;
+
+  return (
+    <Sentence
+      id={showIssue ? `${id}_on` : id}
+      parts={showIssue ? { ...parts, issue: <IssueLink activity={activity} /> } : parts}
+    />
+  );
+}
+
+const INBOX_ACTIVITY_IDS: Record<string, string> = {
+  "-1": "intake_declined",
+  "0": "intake_snoozed",
+  "1": "intake_accepted",
+  "2": "intake_duplicate",
 };
 
-const getInboxUserActivityMessage = (activity: IIssueActivity, showIssue: boolean) => {
-  switch (activity.verb) {
-    case "-1":
-      return showIssue ? inboxActivityMessage.declined.showIssue : inboxActivityMessage.declined.noIssue;
-    case "0":
-      return showIssue ? inboxActivityMessage.snoozed.showIssue : inboxActivityMessage.snoozed.noIssue;
-    case "1":
-      return showIssue ? inboxActivityMessage.accepted.showIssue : inboxActivityMessage.accepted.noIssue;
-    case "2":
-      return showIssue ? inboxActivityMessage.markedDuplicate.showIssue : inboxActivityMessage.markedDuplicate.noIssue;
-    default:
-      return "updated intake work item status.";
-  }
-};
+const PRIORITIES = ["urgent", "high", "medium", "low", "none"];
+
+function PriorityName({ value }: { value: string | null | undefined }) {
+  const { t } = useTranslation();
+  const priority = value || "none";
+
+  return (
+    <span className="font-medium text-primary">
+      {PRIORITIES.includes(priority) ? t(priority) : capitalizeFirstLetter(priority)}
+    </span>
+  );
+}
+
+function LinkWord({ href }: { href: string | null | undefined }) {
+  const { t } = useTranslation();
+
+  return (
+    <a
+      href={`${href}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+    >
+      {t("ui.content.activity.link_word")}
+    </a>
+  );
+}
+
+function EntityLink({ href, name }: { href: string; name: string | null | undefined }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline items-center gap-1 font-medium text-primary hover:underline"
+    >
+      <span className="break-all">{name}</span>
+    </a>
+  );
+}
+
+function LabelChip(props: { labelId: string; workspaceSlug: string; name: string | null | undefined }) {
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full border border-strong px-2 py-0.5 text-caption-sm-regular">
+      <LabelPill labelId={props.labelId} workspaceSlug={props.workspaceSlug} />
+      <span className="line-clamp-1 flex-shrink font-medium break-all text-primary">{props.name}</span>
+    </span>
+  );
+}
+
+const Value = ({ children }: { children: React.ReactNode }) => (
+  <span className="font-medium whitespace-nowrap text-primary">{children}</span>
+);
 
 // `calendarSystem` is optional so the many `message` implementations that render no date keep their
 // existing single-argument shape; only the date-field entries consume it.
@@ -164,594 +230,352 @@ const activityDetails: {
   };
 } = {
   assignees: {
-    message: (activity, showIssue) => {
-      if (activity.old_value === "")
-        return (
-          <>
-            added a new assignee <UserLink activity={activity} />
-            {showIssue && (
-              <>
-                {" "}
-                to <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
-      else
-        return (
-          <>
-            removed the assignee <UserLink activity={activity} />
-            {showIssue && (
-              <>
-                {" "}
-                from <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
-    },
+    message: (activity, showIssue) => (
+      <IssueSentence
+        id={activity.old_value === "" ? "assignee_added" : "assignee_removed"}
+        activity={activity}
+        showIssue={showIssue}
+        parts={{ user: <UserLink activity={activity} /> }}
+      />
+    ),
+
     icon: <MembersOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   archived_at: {
-    message: (activity) => {
-      if (activity.new_value === "restore")
-        return (
-          <>
-            restored <IssueLink activity={activity} />
-          </>
-        );
-      else
-        return (
-          <>
-            archived <IssueLink activity={activity} />
-          </>
-        );
-    },
+    message: (activity) => (
+      <Sentence
+        id={activity.new_value === "restore" ? "restored" : "archived"}
+        parts={{ issue: <IssueLink activity={activity} /> }}
+      />
+    ),
+
     icon: <ArchiveOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   attachment: {
-    message: (activity, showIssue) => {
-      if (activity.verb === "created")
-        return (
-          <>
-            uploaded a new attachment
-            {showIssue && (
-              <>
-                {" "}
-                to <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
-      else
-        return (
-          <>
-            removed an attachment
-            {showIssue && (
-              <>
-                {" "}
-                from <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
-    },
+    message: (activity, showIssue) => (
+      <IssueSentence
+        id={activity.verb === "created" ? "attachment_added" : "attachment_removed"}
+        activity={activity}
+        showIssue={showIssue}
+      />
+    ),
+
     icon: <AttachOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   description: {
     message: (activity, showIssue) => (
-      <>
-        updated the description
-        {showIssue && (
-          <>
-            {" "}
-            of <IssueLink activity={activity} />
-          </>
-        )}
-      </>
+      <IssueSentence id="description_updated" activity={activity} showIssue={showIssue} />
     ),
+
     icon: <ChatOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   estimate_point: {
-    message: (activity, showIssue) => {
-      if (!activity.new_value)
-        return (
-          <>
-            removed the estimate point
-            {showIssue && (
-              <>
-                {" "}
-                from <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
-      else
-        return (
-          <>
-            set the estimate point to {activity.new_value}
-            {showIssue && (
-              <>
-                {" "}
-                for <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
-    },
+    message: (activity, showIssue) => (
+      <IssueSentence
+        id={activity.new_value ? "estimate_set" : "estimate_removed"}
+        activity={activity}
+        showIssue={showIssue}
+        parts={activity.new_value ? { value: activity.new_value } : undefined}
+      />
+    ),
+
     icon: <EstimateOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   issue: {
-    message: (activity) => {
-      if (activity.verb === "created")
-        return (
-          <>
-            created <IssueLink activity={activity} />
-          </>
-        );
-      else if (activity.verb === "converted")
-        return (
-          <>
-            converted <IssueLink activity={activity} /> to an epic
-          </>
-        );
-      else
-        return (
-          <>
-            deleted <IssueLink activity={activity} />
-          </>
-        );
-    },
+    message: (activity) => (
+      <Sentence
+        id={activity.verb === "created" ? "created" : activity.verb === "converted" ? "converted_to_epic" : "deleted"}
+        parts={{ issue: <IssueLink activity={activity} /> }}
+      />
+    ),
+
     icon: <WorkItemsOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   epic: {
-    message: (activity) => {
-      if (activity.verb === "created")
-        return (
-          <>
-            created <IssueLink activity={activity} />
-          </>
-        );
-      else if (activity.verb === "converted")
-        return (
-          <>
-            converted <IssueLink activity={activity} /> to a work item
-          </>
-        );
-      else
-        return (
-          <>
-            deleted <IssueLink activity={activity} />
-          </>
-        );
-    },
+    message: (activity) => (
+      <Sentence
+        id={
+          activity.verb === "created" ? "created" : activity.verb === "converted" ? "converted_to_work_item" : "deleted"
+        }
+        parts={{ issue: <IssueLink activity={activity} /> }}
+      />
+    ),
+
     icon: <EpicOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   labels: {
     message: (activity, showIssue, workspaceSlug) => {
-      if (activity.old_value === "")
-        return (
-          <span className="overflow-hidden">
-            added a new label{" "}
-            <span className="inline-flex items-center gap-2 rounded-full border border-strong px-2 py-0.5 text-caption-sm-regular">
-              <LabelPill labelId={activity.new_identifier ?? ""} workspaceSlug={workspaceSlug} />
-              <span className="line-clamp-1 flex-shrink font-medium break-all text-primary">{activity.new_value}</span>
-            </span>
-            {showIssue && (
-              <span className="">
-                {" "}
-                to <IssueLink activity={activity} />
-              </span>
-            )}
-          </span>
-        );
-      else
-        return (
-          <>
-            removed the label{" "}
-            <span className="inline-flex items-center gap-2 rounded-full border border-strong px-2 py-0.5 text-caption-sm-regular">
-              <LabelPill labelId={activity.old_identifier ?? ""} workspaceSlug={workspaceSlug} />
-              <span className="line-clamp-1 flex-shrink font-medium break-all text-primary">{activity.old_value}</span>
-            </span>
-            {showIssue && (
-              <span>
-                {" "}
-                from <IssueLink activity={activity} />
-              </span>
-            )}
-          </>
-        );
+      const isAdded = activity.old_value === "";
+
+      return (
+        <span className="overflow-hidden">
+          <IssueSentence
+            id={isAdded ? "label_added" : "label_removed"}
+            activity={activity}
+            showIssue={showIssue}
+            parts={{
+              label: (
+                <LabelChip
+                  labelId={(isAdded ? activity.new_identifier : activity.old_identifier) ?? ""}
+                  workspaceSlug={workspaceSlug}
+                  name={isAdded ? activity.new_value : activity.old_value}
+                />
+              ),
+            }}
+          />
+        </span>
+      );
     },
+
     icon: <LabelsOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   link: {
     message: (activity, showIssue) => {
-      if (activity.verb === "created")
-        return (
-          <>
-            added this{" "}
-            <a
-              href={`${activity.new_value}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
-            >
-              link
-            </a>
-            {showIssue && (
-              <>
-                {" "}
-                to <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
-      else if (activity.verb === "updated")
-        return (
-          <>
-            updated the{" "}
-            <a
-              href={`${activity.old_value}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
-            >
-              link
-            </a>
-            {showIssue && (
-              <>
-                {" "}
-                from <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
-      else
-        return (
-          <>
-            removed this{" "}
-            <a
-              href={`${activity.old_value}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
-            >
-              link
-            </a>
-            {showIssue && (
-              <>
-                {" "}
-                from <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
+      const isCreated = activity.verb === "created";
+
+      return (
+        <IssueSentence
+          id={isCreated ? "link_added" : activity.verb === "updated" ? "link_updated" : "link_removed"}
+          activity={activity}
+          showIssue={showIssue}
+          parts={{ link: <LinkWord href={isCreated ? activity.new_value : activity.old_value} /> }}
+        />
+      );
     },
+
     icon: <LinkOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   cycles: {
     message: (activity, showIssue, workspaceSlug) => {
+      const cycleHref = (cycleId: string | null | undefined) =>
+        `/${workspaceSlug}/projects/${activity.project}/cycles/${cycleId}`;
+      const issue = <IssueLink activity={activity} />;
+
       if (activity.verb === "created")
         return (
-          <>
-            <span className="flex-shrink-0">
-              added {showIssue ? <IssueLink activity={activity} /> : "this work item"}{" "}
-              <span className="whitespace-nowrap">to the cycle</span>{" "}
-            </span>
-            <a
-              href={`/${workspaceSlug}/projects/${activity.project}/cycles/${activity.new_identifier}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline items-center gap-1 font-medium text-primary hover:underline"
-            >
-              <span className="break-all">{activity.new_value}</span>
-            </a>
-          </>
+          <Sentence
+            id={showIssue ? "cycle_added_on" : "cycle_added"}
+            parts={{
+              issue,
+              cycle: <EntityLink href={cycleHref(activity.new_identifier)} name={activity.new_value} />,
+            }}
+          />
         );
-      else if (activity.verb === "updated")
+      if (activity.verb === "updated")
         return (
-          <>
-            <span className="flex-shrink-0 whitespace-nowrap">set the cycle to </span>
-            <a
-              href={`/${workspaceSlug}/projects/${activity.project}/cycles/${activity.new_identifier}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline items-center gap-1 font-medium text-primary hover:underline"
-            >
-              <span className="break-all">{activity.new_value}</span>
-            </a>
-          </>
+          <Sentence
+            id="cycle_set"
+            parts={{ cycle: <EntityLink href={cycleHref(activity.new_identifier)} name={activity.new_value} /> }}
+          />
         );
-      else
-        return (
-          <>
-            removed <IssueLink activity={activity} /> from the cycle{" "}
-            <a
-              href={`/${workspaceSlug}/projects/${activity.project}/cycles/${activity.old_identifier}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline items-center gap-1 font-medium text-primary hover:underline"
-            >
-              <span className="break-all">{activity.old_value}</span>
-            </a>
-          </>
-        );
+      return (
+        <Sentence
+          id="cycle_removed"
+          parts={{ issue, cycle: <EntityLink href={cycleHref(activity.old_identifier)} name={activity.old_value} /> }}
+        />
+      );
     },
+
     icon: <CyclesOutline height={12} width={12} className="text-secondary" aria-hidden="true" />,
   },
   modules: {
     message: (activity, showIssue, workspaceSlug) => {
+      const moduleHref = (moduleId: string | null | undefined) =>
+        `/${workspaceSlug}/projects/${activity.project}/modules/${moduleId}`;
+      const issue = <IssueLink activity={activity} />;
+
       if (activity.verb === "created")
         return (
-          <>
-            added {showIssue ? <IssueLink activity={activity} /> : "this work item"} to the module{" "}
-            <a
-              href={`/${workspaceSlug}/projects/${activity.project}/modules/${activity.new_identifier}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline items-center gap-1 font-medium text-primary hover:underline"
-            >
-              <span className="break-all">{activity.new_value}</span>
-            </a>
-          </>
+          <Sentence
+            id={showIssue ? "module_added_on" : "module_added"}
+            parts={{
+              issue,
+              module: <EntityLink href={moduleHref(activity.new_identifier)} name={activity.new_value} />,
+            }}
+          />
         );
-      else if (activity.verb === "updated")
+      if (activity.verb === "updated")
         return (
-          <>
-            set the module to{" "}
-            <a
-              href={`/${workspaceSlug}/projects/${activity.project}/modules/${activity.new_identifier}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline items-center gap-1 font-medium text-primary hover:underline"
-            >
-              <span className="break-all">{activity.new_value}</span>
-            </a>
-          </>
+          <Sentence
+            id="module_set"
+            parts={{ module: <EntityLink href={moduleHref(activity.new_identifier)} name={activity.new_value} /> }}
+          />
         );
-      else
-        return (
-          <>
-            removed <IssueLink activity={activity} /> from the module{" "}
-            <a
-              href={`/${workspaceSlug}/projects/${activity.project}/modules/${activity.old_identifier}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline items-center gap-1 font-medium text-primary hover:underline"
-            >
-              <span className="break-all">{activity.old_value}</span>
-            </a>
-          </>
-        );
+      return (
+        <Sentence
+          id="module_removed"
+          parts={{ issue, module: <EntityLink href={moduleHref(activity.old_identifier)} name={activity.old_value} /> }}
+        />
+      );
     },
+
     icon: <ModuleOutline className="h-3 w-3 !text-secondary" aria-hidden="true" />,
   },
   name: {
     message: (activity, showIssue) => (
-      <>
-        set the title to <span className="break-all">{activity.new_value}</span>
-        {showIssue && (
-          <>
-            {" "}
-            of <IssueLink activity={activity} />
-          </>
-        )}
-      </>
+      <IssueSentence
+        id="title_set"
+        activity={activity}
+        showIssue={showIssue}
+        parts={{ title: <span className="break-all">{activity.new_value}</span> }}
+      />
     ),
+
     icon: <ChatOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   parent: {
-    message: (activity, showIssue) => {
-      if (!activity.new_value)
-        return (
-          <>
-            removed the parent <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>
-            {showIssue && (
-              <>
-                {" "}
-                from <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
-      else
-        return (
-          <>
-            set the parent to <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>
-            {showIssue && (
-              <>
-                {" "}
-                for <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
-    },
+    message: (activity, showIssue) => (
+      <IssueSentence
+        id={activity.new_value ? "parent_set" : "parent_removed"}
+        activity={activity}
+        showIssue={showIssue}
+        parts={{ parent: <Value>{activity.new_value || activity.old_value}</Value> }}
+      />
+    ),
+
     icon: <MembersOutline className="h-3 w-3 !text-secondary" aria-hidden="true" />,
   },
   priority: {
     message: (activity, showIssue) => (
-      <>
-        set the priority to{" "}
-        <span className="font-medium text-primary">
-          {activity.new_value ? capitalizeFirstLetter(activity.new_value) : "None"}
-        </span>
-        {showIssue && (
-          <>
-            {" "}
-            for <IssueLink activity={activity} />
-          </>
-        )}
-      </>
+      <IssueSentence
+        id="priority_set"
+        activity={activity}
+        showIssue={showIssue}
+        parts={{ priority: <PriorityName value={activity.new_value} /> }}
+      />
     ),
+
     icon: <PriorityMedium width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   relates_to: {
     message: (activity, showIssue) => {
       if (activity.old_value === "")
         return (
-          <>
-            marked that {showIssue ? <IssueLink activity={activity} /> : "this work item"} relates to{" "}
-            <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
-          </>
+          <Sentence
+            id={showIssue ? "relates_added_on" : "relates_added"}
+            parts={{ issue: <IssueLink activity={activity} />, target: <Value>{activity.new_value}</Value> }}
+          />
         );
-      else
-        return (
-          <>
-            removed the relation from{" "}
-            <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
-          </>
-        );
+      return (
+        <Sentence
+          id={showIssue ? "relation_removed_on" : "relation_removed"}
+          parts={{ issue: <IssueLink activity={activity} />, target: <Value>{activity.old_value}</Value> }}
+        />
+      );
     },
+
     icon: <RelatesToOutline height="12" width="12" className="text-secondary" />,
   },
   blocking: {
     message: (activity, showIssue) => {
       if (activity.old_value === "")
         return (
-          <>
-            marked {showIssue ? <IssueLink activity={activity} /> : "this work item"} is blocking work item{" "}
-            <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
-          </>
+          <Sentence
+            id={showIssue ? "blocking_added_on" : "blocking_added"}
+            parts={{ issue: <IssueLink activity={activity} />, target: <Value>{activity.new_value}</Value> }}
+          />
         );
-      else
-        return (
-          <>
-            removed the blocking work item{" "}
-            <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
-          </>
-        );
+      return (
+        <Sentence
+          id={showIssue ? "blocking_removed_on" : "blocking_removed"}
+          parts={{ issue: <IssueLink activity={activity} />, target: <Value>{activity.old_value}</Value> }}
+        />
+      );
     },
+
     icon: <BlockerIcon height="12" width="12" className="text-secondary" />,
   },
   blocked_by: {
     message: (activity, showIssue) => {
       if (activity.old_value === "")
         return (
-          <>
-            marked {showIssue ? <IssueLink activity={activity} /> : "this work item"} is being blocked by{" "}
-            <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
-          </>
+          <Sentence
+            id={showIssue ? "blocked_by_added_on" : "blocked_by_added"}
+            parts={{ issue: <IssueLink activity={activity} />, target: <Value>{activity.new_value}</Value> }}
+          />
         );
-      else
-        return (
-          <>
-            removed {showIssue ? <IssueLink activity={activity} /> : "this work item"} being blocked by work item{" "}
-            <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
-          </>
-        );
+      return (
+        <Sentence
+          id={showIssue ? "blocked_by_removed_on" : "blocked_by_removed"}
+          parts={{ issue: <IssueLink activity={activity} />, target: <Value>{activity.old_value}</Value> }}
+        />
+      );
     },
+
     icon: <BlockedIcon height="12" width="12" className="text-secondary" />,
   },
   duplicate: {
     message: (activity, showIssue) => {
       if (activity.old_value === "")
         return (
-          <>
-            marked {showIssue ? <IssueLink activity={activity} /> : "this work item"} as duplicate of{" "}
-            <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
-          </>
+          <Sentence
+            id={showIssue ? "duplicate_added_on" : "duplicate_added"}
+            parts={{ issue: <IssueLink activity={activity} />, target: <Value>{activity.new_value}</Value> }}
+          />
         );
-      else
-        return (
-          <>
-            removed {showIssue ? <IssueLink activity={activity} /> : "this work item"} as a duplicate of{" "}
-            <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
-          </>
-        );
+      return (
+        <Sentence
+          id={showIssue ? "duplicate_removed_on" : "duplicate_removed"}
+          parts={{ issue: <IssueLink activity={activity} />, target: <Value>{activity.old_value}</Value> }}
+        />
+      );
     },
+
     icon: <DuplicateOfOutline width={12} height={12} className="text-secondary" />,
   },
   state: {
     message: (activity, showIssue) => (
-      <>
-        set the state to <span className="font-medium break-all text-primary">{activity.new_value}</span>
-        {showIssue && (
-          <>
-            {" "}
-            for <IssueLink activity={activity} />
-          </>
-        )}
-      </>
+      <IssueSentence
+        id="state_set"
+        activity={activity}
+        showIssue={showIssue}
+        parts={{ state: <span className="font-medium break-all text-primary">{activity.new_value}</span> }}
+      />
     ),
+
     icon: <GridOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   start_date: {
-    message: (activity, showIssue, workspaceSlug, calendarSystem) => {
-      if (!activity.new_value)
-        return (
-          <>
-            removed the start date
-            {showIssue && (
-              <>
-                {" "}
-                from <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
-      else
-        return (
-          <>
-            set the start date to{" "}
-            <span className="font-medium whitespace-nowrap text-primary">
-              {renderFormattedDate(activity.new_value, undefined, calendarSystem)}
-            </span>
-            {showIssue && (
-              <>
-                {" "}
-                for <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
-    },
+    message: (activity, showIssue, workspaceSlug, calendarSystem) => (
+      <IssueSentence
+        id={activity.new_value ? "start_date_set" : "start_date_removed"}
+        activity={activity}
+        showIssue={showIssue}
+        parts={
+          activity.new_value
+            ? { date: <Value>{renderFormattedDate(activity.new_value, undefined, calendarSystem)}</Value> }
+            : undefined
+        }
+      />
+    ),
+
     icon: <CalendarOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   target_date: {
-    message: (activity, showIssue, workspaceSlug, calendarSystem) => {
-      if (!activity.new_value)
-        return (
-          <>
-            removed the due date
-            {showIssue && (
-              <>
-                {" "}
-                from <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
-      else
-        return (
-          <>
-            set the due date to{" "}
-            <span className="font-medium whitespace-nowrap text-primary">
-              {renderFormattedDate(activity.new_value, undefined, calendarSystem)}
-            </span>
-            {showIssue && (
-              <>
-                <IssueLink activity={activity} />
-              </>
-            )}
-          </>
-        );
-    },
+    message: (activity, showIssue, workspaceSlug, calendarSystem) => (
+      <IssueSentence
+        id={activity.new_value ? "due_date_set" : "due_date_removed"}
+        activity={activity}
+        showIssue={showIssue}
+        parts={
+          activity.new_value
+            ? { date: <Value>{renderFormattedDate(activity.new_value, undefined, calendarSystem)}</Value> }
+            : undefined
+        }
+      />
+    ),
+
     icon: <CalendarOutline width={12} height={12} className="text-secondary" aria-hidden="true" />,
   },
   inbox: {
     message: (activity, showIssue) => (
-      <>
-        {getInboxUserActivityMessage(activity, showIssue)}
-        {showIssue && (
-          <>
-            {" "}
-            <IssueLink activity={activity} />
-          </>
-        )}
-        {activity.verb === "2" && ` from intake by marking a duplicate work item.`}
-      </>
+      <IssueSentence
+        id={INBOX_ACTIVITY_IDS[activity.verb] ?? "intake_updated"}
+        activity={activity}
+        showIssue={showIssue}
+      />
     ),
+
     icon: <IntakeOutline className="size-3 text-secondary" aria-hidden="true" />,
   },
   ...Object.fromEntries(

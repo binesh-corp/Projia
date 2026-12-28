@@ -74,9 +74,9 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
     try {
       await updateWorkspace(currentWorkspace.slug, payload);
       setToast({
-        title: "Success!",
+        title: t("toast.success"),
         type: "success",
-        message: "Workspace updated successfully",
+        message: t("ui.shell.workspace.updated"),
       });
     } catch (err: unknown) {
       console.error(err);
@@ -96,14 +96,14 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
       });
       setToast({
         type: "success",
-        title: "Success!",
-        message: "Workspace picture removed successfully.",
+        title: t("toast.success"),
+        message: t("ui.shell.workspace.picture_removed"),
       });
     } catch {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "There was some error in deleting your profile picture. Please try again.",
+        title: t("toast.error"),
+        message: t("ui.shell.workspace.picture_remove_failed"),
       });
     }
   };
@@ -115,7 +115,7 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
       .then(() => {
         setToast({
           type: "success",
-          title: "Workspace URL copied to the clipboard.",
+          title: t("ui.shell.workspace.url_copied"),
         });
         return undefined;
       })
@@ -239,7 +239,12 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
                     <SelectContent side="bottom" align="end">
                       <SelectList>
                         {ORGANIZATION_SIZE.map((item) => (
-                          <SelectItem key={item} value={item} size="lg" label={item} />
+                          <SelectItem
+                            key={item}
+                            value={item}
+                            size="lg"
+                            label={item === "Just myself" ? t("onboarding.workspace.only_me") : item}
+                          />
                         ))}
                       </SelectList>
                     </SelectContent>

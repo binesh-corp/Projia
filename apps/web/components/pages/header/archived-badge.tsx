@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import { Badge } from "@makeplane/propel/components/badge";
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export const PageArchivedBadge = observer(function PageArchivedBadge({ page }: Props) {
+  const { t } = useTranslation();
   const { calendarSystem } = useUserProfile();
 
   if (!page.archived_at) return null;
@@ -29,7 +31,9 @@ export const PageArchivedBadge = observer(function PageArchivedBadge({ page }: P
       variant="brand"
       size="sm"
       startIcon={<Icon icon={ArchiveOutline} />}
-      label={`Archived at ${renderFormattedDate(page.archived_at, undefined, calendarSystem) ?? ""}`}
+      label={t("ui.content.page.archived_at", {
+        date: renderFormattedDate(page.archived_at, undefined, calendarSystem) ?? "",
+      })}
     />
   );
 });

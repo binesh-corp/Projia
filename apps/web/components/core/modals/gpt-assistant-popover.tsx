@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import type React from "react";
 import { useEffect, useEffectEvent, useState, useRef } from "react";
 import { Controller, useForm } from "react-hook-form"; // services
@@ -59,6 +60,7 @@ export function GptAssistantPopover(props: Props) {
     workspaceSlug,
     projectId,
   } = props;
+  const { t } = useTranslation();
   // states
   const [response, setResponse] = useState("");
   const [invalidResponse, setInvalidResponse] = useState(false);
@@ -92,13 +94,11 @@ export function GptAssistantPopover(props: Props) {
   const handleServiceError = (err: any) => {
     const error = err?.data?.error;
     const errorMessage =
-      err?.status === 429
-        ? error || "You have reached the maximum number of requests of 50 requests per month per user."
-        : error || "Some error occurred. Please try again.";
+      err?.status === 429 ? error || t("ui.content.ai.rate_limit") : error || t("common.error.message");
 
     setToast({
       type: "error",
-      title: "Error!",
+      title: t("toast.error"),
       message: errorMessage,
     });
 
@@ -125,8 +125,8 @@ export function GptAssistantPopover(props: Props) {
   const handleInvalidTask = () => {
     setToast({
       type: "error",
-      title: "Error!",
-      message: "Please enter some task to get AI assistance.",
+      title: t("toast.error"),
+      message: t("ui.content.ai.task_required"),
     });
   };
 
@@ -178,7 +178,7 @@ export function GptAssistantPopover(props: Props) {
       variant="primary"
       size="sm"
       stretch="auto"
-      label="Use this response"
+      label={t("ui.content.ai.use_response")}
       onClick={() => {
         onResponse(response);
         onClose();
@@ -187,10 +187,10 @@ export function GptAssistantPopover(props: Props) {
   );
 
   const generateResponseButtonText = isSubmitting
-    ? "Generating response..."
+    ? t("ui.content.ai.generating_response")
     : response === ""
-      ? "Generate response"
-      : "Generate again";
+      ? t("ui.content.ai.generate_response")
+      : t("ui.content.ai.generate_again");
 
   return (
     <div className="relative w-min text-left">
@@ -221,7 +221,7 @@ export function GptAssistantPopover(props: Props) {
               <div className="vertical-scroll-enable max-h-72 space-y-4 overflow-y-auto">
                 {prompt && (
                   <div className="text-body-xs-regular">
-                    Content:
+                    {t("ui.content.ai.content_label")}
                     <RichTextEditor
                       editable={false}
                       id="ai-assistant-content"
@@ -236,7 +236,7 @@ export function GptAssistantPopover(props: Props) {
                 )}
                 {response !== "" && (
                   <div className="page-block-section max-h-[8rem] text-body-xs-regular">
-                    Response:
+                    {t("ui.content.ai.response_label")}
                     <RichTextEditor
                       editable={false}
                       id="ai-assistant-response"
@@ -249,10 +249,7 @@ export function GptAssistantPopover(props: Props) {
                   </div>
                 )}
                 {invalidResponse && (
-                  <div className="text-body-xs-regular text-danger-primary">
-                    No response could be generated. This may be due to insufficient content or task information. Please
-                    try again.
-                  </div>
+                  <div className="text-body-xs-regular text-danger-primary">{t("ui.content.ai.no_response")}</div>
                 )}
               </div>
             </PopoverBody>
@@ -270,9 +267,7 @@ export function GptAssistantPopover(props: Props) {
                     onChange={onChange}
                     ref={ref}
                     placeholder={`${
-                      prompt && prompt !== ""
-                        ? "Tell AI what action to perform on this content..."
-                        : "Ask AI anything..."
+                      prompt && prompt !== "" ? t("ui.content.ai.tell_ai_content") : t("ui.content.ai.ask_anything")
                     }`}
                     autoFocus
                   />
@@ -287,12 +282,12 @@ export function GptAssistantPopover(props: Props) {
                 <>
                   <div className="flex items-center justify-center gap-2 text-body-xs-regular text-tertiary">
                     <WarningCircleOutline className="h-4 w-4" />
-                    <p>By using this feature, you consent to sharing the message with a 3rd party service. </p>
+                    <p>{t("ui.content.ai.consent")}</p>
                   </div>
                 </>
               )}
               <div className="flex items-center gap-2">
-                <Button variant="secondary" size="sm" stretch="auto" label="Close" onClick={onClose} />
+                <Button variant="secondary" size="sm" stretch="auto" label={t("close")} onClick={onClose} />
                 <Button
                   variant="primary"
                   size="sm"

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import { Icon } from "@makeplane/propel/components/icon";
@@ -22,10 +23,17 @@ export const FilterItemCloseButton = observer(function FilterItemCloseButton<
   E extends TExternalFilter,
 >(props: FilterItemCloseButtonProps<P, E>) {
   const { conditionId, filter } = props;
+  const { t } = useTranslation();
 
   const handleRemoveFilter = () => {
     filter.removeCondition(conditionId);
   };
 
-  return <IconPill onClick={handleRemoveFilter} aria-label="Remove filter" icon={<Icon icon={CloseOutline} />} />;
+  return (
+    <IconPill
+      onClick={handleRemoveFilter}
+      aria-label={t("ui.issues.filter.remove")}
+      icon={<Icon icon={CloseOutline} />}
+    />
+  );
 });

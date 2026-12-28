@@ -77,7 +77,7 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
   const columns = [
     {
       key: "Full Name",
-      content: "Full name",
+      content: t("ui.project.members.columns.full_name"),
       thClassName: "text-start",
       thRender: () => (
         <MemberHeaderColumn
@@ -102,7 +102,7 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
     },
     {
       key: "Display Name",
-      content: "Display name",
+      content: t("ui.project.members.columns.display_name"),
       thRender: () => (
         <MemberHeaderColumn
           property="display_name"
@@ -114,7 +114,7 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
     },
     {
       key: "Email",
-      content: "Email",
+      content: t("ui.project.members.columns.email"),
       thRender: () => (
         <MemberHeaderColumn
           property="email"
@@ -126,7 +126,7 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
     },
     {
       key: "Account Type",
-      content: "Account type",
+      content: t("ui.project.members.columns.account_type"),
       thRender: () => (
         <MemberHeaderColumn
           property="role"
@@ -147,7 +147,7 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
       ? [
           {
             key: "Time allocation",
-            content: "Time allocation %",
+            content: t("ui.project.members.columns.time_allocation"),
             thRender: () => <span className="text-body-xs-regular text-secondary">{t("time_allocation.column")}</span>,
             tdRender: (rowData: RowData) => (
               <TimeAllocationColumn
@@ -162,7 +162,7 @@ export const useProjectColumns = (props: TUseProjectColumnsProps) => {
       : []),
     {
       key: "Joining Date",
-      content: "Joining date",
+      content: t("ui.project.members.columns.joining_date"),
       thRender: () => (
         <MemberHeaderColumn
           property="joining_date"

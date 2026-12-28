@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import { setPromiseToast } from "@plane/blocks/toast";
@@ -26,6 +27,7 @@ type Props = {
 
 export const ProjectSettingsFeatureControlItem = observer(function ProjectSettingsFeatureControlItem(props: Props) {
   const { description, disabled, featureProperty, projectId, title, value, workspaceSlug } = props;
+  const { t } = useTranslation();
   // store hooks
   const { getProjectById, updateProject } = useProject();
   // derived values
@@ -41,14 +43,14 @@ export const ProjectSettingsFeatureControlItem = observer(function ProjectSettin
     const updateProjectPromise = updateProject(workspaceSlug, projectId, settingsPayload);
 
     setPromiseToast(updateProjectPromise, {
-      loading: "Updating project feature...",
+      loading: t("ui.project.settings.updating_feature"),
       success: {
-        title: "Success!",
-        message: () => "Project feature updated successfully.",
+        title: t("toast.success"),
+        message: () => t("ui.project.settings.feature_updated"),
       },
       error: {
-        title: "Error!",
-        message: () => "Something went wrong while updating project feature. Please try again.",
+        title: t("toast.error"),
+        message: () => t("ui.project.settings.feature_update_failed"),
       },
     });
     void updateProjectPromise.then(() => {
@@ -66,7 +68,7 @@ export const ProjectSettingsFeatureControlItem = observer(function ProjectSettin
           checked={value}
           onCheckedChange={handleSubmit}
           disabled={disabled}
-          aria-label={typeof title === "string" ? title : "Toggle project feature"}
+          aria-label={typeof title === "string" ? title : t("ui.project.settings.toggle_feature")}
         />
       }
     />

@@ -61,7 +61,7 @@ export const WorkspaceMembersSection = observer(function WorkspaceMembersSection
 
       setToast({
         type: "success",
-        title: "Success!",
+        title: t("toast.success"),
         message: t("workspace_settings.settings.members.invitations_sent_successfully"),
       });
     } catch (error: unknown) {

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { GOD_MODE_URL } from "@plane/constants";
 // assets
 import GradientBgLogo from "@/app/assets/auth/gradient-bg-logo.webp?url";
@@ -12,6 +13,7 @@ import { PlaneLockup, PlaneLogo } from "@plane/blocks/icons";
 import { Button } from "@makeplane/propel/components/button";
 
 export function InstanceNotReady() {
+  const { t } = useTranslation();
   return (
     <DefaultLayout>
       <div className="relative z-10 flex h-screen w-screen overflow-hidden">
@@ -37,9 +39,9 @@ export function InstanceNotReady() {
             <div className="flex flex-col items-center gap-11">
               <PlaneLogo className="h-24 w-40 text-accent-primary" />
               <div className="flex max-w-124 flex-col items-center gap-3">
-                <h1 className="text-h2-semibold text-primary">Welcome to Projia</h1>
+                <h1 className="text-h2-semibold text-primary">{t("ui.project.instance.welcome")}</h1>
                 <p className="text-center text-body-md-regular text-secondary">
-                  Set up your instance and create your first workspace to begin managing projects and work.
+                  {t("ui.project.instance.welcome_description")}
                 </p>
               </div>
             </div>
@@ -49,8 +51,8 @@ export function InstanceNotReady() {
                 size="lg"
                 stretch="full"
                 nativeButton={false}
-                render={<a href={GOD_MODE_URL}>Get started</a>}
-                label="Get started"
+                render={<a href={GOD_MODE_URL}>{t("ui.project.instance.get_started")}</a>}
+                label={t("ui.project.instance.get_started")}
               />
             </div>
           </div>

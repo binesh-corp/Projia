@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 import { ArchiveOutline, RefreshOutline } from "@makeplane/propel/icons";
+import { RichMessage } from "@/components/issues/rich-message";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
@@ -38,7 +39,10 @@ export const IssueArchivedAtActivity = observer(function IssueArchivedAtActivity
       ends={ends}
       customUserName={activity.new_value === "archive" ? "Projia" : undefined}
     >
-      {activity.new_value === "restore" ? "restored the work item" : "archived the work item"}.
+      <RichMessage
+        i18nKey={`ui.issues.activity.${activity.new_value === "restore" ? "restored" : "archived"}`}
+        values={{}}
+      />
     </IssueActivityBlockComponent>
   );
 });

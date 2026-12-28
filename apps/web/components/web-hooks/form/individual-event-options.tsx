@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import type { Control } from "react-hook-form";
 import { Controller } from "react-hook-form";
 import { CheckboxField } from "@makeplane/propel/components/checkbox-field";
@@ -16,28 +17,28 @@ export const INDIVIDUAL_WEBHOOK_OPTIONS: {
 }[] = [
   {
     key: "project",
-    label: "Projects",
-    description: "Project created, updated, or deleted",
+    label: "ui.project.webhook.events.project",
+    description: "ui.project.webhook.events.project_description",
   },
   {
     key: "cycle",
-    label: "Cycles",
-    description: "Cycle created, updated, or deleted",
+    label: "ui.project.webhook.events.cycle",
+    description: "ui.project.webhook.events.cycle_description",
   },
   {
     key: "issue",
-    label: "Work items",
-    description: "Work item created, updated, deleted, added to a cycle or module",
+    label: "ui.project.webhook.events.issue",
+    description: "ui.project.webhook.events.issue_description",
   },
   {
     key: "module",
-    label: "Modules",
-    description: "Module created, updated, or deleted",
+    label: "ui.project.webhook.events.module",
+    description: "ui.project.webhook.events.module_description",
   },
   {
     key: "issue_comment",
-    label: "Work item comments",
-    description: "Comment posted, updated, or deleted",
+    label: "ui.project.webhook.events.issue_comment",
+    description: "ui.project.webhook.events.issue_comment_description",
   },
 ];
 
@@ -46,6 +47,7 @@ type Props = {
 };
 
 export function WebhookIndividualEventOptions({ control }: Props) {
+  const { t } = useTranslation();
   return (
     <div className="grid grid-cols-1 gap-x-4 gap-y-8 px-6 lg:grid-cols-2">
       {INDIVIDUAL_WEBHOOK_OPTIONS.map((option) => (
@@ -56,9 +58,9 @@ export function WebhookIndividualEventOptions({ control }: Props) {
           render={({ field: { onChange, value } }) => (
             <CheckboxField
               name={option.key}
-              label={option.label}
+              label={t(option.label)}
               size="lg"
-              description={option.description}
+              description={t(option.description)}
               stretch="full"
               checked={value === true}
               onCheckedChange={onChange}

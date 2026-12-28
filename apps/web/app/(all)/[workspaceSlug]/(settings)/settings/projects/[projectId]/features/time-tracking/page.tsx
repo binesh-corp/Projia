@@ -135,7 +135,7 @@ function FeaturesTimeTrackingSettingsPage({ params }: Props) {
   }
 
   const pageTitle = currentProjectDetails?.name
-    ? `${currentProjectDetails.name} settings - ${t("project_settings.features.time_tracking.short_title")}`
+    ? `${t("ui.shell.titles.project_settings", { name: currentProjectDetails.name })} - ${t("project_settings.features.time_tracking.short_title")}`
     : undefined;
 
   return (

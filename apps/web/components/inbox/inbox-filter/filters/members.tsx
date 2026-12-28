@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import type { TInboxIssueFilterMemberKeys } from "@plane/types";
@@ -19,7 +20,8 @@ type Props = {
 };
 
 export const FilterMember = observer(function FilterMember(props: Props) {
-  const { filterKey, label = "Members", memberIds } = props;
+  const { filterKey, label, memberIds } = props;
+  const { t } = useTranslation();
   // hooks
   const { inboxFilters, handleInboxIssueFilters } = useProjectInbox();
   // derived values
@@ -32,6 +34,11 @@ export const FilterMember = observer(function FilterMember(props: Props) {
     );
 
   return (
-    <MemberFilterSubmenu label={label} memberIds={memberIds} appliedFilters={filterValue} onToggle={handleToggle} />
+    <MemberFilterSubmenu
+      label={label ?? t("members")}
+      memberIds={memberIds}
+      appliedFilters={filterValue}
+      onToggle={handleToggle}
+    />
   );
 });

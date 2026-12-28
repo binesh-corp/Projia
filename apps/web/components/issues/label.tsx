@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import React from "react";
 // components
 import { Tooltip } from "@makeplane/propel/components/tooltip";
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export function ViewIssueLabel({ labelDetails, maxRender = 1 }: Props) {
+  const { t } = useTranslation();
   const { isMobile } = usePlatformOS();
   return (
     <>
@@ -25,7 +27,11 @@ export function ViewIssueLabel({ labelDetails, maxRender = 1 }: Props) {
                 key={label.id}
                 className="shadow-sm flex flex-shrink-0 cursor-default items-center rounded-md border border-strong px-2.5 py-1 text-caption-sm-regular"
               >
-                <Tooltip label={`Label: ${label.name}`} layout="stacked" disabled={isMobile}>
+                <Tooltip
+                  label={t("ui.issues.label_tooltip", { name: label.name })}
+                  layout="stacked"
+                  disabled={isMobile}
+                >
                   <div className="flex items-center gap-1.5 text-secondary">
                     <span
                       className="h-2 w-2 flex-shrink-0 rounded-full"
@@ -42,13 +48,13 @@ export function ViewIssueLabel({ labelDetails, maxRender = 1 }: Props) {
         ) : (
           <div className="shadow-sm flex flex-shrink-0 cursor-default items-center rounded-md border border-strong px-2.5 py-1 text-caption-sm-regular">
             <Tooltip
-              label={`Labels: ${labelDetails.map((l) => l.name).join(", ")}`}
+              label={t("ui.issues.labels_tooltip", { names: labelDetails.map((l) => l.name).join("، ") })}
               layout="stacked"
               disabled={isMobile}
             >
               <div className="flex items-center gap-1.5 text-secondary">
                 <span className="h-2 w-2 flex-shrink-0 rounded-full bg-accent-primary" />
-                {`${labelDetails.length} Labels`}
+                {t("labels_count", { count: labelDetails.length })}
               </div>
             </Tooltip>
           </div>

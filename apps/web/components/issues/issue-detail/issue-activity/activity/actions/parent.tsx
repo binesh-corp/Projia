@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 import { ParentOutline } from "@makeplane/propel/icons";
+import { RichMessage } from "@/components/issues/rich-message";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
@@ -29,16 +30,17 @@ export const IssueParentActivity = observer(function IssueParentActivity(props: 
       activityId={activityId}
       ends={ends}
     >
-      <>
-        {activity.new_value ? `set the parent to ` : `removed the parent `}
-        {activity.new_value ? (
-          <span className="font-medium text-primary">{activity.new_value}</span>
-        ) : (
-          <span className="font-medium text-primary">{activity.old_value}</span>
-        )}
-        {showIssue && (activity.new_value ? ` for ` : ` from `)}
-        {showIssue && <IssueLink activityId={activityId} />}.
-      </>
+      <RichMessage
+        i18nKey={`ui.issues.activity.parent_${activity.new_value ? "set" : "removed"}${showIssue ? "_issue" : ""}`}
+        values={{
+          value: (
+            <span className="font-medium text-primary">
+              {activity.new_value ? activity.new_value : activity.old_value}
+            </span>
+          ),
+          issue: <IssueLink activityId={activityId} />,
+        }}
+      />
     </IssueActivityBlockComponent>
   );
 });

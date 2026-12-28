@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 import { TextOutline } from "@makeplane/propel/icons";
+import { RichMessage } from "@/components/issues/rich-message";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
@@ -29,7 +30,7 @@ export const IssueNameActivity = observer(function IssueNameActivity(props: TIss
       activityId={activityId}
       ends={ends}
     >
-      <>set the name to {activity.new_value}.</>
+      <RichMessage i18nKey="ui.issues.activity.name_set" values={{ value: activity.new_value }} />
     </IssueActivityBlockComponent>
   );
 });

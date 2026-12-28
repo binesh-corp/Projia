@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import React from "react";
 import { Banner } from "@makeplane/propel/components/banner";
 import { Button } from "@makeplane/propel/components/button";
@@ -18,12 +19,13 @@ type Props = {
 
 export function TransferIssues(props: Props) {
   const { handleClick, canTransferIssues = false, disabled = false } = props;
+  const { t } = useTranslation();
   return (
     <div className="mb-4">
       <Banner
         placement="page"
         variant="neutral"
-        title="Completed cycles are not editable."
+        title={t("ui.planning.cycles.completed_not_editable")}
         actions={
           canTransferIssues && (
             <Button
@@ -34,7 +36,7 @@ export function TransferIssues(props: Props) {
               iconPosition="start"
               onClick={handleClick}
               disabled={disabled}
-              label="Transfer work items"
+              label={t("ui.planning.cycles.transfer_title")}
             />
           )
         }

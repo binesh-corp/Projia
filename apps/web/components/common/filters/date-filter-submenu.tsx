@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import {
@@ -34,6 +35,25 @@ type Props = {
 /** A custom range is stored as literal `YYYY-MM-DD;after|before` values rather than a preset. */
 export const isCustomDateFilterValue = (value: string) => isInDateFormat(value.split(";")[0]);
 
+/** The presets live in `@plane/constants` with English names; they are translated here by value. */
+const PRESET_LABEL_KEYS: Record<string, string> = {
+  "1_weeks;after;fromnow": "ui.content.date.in_1_week",
+  "2_weeks;after;fromnow": "ui.content.date.in_2_weeks",
+  "1_months;after;fromnow": "ui.content.date.in_1_month",
+  "2_months;after;fromnow": "ui.content.date.in_2_months",
+  "1_weeks;before;fromnow": "ui.content.date.week_ago_1",
+  "2_weeks;before;fromnow": "ui.content.date.weeks_ago_2",
+  "1_months;before;fromnow": "ui.content.date.month_ago_1",
+  today: "ui.content.date.today",
+  "today;custom;custom": "ui.content.date.today",
+  yesterday: "ui.content.date.yesterday",
+  "yesterday;custom;custom": "ui.content.date.yesterday",
+  last_7_days: "ui.content.date.last_7_days",
+  "last_7_days;custom;custom": "ui.content.date.last_7_days",
+  last_30_days: "ui.content.date.last_30_days",
+  "last_30_days;custom;custom": "ui.content.date.last_30_days",
+};
+
 /**
  * A date property of a filters menu: its relative presets as checkable rows, plus a "Custom" row
  * that opens the custom-range modal through the surrounding `DateFilterModalHost`.
@@ -41,6 +61,7 @@ export const isCustomDateFilterValue = (value: string) => isInDateFormat(value.s
 export const DateFilterSubmenu = observer(function DateFilterSubmenu(props: Props) {
   const { label, options, appliedFilters, onToggleOption, onSelectCustomRange, onClearCustomRange } = props;
   // context hooks
+  const { t } = useTranslation();
   const dateFilterModal = useDateFilterModal();
   // derived values
   const appliedValues = new Set(appliedFilters ?? []);
@@ -53,14 +74,14 @@ export const DateFilterSubmenu = observer(function DateFilterSubmenu(props: Prop
         {options.map((option) => (
           <MenuCheckboxItem
             key={option.value}
-            label={option.name}
+            label={PRESET_LABEL_KEYS[option.value] ? t(PRESET_LABEL_KEYS[option.value]) : option.name}
             checked={appliedValues.has(option.value)}
             onCheckedChange={() => onToggleOption(option.value)}
           />
         ))}
         {dateFilterModal && (
           <MenuCheckboxItem
-            label="Custom"
+            label={t("ui.content.date.custom")}
             checked={isCustomRangeApplied}
             // picking a range opens a modal, so the menu steps aside; clearing one keeps it open
             closeOnClick={!isCustomRangeApplied}

@@ -17,6 +17,7 @@ import type { TPage } from "@plane/types";
 // plane ui
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { Header } from "@plane/blocks/layout";
+import { useTranslation } from "@plane/i18n";
 // helpers
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 // hooks
@@ -28,6 +29,7 @@ import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb
 import { EPageStoreType, usePageStore } from "@/hooks/store";
 
 export const PagesListHeader = observer(function PagesListHeader() {
+  const { t } = useTranslation();
   // states
   const [isCreatingPage, setIsCreatingPage] = useState(false);
   // router
@@ -58,8 +60,8 @@ export const PagesListHeader = observer(function PagesListHeader() {
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: err?.data?.error || "Page could not be created. Please try again.",
+          title: t("toast.error"),
+          message: err?.data?.error || t("ui.shell.page_create_failed"),
         });
       })
       .finally(() => setIsCreatingPage(false));
@@ -77,7 +79,7 @@ export const PagesListHeader = observer(function PagesListHeader() {
           <Breadcrumbs.Item
             component={
               <BreadcrumbLink
-                label="Pages"
+                label={t("common.pages")}
                 href={`/${workspaceSlug}/projects/${currentProjectDetails?.id}/pages/`}
                 icon={<PagesOutline className="h-4 w-4 text-tertiary" />}
                 isLast
@@ -93,7 +95,7 @@ export const PagesListHeader = observer(function PagesListHeader() {
             variant="primary"
             size="md"
             stretch="auto"
-            label={isCreatingPage ? "Adding" : "Add page"}
+            label={isCreatingPage ? t("common.adding") : t("wiki_collections.header.add_page")}
             onClick={handleCreatePage}
             loading={isCreatingPage}
           />

@@ -144,6 +144,8 @@ export const useMemberColumns = (
         if (isSuspended(rowData)) return null;
         const loginMedium = rowData.member.last_login_medium;
         if (!loginMedium) return null;
+        if (loginMedium === "email") return <div>{t("email")}</div>;
+        if (loginMedium === "magic-code") return <div>{t("ui.shell.members.magic_code")}</div>;
         return <div>{LOGIN_MEDIUM_LABELS[loginMedium]}</div>;
       },
     },

@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 import { EstimateOutline } from "@makeplane/propel/icons";
+import { RichMessage } from "@/components/issues/rich-message";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
@@ -30,12 +31,13 @@ export const IssueEstimateActivity = observer(function IssueEstimateActivity(pro
       activityId={activityId}
       ends={ends}
     >
-      <>
-        {activity.new_value ? `set the estimate point to ` : `removed the estimate point`}
-        {activity.new_value ? activity.new_value : activity?.old_value}
-        {showIssue && (activity.new_value ? ` to ` : ` from `)}
-        {showIssue && <IssueLink activityId={activityId} />}.
-      </>
+      <RichMessage
+        i18nKey={`ui.issues.activity.estimate_${activity.new_value ? "set" : "removed"}${showIssue ? "_issue" : ""}`}
+        values={{
+          value: activity.new_value ? activity.new_value : activity?.old_value,
+          issue: <IssueLink activityId={activityId} />,
+        }}
+      />
     </IssueActivityBlockComponent>
   );
 });

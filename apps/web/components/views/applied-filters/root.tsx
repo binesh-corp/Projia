@@ -11,7 +11,6 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { CloseOutline } from "@makeplane/propel/icons";
 // plane imports
 import type { EViewAccess, TViewFilterProps } from "@plane/types";
-import { replaceUnderscoreIfSnakeCase } from "@plane/utils";
 // components
 import { AppliedDateFilters } from "@/components/common/applied-filters/date";
 import { AppliedMembersFilters } from "@/components/common/applied-filters/members";
@@ -47,7 +46,7 @@ export function ViewAppliedFiltersList(props: Props) {
         if (!value) return;
         if (Array.isArray(value) && value.length === 0) return;
 
-        const filterLabel = replaceUnderscoreIfSnakeCase(filterKey);
+        const filterLabel = t(`ui.issues.view_filter.${filterKey}`);
 
         return (
           <div key={filterKey} className={APPLIED_FILTER_GROUP_CLASSNAME}>

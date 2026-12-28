@@ -11,19 +11,17 @@ export const getRelationActivityContent = (activity: TIssueActivity | undefined)
 
   switch (activity.field) {
     case "blocking":
-      return activity.old_value === ""
-        ? `marked this work item is blocking work item `
-        : `removed the blocking work item `;
+      return activity.old_value === "" ? "ui.issues.activity.blocking_added" : "ui.issues.activity.blocking_removed";
     case "blocked_by":
       return activity.old_value === ""
-        ? `marked this work item is being blocked by `
-        : `removed this work item being blocked by work item `;
+        ? "ui.issues.activity.blocked_by_added"
+        : "ui.issues.activity.blocked_by_removed";
     case "duplicate":
-      return activity.old_value === ""
-        ? `marked this work item as duplicate of `
-        : `removed this work item as a duplicate of `;
+      return activity.old_value === "" ? "ui.issues.activity.duplicate_added" : "ui.issues.activity.duplicate_removed";
     case "relates_to":
-      return activity.old_value === "" ? `marked that this work item relates to ` : `removed the relation from `;
+      return activity.old_value === ""
+        ? "ui.issues.activity.relates_to_added"
+        : "ui.issues.activity.relates_to_removed";
   }
 
   return;

@@ -4,8 +4,10 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { ChatOutline } from "@makeplane/propel/icons";
+import { RichMessage } from "@/components/issues/rich-message";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
@@ -16,6 +18,7 @@ type TIssueLinkActivity = { activityId: string; showIssue?: boolean; ends: "top"
 export const IssueLinkActivity = observer(function IssueLinkActivity(props: TIssueLinkActivity) {
   const { activityId, showIssue = false, ends } = props;
   // hooks
+  const { t } = useTranslation();
   const {
     activity: { getActivityById },
   } = useIssueDetail();
@@ -29,47 +32,24 @@ export const IssueLinkActivity = observer(function IssueLinkActivity(props: TIss
       activityId={activityId}
       ends={ends}
     >
-      <>
-        {activity.verb === "created" ? (
-          <>
-            <span>added </span>
+      <RichMessage
+        i18nKey={`ui.issues.activity.link_${
+          activity.verb === "created" ? "added" : activity.verb === "updated" ? "updated" : "removed"
+        }${showIssue ? "_issue" : ""}`}
+        values={{
+          link: (
             <a
-              href={`${activity.new_value}`}
+              href={`${activity.verb === "created" ? activity.new_value : activity.old_value}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
             >
-              link
+              {t("ui.issues.activity.link")}
             </a>
-          </>
-        ) : activity.verb === "updated" ? (
-          <>
-            <span>updated the </span>
-            <a
-              href={`${activity.old_value}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
-            >
-              link
-            </a>
-          </>
-        ) : (
-          <>
-            <span>removed this </span>
-            <a
-              href={`${activity.old_value}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
-            >
-              link
-            </a>
-          </>
-        )}
-        {showIssue && (activity.verb === "created" ? ` to ` : ` from `)}
-        {showIssue && <IssueLink activityId={activityId} />}.
-      </>
+          ),
+          issue: <IssueLink activityId={activityId} />,
+        }}
+      />
     </IssueActivityBlockComponent>
   );
 });

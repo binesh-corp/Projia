@@ -8,7 +8,7 @@ import { observer } from "mobx-react";
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 // plane imports
-import { PROJECT_ROLE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { PROJECT_ROLE_DETAILS, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import { DeactivatedUserOutline, DeleteOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -105,6 +105,7 @@ export function NameColumn(props: NameProps) {
 }
 
 export const AccountTypeColumn = observer(function AccountTypeColumn(props: AccountTypeProps) {
+  const { t } = useTranslation();
   const { rowData, workspaceSlug } = props;
   // form info
   const { control } = useForm();
@@ -131,17 +132,17 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
     <>
       {isSuspended ? (
         <div className="flex max-w-32">
-          <Badge variant="neutral" size="sm" label="Suspended" />
+          <Badge variant="neutral" size="sm" label={t("ui.shell.members.suspended")} />
         </div>
       ) : isRoleNonEditable ? (
         <div className="flex max-w-32">
-          <span>{PROJECT_ROLE[roleChoice]}</span>
+          <span>{t(PROJECT_ROLE_DETAILS[roleChoice]?.i18n_title)}</span>
         </div>
       ) : (
         <Controller
           name="role"
           control={control}
-          rules={{ required: "Role is required." }}
+          rules={{ required: t("ui.shell.members.role_required") }}
           render={() => (
             <div className="max-w-32">
               <Select<TRoleOption>
@@ -155,20 +156,22 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
 
                       setToast({
                         type: "error",
-                        title: "Error!",
-                        message: errorString ?? "An error occurred while updating member role. Please try again.",
+                        title: t("toast.error"),
+                        message: errorString ?? t("ui.shell.members.role_update_failed"),
                       });
                     }
                   );
                 }}
                 getValues={() => roleOptions}
                 getOptionValue={(role) => String(role.key)}
-                getOptionLabel={(role) => role.label}
+                getOptionLabel={(role) => t(PROJECT_ROLE_DETAILS[role.key].i18n_title)}
                 showSearch={false}
                 pinSelected={false}
               >
                 <Select.Trigger<TRoleOption> variant="select-ghost-md">
-                  <span className="min-w-0 flex-1 truncate text-start">{PROJECT_ROLE[roleChoice]}</span>
+                  <span className="min-w-0 flex-1 truncate text-start">
+                    {t(PROJECT_ROLE_DETAILS[roleChoice]?.i18n_title)}
+                  </span>
                 </Select.Trigger>
               </Select>
             </div>

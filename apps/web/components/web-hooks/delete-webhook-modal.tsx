@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useState } from "react";
 import { useParams } from "next/navigation";
 // ui
@@ -22,6 +23,7 @@ interface IDeleteWebhook {
 
 export function DeleteWebhookModal(props: IDeleteWebhook) {
   const { isOpen, onClose, webhookId: webhookIdProp } = props;
+  const { t } = useTranslation();
   // states
   const [isDeleting, setIsDeleting] = useState(false);
   // router
@@ -45,14 +47,14 @@ export function DeleteWebhookModal(props: IDeleteWebhook) {
       router.replace(`/${workspaceSlug}/settings/webhooks/`);
       setToast({
         type: "success",
-        title: "Success!",
-        message: "Webhook deleted successfully.",
+        title: t("toast.success"),
+        message: t("ui.project.webhook.deleted"),
       });
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Webhook could not be deleted. Please try again.",
+        title: t("toast.error"),
+        message: t("ui.project.webhook.delete_failed"),
       });
     }
     setIsDeleting(false);
@@ -64,13 +66,8 @@ export function DeleteWebhookModal(props: IDeleteWebhook) {
       handleSubmit={handleDelete}
       isSubmitting={isDeleting}
       isOpen={isOpen}
-      title="Delete webhook"
-      content={
-        <>
-          Are you sure you want to delete this webhook? Future events will not be delivered to this webhook. This action
-          cannot be undone.
-        </>
-      }
+      title={t("ui.project.webhook.delete_title")}
+      content={<>{t("ui.project.webhook.delete_confirm")}</>}
     />
   );
 }

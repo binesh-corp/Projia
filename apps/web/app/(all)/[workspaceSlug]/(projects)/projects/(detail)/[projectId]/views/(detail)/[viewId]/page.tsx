@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
+import { useTranslation } from "@plane/i18n";
 // components
 import { PageHead } from "@/components/core/page-title";
 import { ProjectViewLayoutRoot } from "@/components/issues/issue-layouts/roots/project-view-layout-root";
@@ -18,6 +19,7 @@ import { useAppRouter } from "@/hooks/use-app-router";
 import type { Route } from "./+types/page";
 
 function ProjectViewIssuesPage({ params }: Route.ComponentProps) {
+  const { t } = useTranslation();
   // router
   const router = useAppRouter();
   const { workspaceSlug, projectId, viewId } = params;
@@ -37,11 +39,11 @@ function ProjectViewIssuesPage({ params }: Route.ComponentProps) {
         align="center"
         assetKey="view"
         assetClassName="size-40"
-        title="View does not exist"
-        description="The view you are looking for does not exist or you don't have permission to view it."
+        title={t("ui.shell.missing.view_title")}
+        description={t("ui.shell.missing.view_description")}
         actions={[
           {
-            label: "View other views",
+            label: t("ui.shell.missing.view_action"),
             variant: "primary",
             onClick: () => router.push(`/${workspaceSlug}/projects/${projectId}/views`),
           },

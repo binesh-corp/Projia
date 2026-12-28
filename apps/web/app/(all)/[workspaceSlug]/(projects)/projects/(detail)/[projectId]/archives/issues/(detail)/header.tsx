@@ -16,6 +16,7 @@ import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
 import { IssueDetailQuickActions } from "@/components/issues/issue-detail/issue-detail-quick-actions";
 // constants
 import { ISSUE_DETAILS } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useWorkItemAncestors } from "@/components/issues/work-item-path/use-work-item-ancestors";
@@ -28,6 +29,7 @@ import { IssueService } from "@/services/issue";
 const issueService = new IssueService();
 
 export const ProjectArchivedIssueDetailsHeader = observer(function ProjectArchivedIssueDetailsHeader() {
+  const { t } = useTranslation();
   // router
   const { workspaceSlug, projectId, archivedIssueId } = useParams();
   const projectCrumb = useProjectCrumbProps(workspaceSlug?.toString(), projectId?.toString());
@@ -55,7 +57,7 @@ export const ProjectArchivedIssueDetailsHeader = observer(function ProjectArchiv
             component={
               <BreadcrumbLink
                 href={`/${workspaceSlug}/projects/${projectId}/archives/issues`}
-                label="Archives"
+                label={t("archives")}
                 icon={<ArchiveOutline className="h-4 w-4 text-tertiary" />}
               />
             }
@@ -64,7 +66,7 @@ export const ProjectArchivedIssueDetailsHeader = observer(function ProjectArchiv
             component={
               <BreadcrumbLink
                 href={`/${workspaceSlug}/projects/${projectId}/archives/issues`}
-                label="Work items"
+                label={t("common.work_items")}
                 icon={<WorkItemsOutline className="h-4 w-4 text-tertiary" />}
               />
             }

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import type React from "react";
 // plane imports
 import { Icon } from "@makeplane/propel/components/icon";
@@ -43,11 +44,12 @@ const APPLIED_DOT = <span className="absolute -top-0.5 -right-0.5 size-2 rounded
  * outlive the menu popup that asks for it.
  */
 export function FiltersDropdown(props: Props) {
+  const { t } = useTranslation();
   const {
     children,
     miniIcon,
     icon,
-    title = "Dropdown",
+    title: titleProp,
     placement,
     disabled = false,
     tabIndex,
@@ -55,6 +57,7 @@ export function FiltersDropdown(props: Props) {
     isFiltersApplied = false,
     iconOnly = false,
   } = props;
+  const title = titleProp ?? t("ui.issues.dropdown");
 
   const renderTriggerContent = () => {
     if (menuButton) return menuButton;

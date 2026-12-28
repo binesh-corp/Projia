@@ -66,7 +66,7 @@ export const TimezoneSelect = observer(function TimezoneSelect(props: TTimezoneS
     error = false,
     errorMessage,
     fieldLabel,
-    label = "Select a timezone",
+    label: labelProp,
     size = "lg",
     width,
     className = "",
@@ -77,6 +77,7 @@ export const TimezoneSelect = observer(function TimezoneSelect(props: TTimezoneS
   const { contains } = useFilter();
   const { disabled: isDisabled, timezones } = useTimezone();
   // derived values
+  const label = labelProp ?? t("ui.content.common.select_timezone");
   const isSelectDisabled = Boolean(isDisabled) || disabled;
   const options: TTimezoneOption[] = timezones.map((option) => ({
     value: option.value,

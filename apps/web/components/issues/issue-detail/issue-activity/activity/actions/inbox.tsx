@@ -7,6 +7,7 @@
 import { observer } from "mobx-react";
 // hooks
 import { IntakeOutline } from "@makeplane/propel/icons";
+import { RichMessage } from "@/components/issues/rich-message";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
 import { IssueActivityBlockComponent } from "./";
@@ -26,15 +27,15 @@ export const IssueInboxActivity = observer(function IssueInboxActivity(props: TI
   const getInboxActivityMessage = () => {
     switch (activity?.verb) {
       case "-1":
-        return "declined this work item from intake.";
+        return "ui.issues.activity.intake_declined";
       case "0":
-        return "snoozed this work item.";
+        return "ui.issues.activity.intake_snoozed";
       case "1":
-        return "accepted this work item from intake.";
+        return "ui.issues.activity.intake_accepted";
       case "2":
-        return "declined this work item from intake by marking a duplicate work item.";
+        return "ui.issues.activity.intake_duplicate";
       default:
-        return "updated intake work item status.";
+        return "ui.issues.activity.intake_updated";
     }
   };
 
@@ -45,7 +46,7 @@ export const IssueInboxActivity = observer(function IssueInboxActivity(props: TI
       activityId={activityId}
       ends={ends}
     >
-      <>{getInboxActivityMessage()}</>
+      <RichMessage i18nKey={getInboxActivityMessage()} values={{}} />
     </IssueActivityBlockComponent>
   );
 });

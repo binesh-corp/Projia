@@ -66,21 +66,17 @@ export const CreateUpdateModuleModal = observer(function CreateUpdateModuleModal
         handleClose();
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module created successfully.",
+          title: t("common.success"),
+          message: t("ui.planning.modules.created"),
         });
         return null;
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: t("common.error.label"),
           message:
-            err?.detail ??
-            err?.error ??
-            err?.parent?.[0] ??
-            err?.level?.[0] ??
-            "Module could not be created. Please try again.",
+            err?.detail ?? err?.error ?? err?.parent?.[0] ?? err?.level?.[0] ?? t("ui.planning.modules.create_error"),
         });
       });
   };
@@ -95,21 +91,17 @@ export const CreateUpdateModuleModal = observer(function CreateUpdateModuleModal
 
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module updated successfully.",
+          title: t("common.success"),
+          message: t("ui.planning.modules.updated"),
         });
         return null;
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: t("common.error.label"),
           message:
-            err?.detail ??
-            err?.error ??
-            err?.parent?.[0] ??
-            err?.level?.[0] ??
-            "Module could not be updated. Please try again.",
+            err?.detail ?? err?.error ?? err?.parent?.[0] ?? err?.level?.[0] ?? t("ui.planning.modules.update_error"),
         });
       });
   };

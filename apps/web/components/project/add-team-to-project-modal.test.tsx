@@ -71,14 +71,14 @@ describe("AddTeamToProjectModal", () => {
     expect(box("me").disabled).toBe(true);
     expect(box("owner").disabled).toBe(true);
     expect(box("sara").disabled).toBe(false);
-    expect(screen.getByRole("button", { name: "Add 2 members" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "ui.project.team.apply_add" })).toBeTruthy();
   });
 
   it("adds the ticked newcomers and removes the unticked members", async () => {
     await open();
     fireEvent.click(box("sara"));
     fireEvent.click(box("neda"));
-    fireEvent.click(screen.getByRole("button", { name: "Apply: add 1, remove 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "ui.project.team.apply_both" }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(spies.add).toHaveBeenCalledWith("acme", "p1", { members: [{ member_id: "ali", role: 15 }] });
@@ -90,10 +90,12 @@ describe("AddTeamToProjectModal", () => {
     await open();
     fireEvent.click(box("ali"));
     fireEvent.click(box("neda"));
-    expect((screen.getByRole("button", { name: "No changes" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "ui.project.team.no_changes" }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
 
     fireEvent.click(box("sara"));
-    fireEvent.click(screen.getByRole("button", { name: "Remove 1 member" }));
+    fireEvent.click(screen.getByRole("button", { name: "ui.project.team.apply_remove" }));
 
     await waitFor(() => expect(spies.remove).toHaveBeenCalledWith("acme", "p1", "sara"));
     expect(spies.add).not.toHaveBeenCalled();
@@ -105,7 +107,7 @@ describe("AddTeamToProjectModal", () => {
     spies.add.mockRejectedValueOnce({ ...refusal, can_set_rate: true });
     await open();
     fireEvent.click(box("sara"));
-    const apply = () => fireEvent.click(screen.getByRole("button", { name: "Apply: add 2, remove 1" }));
+    const apply = () => fireEvent.click(screen.getByRole("button", { name: "ui.project.team.apply_both" }));
     apply();
 
     fireEvent.change(await screen.findByRole("spinbutton", { name: amountOf("ali") }), { target: { value: "12" } });
@@ -126,7 +128,7 @@ describe("AddTeamToProjectModal", () => {
   it("offers only the waiver to someone who may not set pay", async () => {
     spies.add.mockRejectedValueOnce({ ...refusal, can_set_rate: false });
     await open();
-    fireEvent.click(screen.getByRole("button", { name: "Add 2 members" }));
+    fireEvent.click(screen.getByRole("button", { name: "ui.project.team.apply_add" }));
 
     expect(await screen.findByRole("checkbox", { name: waiverOf("ali") })).toBeTruthy();
     expect(screen.queryByRole("spinbutton")).toBeNull();
@@ -138,7 +140,7 @@ describe("AddTeamToProjectModal", () => {
     spies.remove.mockRejectedValue({ error: "You cannot remove a user having role higher than you" });
     await open();
     fireEvent.click(box("sara"));
-    fireEvent.click(screen.getByRole("button", { name: "Apply: add 2, remove 1" }));
+    fireEvent.click(screen.getByRole("button", { name: "ui.project.team.apply_both" }));
 
     await waitFor(() =>
       expect(spies.toast).toHaveBeenCalledWith(

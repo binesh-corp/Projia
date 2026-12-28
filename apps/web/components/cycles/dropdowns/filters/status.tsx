@@ -26,7 +26,7 @@ export const FilterStatus = observer(function FilterStatus(props: Props) {
 
   return (
     <FilterSubmenu
-      label="Status of the cycle"
+      label={t("ui.planning.cycles.status_filter")}
       options={options}
       appliedFilters={appliedFilters}
       onToggle={handleUpdate}

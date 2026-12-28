@@ -68,7 +68,7 @@ export const PowerKWorkItemEstimatesMenu = observer(function PowerKWorkItemEstim
           );
         })
       ) : (
-        <div className="text-center">No estimate found</div>
+        <div className="text-center">{t("ui.content.power_k.no_estimate")}</div>
       )}
     </Command.Group>
   );

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import React from "react";
 import { observer } from "mobx-react";
 import { WarningCircleOutline } from "@makeplane/propel/icons";
@@ -20,20 +21,21 @@ export const InvalidFilterItem = observer(function InvalidFilterItem<
   E extends TExternalFilter,
 >(props: IFilterItemProps<P, E>) {
   const { condition, filter, isDisabled = false, showTransition = true } = props;
+  const { t } = useTranslation();
 
   return (
     <FilterItemContainer
       conditionValue={condition.value}
       showTransition={showTransition}
       variant="error"
-      label="Invalid filter"
-      tooltipContent="This filter condition is no longer valid. The property may have been deleted or your access to it may have changed."
+      label={t("ui.issues.filter.invalid")}
+      tooltipContent={t("ui.issues.filter.invalid_description")}
     >
       {/* Property section */}
       <FilterItemProperty
         conditionId={condition.id}
         icon={WarningCircleOutline}
-        label="Invalid filter"
+        label={t("ui.issues.filter.invalid")}
         filter={filter}
         isDisabled={isDisabled}
       />

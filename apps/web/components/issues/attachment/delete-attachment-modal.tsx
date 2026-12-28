@@ -16,6 +16,7 @@ import { ConfirmDialog } from "@plane/blocks/dialog";
 // helper
 import { getFileName } from "@plane/utils";
 // hooks
+import { RichMessage } from "@/components/issues/rich-message";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // types
 import type { TAttachmentOperations } from "../issue-detail-widgets/attachments/helper";
@@ -72,10 +73,10 @@ export const IssueAttachmentDeleteModal = observer(function IssueAttachmentDelet
       title={t("attachment.delete")}
       content={
         <>
-          {/* TODO: Translate here */}
-          Are you sure you want to delete attachment-{" "}
-          <span className="font-bold">{getFileName(attachment.attributes.name)}</span>? This attachment will be
-          permanently removed. This action cannot be undone.
+          <RichMessage
+            i18nKey="ui.issues.attachment.delete_confirm"
+            values={{ name: <span className="font-bold">{getFileName(attachment.attributes.name)}</span> }}
+          />
         </>
       }
     />

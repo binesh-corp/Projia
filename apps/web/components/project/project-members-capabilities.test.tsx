@@ -88,7 +88,7 @@ describe("add member buttons", () => {
     render(<ProjectMemberList projectId="p1" workspaceSlug="acme" />);
     return {
       add: screen.queryByRole("button", { name: "add_member" }),
-      team: screen.queryByRole("button", { name: "Add team" }),
+      team: screen.queryByRole("button", { name: "ui.project.members.add_team" }),
     };
   };
 
@@ -188,7 +188,7 @@ describe("adding a team", () => {
     server.capabilities = { "project.members.manage": true };
     await open();
     expect((screen.getByRole("checkbox", { name: "boss" }) as HTMLInputElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Add 1 member" }));
+    fireEvent.click(screen.getByRole("button", { name: "ui.project.team.apply_add" }));
     expect(spies.add).toHaveBeenCalledWith("acme", "p1", { members: [{ member_id: "ali", role: GUEST }] });
   });
 });

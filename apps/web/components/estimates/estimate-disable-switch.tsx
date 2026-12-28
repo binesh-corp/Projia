@@ -61,7 +61,7 @@ export const EstimateDisableSwitch = observer(function EstimateDisableSwitch(pro
         void disableEstimate();
       }}
       disabled={!isAdmin}
-      aria-label="Toggle attributes"
+      aria-label={t("ui.project.estimates.toggle")}
     />
   );
 });

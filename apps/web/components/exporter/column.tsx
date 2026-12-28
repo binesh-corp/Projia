@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Badge } from "@makeplane/propel/components/badge";
 import { AnchorButton } from "@makeplane/propel/components/anchor-button";
@@ -25,10 +26,11 @@ export const useExportColumns = () => {
   // Called from an `observer` component, so reading the profile here re-renders the table when
   // the async profile load lands.
   const { calendarSystem } = useUserProfile();
+  const { t } = useTranslation();
   const columns = [
     {
       key: "Exported By",
-      content: "Exported By",
+      content: t("ui.project.export.exported_by"),
       tdRender: (rowData: RowData) => {
         const { avatar_url, display_name, email } = rowData.initiated_by_detail;
         return (
@@ -46,18 +48,22 @@ export const useExportColumns = () => {
     },
     {
       key: "Exported On",
-      content: "Exported On",
+      content: t("ui.project.export.exported_on"),
       tdRender: (rowData: RowData) => <span>{renderFormattedDate(rowData.created_at, undefined, calendarSystem)}</span>,
     },
 
     {
       key: "Exported projects",
-      content: "Exported projects",
-      tdRender: (rowData: RowData) => <div className="text-body-xs-regular">{rowData.project.length} project(s)</div>,
+      content: t("ui.project.export.exported_projects"),
+      tdRender: (rowData: RowData) => (
+        <div className="text-body-xs-regular">
+          {t("ui.project.export.project_count", { count: rowData.project.length })}
+        </div>
+      ),
     },
     {
       key: "Format",
-      content: "Format",
+      content: t("ui.project.export.format"),
       tdRender: (rowData: RowData) => (
         <span className="text-body-xs-regular">
           {rowData.provider === "csv"
@@ -72,7 +78,7 @@ export const useExportColumns = () => {
     },
     {
       key: "Status",
-      content: "Status",
+      content: t("ui.project.export.status_label"),
       tdRender: (rowData: RowData) => (
         <Badge
           size="sm"
@@ -88,13 +94,13 @@ export const useExportColumns = () => {
                     : "neutral"
           }
           render={<span className="capitalize" />}
-          label={rowData.status}
+          label={t(`ui.project.export.status.${rowData.status}`)}
         />
       ),
     },
     {
       key: "Download",
-      content: "Download",
+      content: t("ui.project.export.download"),
       tdRender: (rowData: RowData) =>
         checkExpiry(rowData.created_at) ? (
           <>
@@ -107,7 +113,7 @@ export const useExportColumns = () => {
                   href={rowData?.url}
                   rel="noopener noreferrer"
                   icon={<Icon icon={DownloadOutline} />}
-                  label="Download"
+                  label={t("ui.project.export.download")}
                 />
               </div>
             ) : (

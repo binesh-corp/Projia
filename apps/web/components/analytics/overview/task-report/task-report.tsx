@@ -10,6 +10,7 @@ import { useParams } from "react-router";
 // propel
 import { Button } from "@makeplane/propel/components/button";
 // plane imports
+import { useTranslation } from "@plane/i18n";
 import type { IEstimate } from "@plane/types";
 // plane blocks
 import { RadarChart as PlaneRadarChart } from "@plane/blocks/charts/radar-chart";
@@ -32,12 +33,12 @@ const issueService = new IssueService();
 type TGroup = "backlog" | "unstarted" | "started" | "completed" | "cancelled";
 
 const GROUPS: TGroup[] = ["backlog", "unstarted", "started", "completed", "cancelled"];
-const GROUP_META: Record<TGroup, { label: string; color: string }> = {
-  backlog: { label: "Backlog", color: "#9ca3af" },
-  unstarted: { label: "Unstarted", color: "#3b82f6" },
-  started: { label: "Started", color: "#f59e0b" },
-  completed: { label: "Completed", color: "#22c55e" },
-  cancelled: { label: "Cancelled", color: "#ef4444" },
+const GROUP_META: Record<TGroup, { labelKey: string; color: string }> = {
+  backlog: { labelKey: "workspace_projects.state.backlog", color: "#9ca3af" },
+  unstarted: { labelKey: "workspace_projects.state.unstarted", color: "#3b82f6" },
+  started: { labelKey: "workspace_projects.state.started", color: "#f59e0b" },
+  completed: { labelKey: "workspace_projects.state.completed", color: "#22c55e" },
+  cancelled: { labelKey: "workspace_projects.state.cancelled", color: "#ef4444" },
 };
 const PRIORITIES = ["urgent", "high", "medium", "low", "none"];
 const PRIORITY_COLOR: Record<string, string> = {
@@ -48,8 +49,7 @@ const PRIORITY_COLOR: Record<string, string> = {
   none: "#9ca3af",
 };
 const TRACK_STYLE = { background: "rgba(128, 128, 128, 0.15)" };
-const SIGN_IN_HINT =
-  "Could not load the work items. Check that you are signed in and that the API is reachable, then press Refresh.";
+const SIGN_IN_HINT_KEY = "ui.planning.report.sign_in_hint";
 
 type TStateLite = { id: string; name: string; group: TGroup };
 type TPointLite = { id: string; value: string; estimateType: string; key: number };
@@ -95,7 +95,7 @@ type TProjectRow = {
   completed: number;
   estimated: number;
   points: number;
-  systems: string;
+  systems: string[];
 };
 /** One corner of an attribute radar: a value of the attribute's scale. */
 type TInsightAxis = { label: string; count: number; spendTasks: number };
@@ -119,10 +119,10 @@ type TProjectInsight = {
 /** Attribute types in the order their radars are shown; a project shows at most four. */
 const ATTRIBUTE_ORDER = ["points", "time", "categories", "cost"];
 const ATTRIBUTE_LABEL: Record<string, string> = {
-  points: "Points",
-  time: "Time",
-  categories: "Categories",
-  cost: "Cost",
+  points: "points",
+  time: "ui.planning.report.time",
+  categories: "common.categories",
+  cost: "ui.planning.report.cost",
 };
 const MAX_ATTRIBUTES = 4;
 
@@ -254,7 +254,7 @@ async function loadWorkspace(workspaceSlug: string): Promise<TAnalytics> {
       const attributes = buildAttributes(estimateList, project.estimate ?? null, issues, valueRows);
       return {
         id: projectId,
-        name: project.name ?? "Untitled project",
+        name: project.name ?? "",
         states: (states ?? []).map((state) => ({
           id: state.id ?? "",
           name: state.name ?? "",
@@ -373,7 +373,7 @@ function analyse(projects: TProjectData[], today: string): TAnalytics {
       completed: row.completed,
       estimated: row.estimated,
       points: row.points,
-      systems: project.estimateTypes.join(", ") || "none",
+      systems: project.estimateTypes,
     });
   }
 
@@ -488,13 +488,14 @@ const SPEND_COLOR = "#f59e0b";
  * task on the value, Spend is the tasks whose spend for this attribute lands on it.
  */
 function AttributeRadar({ attribute, spendAvailable }: { attribute: TAttributeInsight; spendAvailable: boolean }) {
+  const { t } = useTranslation();
   const data = attribute.axes.map((axis) => ({
     key: axis.label,
     name: axis.label,
     estimate: axis.count,
     spend: spendAvailable ? axis.spendTasks : 0,
   }));
-  const title = ATTRIBUTE_LABEL[attribute.type] ?? attribute.type;
+  const title = ATTRIBUTE_LABEL[attribute.type] ? t(ATTRIBUTE_LABEL[attribute.type]) : attribute.type;
 
   return (
     <div className="flex min-w-0 flex-col gap-4 rounded-lg border border-subtle p-4">
@@ -506,17 +507,17 @@ function AttributeRadar({ attribute, spendAvailable }: { attribute: TAttributeIn
         </span>
       </div>
       {attribute.axes.length < 3 ? (
-        <p className="text-sm text-secondary">A radar needs at least 3 values on the scale.</p>
+        <p className="text-sm text-secondary">{t("ui.planning.report.radar_min_values")}</p>
       ) : (
         <>
           <div className="text-xs flex flex-wrap items-center gap-4 text-secondary">
             <span className="flex items-center gap-2">
               <span className="inline-block size-2.5 rounded-full" style={{ backgroundColor: ESTIMATE_COLOR }} />
-              Estimate (tasks)
+              {t("ui.planning.report.estimate_tasks")}
             </span>
             <span className="flex items-center gap-2">
               <span className="inline-block size-2.5 rounded-full" style={{ backgroundColor: SPEND_COLOR }} />
-              Spend (tasks)
+              {t("ui.planning.report.spend_tasks")}
             </span>
           </div>
           <PlaneRadarChart
@@ -526,7 +527,7 @@ function AttributeRadar({ attribute, spendAvailable }: { attribute: TAttributeIn
             radars={[
               {
                 key: "estimate",
-                name: "Estimate (tasks)",
+                name: t("ui.planning.report.estimate_tasks"),
                 fill: ESTIMATE_COLOR,
                 stroke: ESTIMATE_COLOR,
                 fillOpacity: 0.25,
@@ -534,7 +535,7 @@ function AttributeRadar({ attribute, spendAvailable }: { attribute: TAttributeIn
               },
               {
                 key: "spend",
-                name: "Spend (tasks)",
+                name: t("ui.planning.report.spend_tasks"),
                 fill: SPEND_COLOR,
                 stroke: SPEND_COLOR,
                 fillOpacity: 0.25,
@@ -548,14 +549,16 @@ function AttributeRadar({ attribute, spendAvailable }: { attribute: TAttributeIn
         </>
       )}
       {attribute.unestimated > 0 && (
-        <p className="text-xs text-tertiary">{formatNumber(attribute.unestimated)} items have no value here.</p>
+        <p className="text-xs text-tertiary">
+          {t("ui.planning.report.items_without_value", { count: attribute.unestimated })}
+        </p>
       )}
       {attribute.spendOutside > 0 && (
         <p className="text-xs text-tertiary">
-          {formatNumber(attribute.spendOutside)} spend entries are outside this scale.
+          {t("ui.planning.report.spend_outside_scale", { count: attribute.spendOutside })}
         </p>
       )}
-      {!spendAvailable && <p className="text-xs text-tertiary">Spend is off for this workspace, so spend is zero.</p>}
+      {!spendAvailable && <p className="text-xs text-tertiary">{t("ui.planning.report.spend_off")}</p>}
     </div>
   );
 }
@@ -645,12 +648,13 @@ function Table({ headers, rows }: { headers: string[]; rows: TTableRow[] }) {
  * so it shows what the signed-in user can see.
  */
 export function TaskReport() {
+  const { t } = useTranslation();
   const { workspaceSlug } = useParams();
   const { isLoading: accessLoading, allowed } = useAnalyticAccess(workspaceSlug);
   const [reloadKey, setReloadKey] = useState(0);
   const [data, setData] = useState<TAnalytics | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [hasError, setHasError] = useState(false);
   const [loadedAt, setLoadedAt] = useState<Date | null>(null);
   const [insightProjectId, setInsightProjectId] = useState("");
 
@@ -659,7 +663,7 @@ export function TaskReport() {
     let cancelled = false;
     const load = async () => {
       setLoading(true);
-      setError(null);
+      setHasError(false);
       try {
         const result = await loadWorkspace(workspaceSlug);
         if (cancelled) return;
@@ -668,7 +672,7 @@ export function TaskReport() {
       } catch {
         if (!cancelled) {
           setData(null);
-          setError(SIGN_IN_HINT);
+          setHasError(true);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -690,22 +694,33 @@ export function TaskReport() {
   // The section is hidden while the flag is switched off for the workspace.
   if (allowed === false) return null;
   if (accessLoading || allowed === undefined) {
-    return <div className="text-sm text-secondary">Loading...</div>;
+    return <div className="text-sm text-secondary">{t("common.loading")}</div>;
   }
+
+  const projectHeader = t("common.project");
+  const stateHeader = t("common.state");
+  const groupHeader = t("ui.planning.report.group");
+  const statusGroupHeader = t("common.state_group");
+  const itemsHeader = t("ui.planning.report.items");
+  const shareHeader = t("ui.planning.report.share");
+  const estimatedHeader = t("ui.planning.report.estimated");
+  const pointsHeader = t("points");
+  const completedHeader = t("common.completed");
+  const systemsHeader = t("ui.planning.report.estimate_systems");
 
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-6">
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-h6-medium text-primary">Task report</h1>
+            <h1 className="text-h6-medium text-primary">{t("ui.planning.report.title")}</h1>
             <p className="text-sm text-secondary">
-              Work item status and estimates for this workspace.
-              {loadedAt ? ` Loaded at ${loadedAt.toLocaleTimeString()}.` : ""}
+              {t("ui.planning.report.subtitle")}
+              {loadedAt ? ` ${t("ui.planning.report.loaded_at", { time: loadedAt.toLocaleTimeString() })}` : ""}
             </p>
           </div>
           <Button
-            label={loading ? "Loading..." : "Refresh"}
+            label={loading ? t("common.loading") : t("refresh")}
             variant="secondary"
             size="md"
             onClick={() => setReloadKey((key) => key + 1)}
@@ -714,53 +729,66 @@ export function TaskReport() {
           />
         </header>
 
-        {error && (
-          <div className="text-sm rounded-lg border border-subtle bg-surface-1 p-4 text-danger-primary">{error}</div>
+        {hasError && (
+          <div className="text-sm rounded-lg border border-subtle bg-surface-1 p-4 text-danger-primary">
+            {t(SIGN_IN_HINT_KEY)}
+          </div>
         )}
 
         {data && (
           <>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <StatTile label="Work items" value={formatNumber(data.total)} hint={`${data.projects} projects`} />
               <StatTile
-                label="Open"
+                label={t("common.work_items")}
+                value={formatNumber(data.total)}
+                hint={t("ui.planning.report.projects_count", { count: data.projects })}
+              />
+              <StatTile
+                label={t("ui.planning.report.open")}
                 value={formatNumber(data.open)}
-                hint={`${pct(data.open, data.total)}% of all items`}
+                hint={t("ui.planning.report.percent_of_all", { percent: pct(data.open, data.total) })}
               />
               <StatTile
-                label="Completed"
+                label={completedHeader}
                 value={formatNumber(data.completed)}
-                hint={`${pct(data.completed, data.total)}% of all items`}
+                hint={t("ui.planning.report.percent_of_all", { percent: pct(data.completed, data.total) })}
               />
               <StatTile
-                label="Estimated"
+                label={estimatedHeader}
                 value={`${pct(data.estimated, data.total)}%`}
-                hint={`${formatNumber(data.estimated)} of ${formatNumber(data.total)} items`}
+                hint={t("ui.planning.report.items_of_total", {
+                  value: formatNumber(data.estimated),
+                  total: formatNumber(data.total),
+                })}
               />
               <StatTile
-                label="Total points"
+                label={t("ui.planning.report.total_points")}
                 value={formatNumber(data.points)}
-                hint={`${formatNumber(data.pointItems)} items with a points estimate`}
+                hint={t("ui.planning.report.items_with_points", { count: data.pointItems })}
               />
               <StatTile
-                label="Average points per item"
+                label={t("ui.planning.report.average_points")}
                 value={data.pointItems > 0 ? formatNumber(data.points / data.pointItems) : "-"}
-                hint="Over points-estimated items"
+                hint={t("ui.planning.report.average_points_hint")}
               />
-              <StatTile label="Overdue" value={formatNumber(data.overdue)} hint="Open items past their target date" />
               <StatTile
-                label="Unassigned"
+                label={t("ui.planning.report.overdue")}
+                value={formatNumber(data.overdue)}
+                hint={t("ui.planning.report.overdue_hint")}
+              />
+              <StatTile
+                label={t("unassigned")}
                 value={formatNumber(data.unassigned)}
-                hint={`${pct(data.unassigned, data.total)}% of all items`}
+                hint={t("ui.planning.report.percent_of_all", { percent: pct(data.unassigned, data.total) })}
               />
             </div>
 
-            <Section title="Status">
+            <Section title={t("common.status")}>
               <div className="mb-4 flex h-4 overflow-hidden rounded-full" style={TRACK_STYLE}>
                 {GROUPS.map((group) => (
                   <div
                     key={group}
-                    title={`${GROUP_META[group].label}: ${data.groups[group].count}`}
+                    title={`${t(GROUP_META[group].labelKey)}: ${data.groups[group].count}`}
                     style={{
                       width: `${pct(data.groups[group].count, data.total)}%`,
                       backgroundColor: GROUP_META[group].color,
@@ -769,78 +797,78 @@ export function TaskReport() {
                 ))}
               </div>
               <Table
-                headers={["Status group", "Items", "Share", "Estimated", "Points"]}
+                headers={[statusGroupHeader, itemsHeader, shareHeader, estimatedHeader, pointsHeader]}
                 rows={GROUPS.map((group) => ({
                   key: group,
                   cells: {
-                    "Status group": (
+                    [statusGroupHeader]: (
                       <span className="flex items-center gap-2">
                         <span
                           className="inline-block size-2.5 rounded-full"
                           style={{ backgroundColor: GROUP_META[group].color }}
                         />
-                        {GROUP_META[group].label}
+                        {t(GROUP_META[group].labelKey)}
                       </span>
                     ),
-                    Items: formatNumber(data.groups[group].count),
-                    Share: `${pct(data.groups[group].count, data.total)}%`,
-                    Estimated: `${pct(data.groups[group].estimated, data.groups[group].count)}%`,
-                    Points: formatNumber(data.groups[group].points),
+                    [itemsHeader]: formatNumber(data.groups[group].count),
+                    [shareHeader]: `${pct(data.groups[group].count, data.total)}%`,
+                    [estimatedHeader]: `${pct(data.groups[group].estimated, data.groups[group].count)}%`,
+                    [pointsHeader]: formatNumber(data.groups[group].points),
                   },
                 }))}
               />
             </Section>
 
-            <Section title="States">
+            <Section title={t("common.states")}>
               <Table
-                headers={["State", "Project", "Group", "Items", "Estimated", "Points"]}
+                headers={[stateHeader, projectHeader, groupHeader, itemsHeader, estimatedHeader, pointsHeader]}
                 rows={data.states.map((state) => ({
                   key: state.id,
                   cells: {
-                    State: state.name,
-                    Project: state.project,
-                    Group: GROUP_META[state.group].label,
-                    Items: formatNumber(state.count),
-                    Estimated: `${pct(state.estimated, state.count)}%`,
-                    Points: formatNumber(state.points),
+                    [stateHeader]: state.name,
+                    [projectHeader]: state.project || t("ui.planning.report.untitled_project"),
+                    [groupHeader]: t(GROUP_META[state.group].labelKey),
+                    [itemsHeader]: formatNumber(state.count),
+                    [estimatedHeader]: `${pct(state.estimated, state.count)}%`,
+                    [pointsHeader]: formatNumber(state.points),
                   },
                 }))}
               />
             </Section>
 
             <div className="grid gap-6 md:grid-cols-2">
-              <Section title="Estimates">
+              <Section title={t("common.estimates")}>
                 {data.distribution.length === 0 ? (
-                  <p className="text-sm text-secondary">No work item has an estimate yet.</p>
+                  <p className="text-sm text-secondary">{t("ui.planning.report.no_estimates")}</p>
                 ) : (
                   <div className="flex flex-col gap-2">
                     {data.distribution.map((entry) => (
                       <BarRow
                         key={`${entry.estimateType}|${entry.value}`}
-                        label={`${entry.value} (${entry.estimateType || "estimate"})`}
+                        label={`${entry.value} (${t(ATTRIBUTE_LABEL[entry.estimateType] ?? "common.estimate")})`}
                         value={entry.count}
                         max={maxDistribution}
                         color="#6366f1"
-                        suffix=" items"
+                        suffix={` ${t("ui.planning.report.items_suffix")}`}
                       />
                     ))}
                     <BarRow
-                      label="Not estimated"
+                      label={t("ui.planning.report.not_estimated")}
                       value={data.total - data.estimated}
                       max={maxDistribution}
                       color="#9ca3af"
-                      suffix=" items"
+                      suffix={` ${t("ui.planning.report.items_suffix")}`}
                     />
                   </div>
                 )}
               </Section>
 
-              <Section title="Priority">
+              <Section title={t("common.priority")}>
                 <div className="flex flex-col gap-2">
                   {PRIORITIES.map((priority) => (
                     <BarRow
                       key={priority}
-                      label={priority.charAt(0).toUpperCase() + priority.slice(1)}
+                      label={t(priority)}
                       value={data.priority[priority] ?? 0}
                       max={maxPriority}
                       color={PRIORITY_COLOR[priority]}
@@ -850,9 +878,9 @@ export function TaskReport() {
               </Section>
             </div>
 
-            <Section title="Attribute insights">
+            <Section title={t("ui.planning.report.attribute_insights")}>
               {data.insights.length === 0 ? (
-                <p className="text-sm text-secondary">No projects in this workspace.</p>
+                <p className="text-sm text-secondary">{t("ui.planning.report.no_projects")}</p>
               ) : (
                 <>
                   <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -863,13 +891,12 @@ export function TaskReport() {
                     >
                       {data.insights.map((item) => (
                         <option key={item.id} value={item.id}>
-                          {item.name}
+                          {item.name || t("ui.planning.report.untitled_project")}
                         </option>
                       ))}
                     </select>
                     <span className="text-xs text-secondary">
-                      One radar per attribute of this project (at most {MAX_ATTRIBUTES}). Each corner is one value on
-                      its scale.
+                      {t("ui.planning.report.radar_help", { count: MAX_ATTRIBUTES })}
                     </span>
                   </div>
                   {insight && insight.attributes.length > 0 ? (
@@ -883,24 +910,25 @@ export function TaskReport() {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-sm text-secondary">This project has no attribute to chart.</p>
+                    <p className="text-sm text-secondary">{t("ui.planning.report.no_attribute")}</p>
                   )}
                 </>
               )}
             </Section>
 
-            <Section title="Projects">
+            <Section title={t("common.projects")}>
               <Table
-                headers={["Project", "Items", "Completed", "Estimated", "Points", "Estimate systems"]}
+                headers={[projectHeader, itemsHeader, completedHeader, estimatedHeader, pointsHeader, systemsHeader]}
                 rows={data.projectRows.map((row) => ({
                   key: row.id,
                   cells: {
-                    Project: row.name,
-                    Items: formatNumber(row.total),
-                    Completed: `${pct(row.completed, row.total)}%`,
-                    Estimated: `${pct(row.estimated, row.total)}%`,
-                    Points: formatNumber(row.points),
-                    "Estimate systems": row.systems,
+                    [projectHeader]: row.name || t("ui.planning.report.untitled_project"),
+                    [itemsHeader]: formatNumber(row.total),
+                    [completedHeader]: `${pct(row.completed, row.total)}%`,
+                    [estimatedHeader]: `${pct(row.estimated, row.total)}%`,
+                    [pointsHeader]: formatNumber(row.points),
+                    [systemsHeader]:
+                      row.systems.map((type) => t(ATTRIBUTE_LABEL[type] ?? type)).join("، ") || t("common.none"),
                   },
                 }))}
               />

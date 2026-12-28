@@ -28,7 +28,9 @@ export const WorkItemsModalHeader = observer(function WorkItemsModalHeader(props
   return (
     <div className="flex items-center justify-between gap-4 bg-surface-1 px-5 py-4 text-body-xs-regular">
       <h3 className="text-body-md-semibold break-words">
-        Analytics for {title} {cycle && `in ${cycle.name}`} {module && `in ${module.name}`}
+        {t("ui.planning.analytics.analytics_for", { title })}{" "}
+        {cycle && t("ui.planning.analytics.in_name", { name: cycle.name })}{" "}
+        {module && t("ui.planning.analytics.in_name", { name: module.name })}
       </h3>
       <div className="flex items-center gap-2">
         <div className="hidden md:block">

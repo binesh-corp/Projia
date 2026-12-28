@@ -165,7 +165,10 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
 
   return (
     <div className="mt-6 mb-10 flex flex-col divide-y divide-subtle overflow-hidden rounded-lg border border-subtle bg-layer-2">
-      <DefaultSettingItem title="Project Lead" description="Select the project lead for the project.">
+      <DefaultSettingItem
+        title={t("ui.project.members.lead_title")}
+        description={t("ui.project.members.lead_description")}
+      >
         {currentProjectDetails ? (
           <Controller
             control={control}
@@ -192,7 +195,10 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
           </Loader>
         )}
       </DefaultSettingItem>
-      <DefaultSettingItem title="Default Assignee" description="Select the default assignee for the project.">
+      <DefaultSettingItem
+        title={t("ui.project.members.assignee_title")}
+        description={t("ui.project.members.assignee_description")}
+      >
         {currentProjectDetails ? (
           <Controller
             control={control}
@@ -221,8 +227,8 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
       </DefaultSettingItem>
       {currentProjectDetails && (
         <DefaultSettingItem
-          title="Guest access"
-          description="This will allow guests to have view access to all the project work items."
+          title={t("ui.project.members.guest_title")}
+          description={t("ui.project.members.guest_description")}
         >
           <div className="flex items-center justify-end">
             <Switch
@@ -230,7 +236,7 @@ export const ProjectSettingsMemberDefaults = observer(function ProjectSettingsMe
               checked={!!currentProjectDetails?.guest_view_all_features}
               onCheckedChange={toggleGuestViewAllIssues}
               disabled={!isAdmin}
-              aria-label="Guest access"
+              aria-label={t("ui.project.members.guest_title")}
             />
           </div>
         </DefaultSettingItem>

@@ -35,9 +35,9 @@ export const StateQuickActions = observer(function StateQuickActions(props: TSta
   // derived values
   const isDeleteDisabled = !!state.default || totalStates === 1;
   const deleteDisabledReason = state.default
-    ? "Cannot delete the default state."
+    ? t("ui.project.states.cannot_delete_default")
     : totalStates === 1
-      ? "Cannot have an empty group."
+      ? t("ui.project.states.cannot_empty_group")
       : undefined;
 
   const handleMarkAsDefault = async () => {
@@ -61,11 +61,9 @@ export const StateQuickActions = observer(function StateQuickActions(props: TSta
       const errorStatus = error as { status: number; data: { error: string } };
       setToast({
         type: "error",
-        title: "Error!",
+        title: t("toast.error"),
         message:
-          errorStatus.status === 400
-            ? "This state contains some work items within it, please move them to some other state to delete this state."
-            : "State could not be deleted. Please try again.",
+          errorStatus.status === 400 ? t("ui.project.states.has_work_items") : t("ui.project.states.delete_failed"),
       });
     } finally {
       setIsDeleting(false);
@@ -79,13 +77,8 @@ export const StateQuickActions = observer(function StateQuickActions(props: TSta
         handleSubmit={handleDeleteState}
         isSubmitting={isDeleting}
         isOpen={isDeleteModalOpen}
-        title="Delete State"
-        content={
-          <>
-            Are you sure you want to delete state- <span className="font-medium text-primary">{state?.name}</span>? All
-            of the data related to the state will be permanently removed. This action cannot be undone.
-          </>
-        }
+        title={t("ui.project.states.delete_title")}
+        content={<>{t("ui.project.states.delete_confirm", { name: state?.name ?? "" })}</>}
       />
       <Menu>
         <MenuTrigger
@@ -104,7 +97,7 @@ export const StateQuickActions = observer(function StateQuickActions(props: TSta
           {!state.default && (
             <MenuItem
               icon={<Icon icon={DefaultTabOutline} />}
-              label={isMarkingAsDefault ? "Marking as default" : "Mark as default"}
+              label={isMarkingAsDefault ? t("ui.project.states.marking_default") : t("ui.project.states.mark_default")}
               disabled={isMarkingAsDefault}
               onClick={() => void handleMarkAsDefault()}
             />

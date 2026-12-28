@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useState } from "react";
 // ui
 import { ConfirmDialog } from "@plane/blocks/dialog";
@@ -27,6 +28,7 @@ export function ArchiveCycleModal(props: Props) {
   const router = useAppRouter();
   // states
   const [isArchiving, setIsArchiving] = useState(false);
+  const { t } = useTranslation();
   // store hooks
   const { getCycleNameById, archiveCycle } = useCycle();
 
@@ -43,8 +45,8 @@ export function ArchiveCycleModal(props: Props) {
       .then(() => {
         setToast({
           type: "success",
-          title: "Archive success",
-          message: "Your archives can be found in project archives.",
+          title: t("ui.planning.common.archive_success_title"),
+          message: t("ui.planning.common.archive_success_message"),
         });
         onClose();
         router.push(`/${workspaceSlug}/projects/${projectId}/cycles`);
@@ -53,8 +55,8 @@ export function ArchiveCycleModal(props: Props) {
       .catch(() => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Cycle could not be archived. Please try again.",
+          title: t("common.error.label"),
+          message: t("ui.planning.cycles.archive_error"),
         });
       })
       .finally(() => setIsArchiving(false));
@@ -67,10 +69,10 @@ export function ArchiveCycleModal(props: Props) {
       handleSubmit={handleArchiveCycle}
       isSubmitting={isArchiving}
       variant="primary"
-      title={`Archive cycle ${cycleName ?? ""}`}
-      content="Are you sure you want to archive the cycle? All your archives can be restored later."
-      primaryButtonText={{ loading: "Archiving", default: "Archive" }}
-      secondaryButtonText="Cancel"
+      title={t("ui.planning.cycles.archive_title", { name: cycleName ?? "" })}
+      content={t("ui.planning.cycles.archive_confirm")}
+      primaryButtonText={{ loading: t("common.archiving"), default: t("common.archive") }}
+      secondaryButtonText={t("common.cancel")}
     />
   );
 }

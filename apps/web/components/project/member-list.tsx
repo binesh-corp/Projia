@@ -118,7 +118,7 @@ export const ProjectMemberList = observer(function ProjectMemberList(props: TPro
               variant="secondary"
               size="md"
               stretch="auto"
-              label="Add team"
+              label={t("ui.project.members.add_team")}
               onClick={() => {
                 setTeamModal(true);
               }}

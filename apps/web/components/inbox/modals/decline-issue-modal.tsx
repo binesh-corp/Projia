@@ -56,11 +56,11 @@ export function DeclineIssueModal(props: Props) {
       // TODO: Need to translate the confirmation message
       content={
         <>
-          Are you sure you want to decline work item{" "}
+          {t("ui.planning.inbox.decline_confirm_start")}{" "}
           <span className="font-medium break-words text-primary">
             {projectDetails?.identifier}-{data?.sequence_id}
           </span>
-          {""}? This action cannot be undone.
+          {t("ui.planning.inbox.decline_confirm_end")}
         </>
       }
       primaryButtonText={{
