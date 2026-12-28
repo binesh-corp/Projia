@@ -51,6 +51,10 @@ export type TMindmapLink = {
 export type TMindmap = {
   id: string;
   name: string;
+  /** Null for a map that belongs to the workspace. */
+  project_id: string | null;
+  /** Tied to its project's modules, work items or members, so it cannot move. */
+  is_locked: boolean;
   nodes: TMindmapNode[];
   links: TMindmapLink[];
 };
@@ -58,4 +62,5 @@ export type TMindmap = {
 export type TMindmapListItem = {
   id: string;
   name: string;
+  project_id: string | null;
 };

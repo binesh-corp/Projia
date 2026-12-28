@@ -10,6 +10,7 @@ from .base import (
     MindMapLinkListEndpoint,
     MindMapLinkDetailEndpoint,
     MindMapFillFromModulesEndpoint,
+    MindMapMoveEndpoint,
     MindMapCreateTasksEndpoint,
     CycleMindMapsEndpoint,
 )

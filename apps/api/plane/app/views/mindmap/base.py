@@ -6,6 +6,7 @@
 gate (plan + role), scope every lookup to the URL's workspace/project/map, and shape responses."""
 
 # Python imports
+import uuid
 from collections.abc import Mapping
 
 # Django imports
@@ -15,13 +16,24 @@ from django.http import Http404
 
 # Third party imports
 from rest_framework import status
+from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 
 # Module imports
 from plane.app.permissions import ProjectEntityPermission
 from plane.app.views.base import BaseAPIView
-from plane.billing.services.entitlements import project_mindmap_rejection
-from plane.db.models import Cycle, CycleIssue, MindMap, MindMapLink, MindMapNode, Project, ProjectMember
+from plane.billing.services.entitlements import project_mindmap_rejection, workspace_mindmap_rejection
+from plane.db.models import (
+    Cycle,
+    CycleIssue,
+    MindMap,
+    MindMapLink,
+    MindMapNode,
+    Project,
+    ProjectMember,
+    Workspace,
+    WorkspaceMember,
+)
 from plane.utils.mindmap import (
     UNSET,
     MindMapRuleError,
@@ -30,6 +42,7 @@ from plane.utils.mindmap import (
     create_node,
     delete_node,
     fill_from_modules,
+    move_mindmap,
     serialize_mindmap,
     update_node,
 )
@@ -48,22 +61,45 @@ def _serialize_link(link):
     return {"id": link.id, "source_id": link.source_id, "target_id": link.target_id, "label": link.label}
 
 
-class MindMapBaseEndpoint(BaseAPIView):
-    """Common gate: plan flag first, then rule errors become HTTP 400."""
+class WorkspaceMindMapPermission(BasePermission):
+    """Workspace maps belong to the workspace's admins and members; guests see none."""
 
-    permission_classes = [ProjectEntityPermission]
+    def has_permission(self, request, view):
+        if request.user.is_anonymous:
+            return False
+        return WorkspaceMember.objects.filter(
+            workspace__slug=view.workspace_slug, member=request.user, role__in=[20, 15], is_active=True
+        ).exists()
+
+
+def _maps_of(project_id, slug):
+    """The maps of one project, or the workspace's own maps when there is no project."""
+    return MindMap.objects.filter(project_id=project_id, workspace__slug=slug)
+
+
+class MindMapBaseEndpoint(BaseAPIView):
+    """Common gate: plan flag first, then rule errors become HTTP 400. Without a project in the URL
+    the endpoint serves the workspace's own maps."""
+
+    def get_permissions(self):
+        return [ProjectEntityPermission() if self.project_id else WorkspaceMindMapPermission()]
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
         if request.method in ("POST", "PUT", "PATCH") and not isinstance(request.data, Mapping):
             raise MindMapRuleError("The request body must be an object.")
-        self.project = (
-            Project.objects.select_related("workspace")
-            .filter(pk=self.project_id, workspace__slug=self.workspace_slug)
-            .first()
-        )
-        if self.project is None:
-            raise Http404
+        self.project = None
+        if self.project_id:
+            self.project = (
+                Project.objects.select_related("workspace")
+                .filter(pk=self.project_id, workspace__slug=self.workspace_slug)
+                .first()
+            )
+            if self.project is None:
+                raise Http404
+            self.workspace = self.project.workspace
+        else:
+            self.workspace = Workspace.objects.filter(slug=self.workspace_slug).first()
 
     def handle_exception(self, exc):
         if isinstance(exc, MindMapRuleError):
@@ -71,15 +107,14 @@ class MindMapBaseEndpoint(BaseAPIView):
         return super().handle_exception(exc)
 
     def rejection(self):
-        rejection = project_mindmap_rejection(self.project.workspace)
+        gate = project_mindmap_rejection if self.project else workspace_mindmap_rejection
+        rejection = gate(self.workspace)
         if rejection is None:
             return None
         return Response(rejection, status=status.HTTP_403_FORBIDDEN)
 
     def get_mindmap(self, mindmap_id, lock=False):
-        queryset = MindMap.objects.filter(
-            pk=mindmap_id, project_id=self.project.pk, workspace__slug=self.workspace_slug
-        )
+        queryset = _maps_of(self.project_id, self.workspace_slug).filter(pk=mindmap_id)
         if lock:
             # of=("self",): the workspace__slug filter joins workspaces; lock the map row only.
             queryset = queryset.select_for_update(of=("self",))
@@ -96,7 +131,7 @@ class MindMapBaseEndpoint(BaseAPIView):
 
     def restricted_to(self):
         """A guest who may not see all features reads only the details of work items they created."""
-        if self.project.guest_view_all_features:
+        if self.project is None or self.project.guest_view_all_features:
             return None
         is_guest = ProjectMember.objects.filter(
             project_id=self.project.pk, member=self.request.user, role=5, is_active=True
@@ -111,28 +146,48 @@ class MindMapBaseEndpoint(BaseAPIView):
 
 
 class MindMapListEndpoint(MindMapBaseEndpoint):
-    def get(self, request, slug, project_id):
+    def get(self, request, slug, project_id=None):
         if (blocked := self.rejection()) is not None:
             return blocked
-        maps = MindMap.objects.filter(project_id=self.project.pk, workspace__slug=slug)
-        return Response([{"id": m.id, "name": m.name} for m in maps], status=status.HTTP_200_OK)
+        maps = _maps_of(project_id, slug) if project_id else self.visible_maps()
+        return Response(
+            [{"id": m.id, "name": m.name, "project_id": m.project_id} for m in maps], status=status.HTTP_200_OK
+        )
 
-    def post(self, request, slug, project_id):
+    def visible_maps(self):
+        """The workspace's own maps and those of the user's projects that have mindmaps switched on."""
+        maps = MindMap.objects.filter(workspace_id=self.workspace.pk)
+        if project_mindmap_rejection(self.workspace) is not None:
+            return maps.filter(project__isnull=True)
+        mine = ProjectMember.objects.filter(
+            workspace_id=self.workspace.pk, member=self.request.user, is_active=True
+        ).values("project_id")
+        return maps.filter(
+            Q(project__isnull=True)
+            | Q(
+                project_id__in=mine,
+                project__mindmap_view=True,
+                project__archived_at__isnull=True,
+                project__deleted_at__isnull=True,
+            )
+        )
+
+    def post(self, request, slug, project_id=None):
         if (blocked := self.rejection()) is not None:
             return blocked
         mindmap = MindMap.objects.create(
-            name=_name_from(request), project_id=self.project.pk, workspace_id=self.project.workspace_id
+            name=_name_from(request), project_id=project_id, workspace_id=self.workspace.pk
         )
         return Response(self.serialize(mindmap), status=status.HTTP_201_CREATED)
 
 
 class MindMapDetailEndpoint(MindMapBaseEndpoint):
-    def get(self, request, slug, project_id, mindmap_id):
+    def get(self, request, slug, mindmap_id, project_id=None):
         if (blocked := self.rejection()) is not None:
             return blocked
         return Response(self.serialize(self.get_mindmap(mindmap_id)), status=status.HTTP_200_OK)
 
-    def patch(self, request, slug, project_id, mindmap_id):
+    def patch(self, request, slug, mindmap_id, project_id=None):
         if (blocked := self.rejection()) is not None:
             return blocked
         mindmap = self.get_mindmap(mindmap_id)
@@ -140,15 +195,62 @@ class MindMapDetailEndpoint(MindMapBaseEndpoint):
         mindmap.save(update_fields=["name", "updated_at"])
         return Response(self.serialize(mindmap), status=status.HTTP_200_OK)
 
-    def delete(self, request, slug, project_id, mindmap_id):
+    def delete(self, request, slug, mindmap_id, project_id=None):
         if (blocked := self.rejection()) is not None:
             return blocked
         self.get_mindmap(mindmap_id).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+class MindMapMoveEndpoint(MindMapBaseEndpoint):
+    """Gives a map to a project the user can write to, or to the workspace."""
+
+    def post(self, request, slug, mindmap_id, project_id=None):
+        if (blocked := self.rejection()) is not None:
+            return blocked
+        if "project_id" not in request.data:
+            raise MindMapRuleError("Choose a project or the workspace.")
+        target_id = request.data["project_id"]
+        if target_id is None:
+            if (blocked := workspace_mindmap_rejection(self.workspace)) is not None:
+                return Response(blocked, status=status.HTTP_403_FORBIDDEN)
+            if not WorkspaceMindMapPermission().has_permission(request, self):
+                return Response({"error": "You cannot write to the workspace."}, status=status.HTTP_403_FORBIDDEN)
+        else:
+            if (blocked := project_mindmap_rejection(self.workspace)) is not None:
+                return Response(blocked, status=status.HTTP_403_FORBIDDEN)
+            target_id = self.writable_project(target_id).pk
+        with transaction.atomic():
+            mindmap = self.get_mindmap(mindmap_id, lock=True)
+            move_mindmap(mindmap, target_id)
+        return Response(self.serialize_moved(mindmap), status=status.HTTP_200_OK)
+
+    def writable_project(self, project_id):
+        try:
+            member = ProjectMember.objects.filter(
+                project_id=uuid.UUID(str(project_id)),
+                workspace_id=self.workspace.pk,
+                member=self.request.user,
+                role__in=[20, 15],
+                is_active=True,
+                project__mindmap_view=True,
+                project__archived_at__isnull=True,
+                project__deleted_at__isnull=True,
+            ).select_related("project")
+            found = member.first()
+        except ValueError:
+            found = None
+        if found is None:
+            raise MindMapRuleError("This project is not available.")
+        return found.project
+
+    def serialize_moved(self, mindmap):
+        # a map that left a restricted project has no work items, so nothing needs hiding
+        return serialize_mindmap(mindmap)
+
+
 class MindMapNodeListEndpoint(MindMapBaseEndpoint):
-    def post(self, request, slug, project_id, mindmap_id):
+    def post(self, request, slug, mindmap_id, project_id=None):
         if (blocked := self.rejection()) is not None:
             return blocked
         # Lock the map row so two concurrent creates cannot both see "no root" and add two roots.
@@ -168,7 +270,7 @@ class MindMapNodeListEndpoint(MindMapBaseEndpoint):
 
 
 class MindMapNodeDetailEndpoint(MindMapBaseEndpoint):
-    def patch(self, request, slug, project_id, mindmap_id, node_id):
+    def patch(self, request, slug, mindmap_id, node_id, project_id=None):
         if (blocked := self.rejection()) is not None:
             return blocked
         data = request.data
@@ -200,7 +302,7 @@ class MindMapNodeDetailEndpoint(MindMapBaseEndpoint):
                     node.save(update_fields=["assignee_ids", "updated_at"])
         return Response(self.node_payload(mindmap, node.id), status=status.HTTP_200_OK)
 
-    def delete(self, request, slug, project_id, mindmap_id, node_id):
+    def delete(self, request, slug, mindmap_id, node_id, project_id=None):
         if (blocked := self.rejection()) is not None:
             return blocked
         with transaction.atomic():
@@ -210,7 +312,7 @@ class MindMapNodeDetailEndpoint(MindMapBaseEndpoint):
 
 
 class MindMapLinkListEndpoint(MindMapBaseEndpoint):
-    def post(self, request, slug, project_id, mindmap_id):
+    def post(self, request, slug, mindmap_id, project_id=None):
         if (blocked := self.rejection()) is not None:
             return blocked
         label = request.data.get("label", "")
@@ -236,7 +338,7 @@ class MindMapLinkDetailEndpoint(MindMapBaseEndpoint):
             raise Http404
         return link
 
-    def patch(self, request, slug, project_id, mindmap_id, link_id):
+    def patch(self, request, slug, mindmap_id, link_id, project_id=None):
         if (blocked := self.rejection()) is not None:
             return blocked
         link = self.get_link(mindmap_id, link_id)
@@ -247,7 +349,7 @@ class MindMapLinkDetailEndpoint(MindMapBaseEndpoint):
         link.save(update_fields=["label", "updated_at"])
         return Response(_serialize_link(link), status=status.HTTP_200_OK)
 
-    def delete(self, request, slug, project_id, mindmap_id, link_id):
+    def delete(self, request, slug, mindmap_id, link_id, project_id=None):
         if (blocked := self.rejection()) is not None:
             return blocked
         self.get_link(mindmap_id, link_id).delete()

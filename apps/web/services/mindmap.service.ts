@@ -22,11 +22,27 @@ export class MindmapService extends APIService {
     super(API_BASE_URL);
   }
 
-  private basePath(workspaceSlug: string, projectId: string): string {
-    return `/api/workspaces/${workspaceSlug}/projects/${projectId}/mindmaps/`;
+  /** No project: the workspace's own maps, and for `list` every map the user can see. */
+  private basePath(workspaceSlug: string, projectId: string | null): string {
+    return projectId
+      ? `/api/workspaces/${workspaceSlug}/projects/${projectId}/mindmaps/`
+      : `/api/workspaces/${workspaceSlug}/mindmaps/`;
   }
 
-  async list(workspaceSlug: string, projectId: string): Promise<TMindmapListItem[]> {
+  async move(
+    workspaceSlug: string,
+    projectId: string | null,
+    mindmapId: string,
+    targetProjectId: string | null
+  ): Promise<TMindmap> {
+    return this.post(`${this.basePath(workspaceSlug, projectId)}${mindmapId}/move/`, { project_id: targetProjectId })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  async list(workspaceSlug: string, projectId: string | null): Promise<TMindmapListItem[]> {
     return this.get(this.basePath(workspaceSlug, projectId))
       .then((response) => response?.data)
       .catch((error) => {
@@ -34,7 +50,7 @@ export class MindmapService extends APIService {
       });
   }
 
-  async create(workspaceSlug: string, projectId: string, name: string): Promise<TMindmap> {
+  async create(workspaceSlug: string, projectId: string | null, name: string): Promise<TMindmap> {
     return this.post(this.basePath(workspaceSlug, projectId), { name })
       .then((response) => response?.data)
       .catch((error) => {
@@ -42,7 +58,7 @@ export class MindmapService extends APIService {
       });
   }
 
-  async retrieve(workspaceSlug: string, projectId: string, mindmapId: string): Promise<TMindmap> {
+  async retrieve(workspaceSlug: string, projectId: string | null, mindmapId: string): Promise<TMindmap> {
     return this.get(`${this.basePath(workspaceSlug, projectId)}${mindmapId}/`)
       .then((response) => response?.data)
       .catch((error) => {
@@ -50,7 +66,7 @@ export class MindmapService extends APIService {
       });
   }
 
-  async rename(workspaceSlug: string, projectId: string, mindmapId: string, name: string): Promise<TMindmap> {
+  async rename(workspaceSlug: string, projectId: string | null, mindmapId: string, name: string): Promise<TMindmap> {
     return this.patch(`${this.basePath(workspaceSlug, projectId)}${mindmapId}/`, { name })
       .then((response) => response?.data)
       .catch((error) => {
@@ -58,7 +74,7 @@ export class MindmapService extends APIService {
       });
   }
 
-  async remove(workspaceSlug: string, projectId: string, mindmapId: string): Promise<void> {
+  async remove(workspaceSlug: string, projectId: string | null, mindmapId: string): Promise<void> {
     return this.delete(`${this.basePath(workspaceSlug, projectId)}${mindmapId}/`)
       .then((response) => response?.data)
       .catch((error) => {
@@ -68,7 +84,7 @@ export class MindmapService extends APIService {
 
   async createNode(
     workspaceSlug: string,
-    projectId: string,
+    projectId: string | null,
     mindmapId: string,
     data: { parent_id: string | null; text: string; module_id: string | null; is_task?: boolean }
   ): Promise<TMindmapNode> {
@@ -81,7 +97,7 @@ export class MindmapService extends APIService {
 
   async updateNode(
     workspaceSlug: string,
-    projectId: string,
+    projectId: string | null,
     mindmapId: string,
     nodeId: string,
     data: Partial<
@@ -95,7 +111,7 @@ export class MindmapService extends APIService {
       });
   }
 
-  async deleteNode(workspaceSlug: string, projectId: string, mindmapId: string, nodeId: string): Promise<void> {
+  async deleteNode(workspaceSlug: string, projectId: string | null, mindmapId: string, nodeId: string): Promise<void> {
     return this.delete(`${this.basePath(workspaceSlug, projectId)}${mindmapId}/nodes/${nodeId}/`)
       .then((response) => response?.data)
       .catch((error) => {
@@ -105,7 +121,7 @@ export class MindmapService extends APIService {
 
   async createLink(
     workspaceSlug: string,
-    projectId: string,
+    projectId: string | null,
     mindmapId: string,
     data: { source_id: string; target_id: string; label: string }
   ): Promise<TMindmapLink> {
@@ -118,7 +134,7 @@ export class MindmapService extends APIService {
 
   async updateLink(
     workspaceSlug: string,
-    projectId: string,
+    projectId: string | null,
     mindmapId: string,
     linkId: string,
     label: string
@@ -130,7 +146,7 @@ export class MindmapService extends APIService {
       });
   }
 
-  async deleteLink(workspaceSlug: string, projectId: string, mindmapId: string, linkId: string): Promise<void> {
+  async deleteLink(workspaceSlug: string, projectId: string | null, mindmapId: string, linkId: string): Promise<void> {
     return this.delete(`${this.basePath(workspaceSlug, projectId)}${mindmapId}/links/${linkId}/`)
       .then((response) => response?.data)
       .catch((error) => {

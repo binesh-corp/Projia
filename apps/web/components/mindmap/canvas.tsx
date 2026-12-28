@@ -29,7 +29,7 @@ import { fitView, panToShow, zoomAt } from "./viewport";
 import type { TView } from "./viewport";
 import { wheelScale } from "./zoom";
 
-type Props = { workspaceSlug: string; projectId: string; mindmapId: string };
+type Props = { workspaceSlug: string; projectId: string | null; mindmapId: string };
 type TDrag = { sourceId: string; x: number; y: number };
 
 const IDLE = () => {};
@@ -103,6 +103,7 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
   viewRef.current = view;
 
   useEffect(() => {
+    if (!projectId) return;
     moduleStore.fetchModules(workspaceSlug, projectId).catch(IDLE);
     moduleStore.fetchHierarchyProgress(workspaceSlug, projectId).catch(IDLE);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the store object is stable; refetch only per project
@@ -222,6 +223,7 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
   /** A new task node below `from`; next to it when `from` is a task itself. */
   const createTaskRef = useRef<(from: string | null) => void>(IDLE);
   createTaskRef.current = (from) => {
+    if (!projectId) return;
     const node = mindmap?.nodes.find((n) => n.id === from);
     const parent = node?.is_task && node.parent_id ? node.parent_id : (node?.id ?? null);
     addNode(parent, "", true)
@@ -343,6 +345,7 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
   fitRef.current = fit;
 
   const openCreateTasks = () => {
+    if (!projectId) return;
     mindmapService
       .previewTasks(workspaceSlug, projectId, mindmapId)
       .then((preview) => {
@@ -452,9 +455,9 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
         onZoomOut={() => zoomBy(1 / 1.2)}
         onReset={resetZoom}
         onFit={fit}
-        onFill={handleFill}
+        onFill={projectId ? handleFill : undefined}
         pendingTasks={pendingTasks}
-        onCreateTasks={openCreateTasks}
+        onCreateTasks={projectId ? openCreateTasks : undefined}
       />
       {hasNodes && (
         <MindmapFilterBar

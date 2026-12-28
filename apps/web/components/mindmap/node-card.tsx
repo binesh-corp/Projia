@@ -12,6 +12,7 @@ import useSWR from "swr";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { ModuleOutline, WorkItemsOutline } from "@makeplane/propel/icons";
 import { MODULE_STATUS } from "@plane/constants";
+import { EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { ISearchIssueResponse, TMindmapNode } from "@plane/types";
 import { getFileURL } from "@plane/utils";
@@ -47,7 +48,7 @@ type Props = {
   node: TMindmapNode;
   position: { x: number; y: number };
   workspaceSlug: string;
-  projectId: string;
+  projectId: string | null;
   isRoot: boolean;
   onEdit: (
     nodeId: string,
@@ -130,14 +131,16 @@ export const NodeCard = observer(function NodeCard(props: Props) {
   const {
     getUserDetails,
     project: { getProjectMemberIds },
+    workspace: { getWorkspaceMemberIds, getWorkspaceMemberDetails },
   } = useMember();
   const { getProjectById } = useProject();
   const identifier = getProjectById(projectId)?.identifier ?? "";
 
-  const itemQuery = trigger?.char === "!" ? trigger.query : null;
+  const itemQuery = projectId && trigger?.char === "!" ? trigger.query : null;
   const { data: issues } = useSWR<ISearchIssueResponse[]>(
     itemQuery === null ? null : ["mindmap-work-items", workspaceSlug, projectId, itemQuery],
-    () => projectService.projectIssuesSearch(workspaceSlug, projectId, { search: itemQuery!, workspace_search: false }),
+    () =>
+      projectService.projectIssuesSearch(workspaceSlug, projectId!, { search: itemQuery!, workspace_search: false }),
     { keepPreviousData: true }
   );
 
@@ -160,9 +163,20 @@ export const NodeCard = observer(function NodeCard(props: Props) {
     }
     setDraft(e.target.value);
     setCaret(caretPos);
-    setTrigger(findRefTrigger(e.target.value, caretPos));
+    // work items and modules live in a project, so a workspace map only has people
+    const found = findRefTrigger(e.target.value, caretPos);
+    setTrigger(found && (projectId || found.char === "@") ? found : null);
     setActiveIndex(0);
   };
+
+  /** Who `@` offers: the project's members, or on a workspace map the workspace's admins and members. */
+  const assignableIds = () =>
+    projectId
+      ? (getProjectMemberIds(projectId, false) ?? [])
+      : getWorkspaceMemberIds(workspaceSlug).filter((id) => {
+          const member = getWorkspaceMemberDetails(id);
+          return member && member.is_active !== false && member.role >= EUserPermissions.MEMBER;
+        });
 
   /** Drops what was typed for the reference, then saves it together with the change it stands for. */
   const pick = (change: Parameters<Props["onEdit"]>[1], fallbackText = "") => {
@@ -183,7 +197,7 @@ export const NodeCard = observer(function NodeCard(props: Props) {
   const refItems = (): TRefItem[] => {
     if (!trigger) return [];
     if (trigger.char === "@") {
-      const people = (getProjectMemberIds(projectId, false) ?? []).flatMap((id) => {
+      const people = assignableIds().flatMap((id) => {
         const user = getUserDetails(id);
         return user ? [{ id, name: user.display_name, avatar: user.avatar_url }] : [];
       });
@@ -198,6 +212,7 @@ export const NodeCard = observer(function NodeCard(props: Props) {
           pick: () => togglePerson(person.id),
         }));
     }
+    if (!projectId) return [];
     const modules = filterModules(
       (moduleStore.getProjectModuleDetails(projectId) ?? []).map((m) => ({ id: m.id, name: m.name })),
       trigger.query
@@ -313,16 +328,20 @@ export const NodeCard = observer(function NodeCard(props: Props) {
           { id: "up", label: t("mindmap.menu.move_up"), keys: "U", run: () => runAction("moveUp") },
           { id: "down", label: t("mindmap.menu.move_down"), keys: "D", run: () => runAction("moveDown") },
         ]),
-    {
-      id: "task",
-      label: t(node.is_task ? "mindmap.tasks.to_note" : "mindmap.tasks.to_task"),
-      keys: "T",
-      run: toggleTask,
-    },
+    ...(projectId
+      ? [
+          {
+            id: "task",
+            label: t(node.is_task ? "mindmap.tasks.to_note" : "mindmap.tasks.to_task"),
+            keys: "T",
+            run: toggleTask,
+          },
+          linked
+            ? { id: "link", label: t("mindmap.refs.unlink"), keys: "L", run: unlinkIssue }
+            : { id: "link", label: t("mindmap.refs.link"), keys: "L", run: () => startReference("!") },
+        ]
+      : []),
     { id: "assign", label: t("mindmap.refs.assign"), keys: "A", run: () => startReference("@") },
-    linked
-      ? { id: "link", label: t("mindmap.refs.unlink"), keys: "L", run: unlinkIssue }
-      : { id: "link", label: t("mindmap.refs.link"), keys: "L", run: () => startReference("!") },
     ...(bound ? [{ id: "unbind", label: t("mindmap.unbind"), keys: "M", run: unbind }] : []),
     { id: "delete", label: t("mindmap.delete"), keys: "X", run: () => runAction("delete") },
   ];

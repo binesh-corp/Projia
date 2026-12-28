@@ -187,6 +187,7 @@ from .mindmap import (
     MindMapLinkListEndpoint,
     MindMapLinkDetailEndpoint,
     MindMapFillFromModulesEndpoint,
+    MindMapMoveEndpoint,
     MindMapCreateTasksEndpoint,
     CycleMindMapsEndpoint,
 )
