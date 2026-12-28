@@ -20,6 +20,24 @@
     "zoom_in": "Zoom in",
     "zoom_out": "Zoom out",
     "zoom_reset": "Reset zoom",
-    "disabled": "Mindmap is turned off for this project. Turn it on in Feature Settings."
+    "disabled": "Mindmap is turned off for this project. Turn it on in Feature Settings.",
+    "node_text": "Node text",
+    "fit": "Fit to screen",
+    "shortcuts": "Keyboard and mouse shortcuts",
+    "confirm_delete": "Press delete again to remove this node and {count, plural, one {its # child} other {its # children}}",
+    "shortcut": {
+      "sibling": "New sibling node",
+      "newline": "New line",
+      "child": "New child node",
+      "parent": "Back to parent",
+      "move": "Move node up or down",
+      "navigate": "Go between nodes",
+      "delete": "Delete node",
+      "zoom": "Zoom",
+      "pan": "Move the canvas",
+      "pan_keys": "Scroll, drag, Space + drag",
+      "zoom_keys": "Ctrl/⌘ + scroll, pinch",
+      "delete_keys": "Ctrl/⌘ + ⌫, or ⌫ on empty"
+    }
   }
 }

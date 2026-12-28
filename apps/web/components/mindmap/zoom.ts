@@ -9,5 +9,9 @@ export const MAX_SCALE = 2;
 
 export const clampScale = (scale: number): number => Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
 
-/** New scale after a wheel tick: scroll up zooms in, scroll down zooms out, always clamped. */
-export const wheelScale = (scale: number, deltaY: number): number => clampScale(scale * (deltaY < 0 ? 1.1 : 1 / 1.1));
+/**
+ * New scale after a wheel event: scroll up zooms in, down zooms out, always clamped. Proportional to the delta, so a
+ * trackpad pinch (many small deltas) is smooth, and capped so that one mouse notch does not jump.
+ */
+export const wheelScale = (scale: number, deltaY: number): number =>
+  clampScale(scale * Math.exp(-Math.max(-50, Math.min(50, deltaY)) * 0.006));

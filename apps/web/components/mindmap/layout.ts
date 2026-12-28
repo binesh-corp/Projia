@@ -22,7 +22,11 @@ const compareNodes = (a: TMindmapNode, b: TMindmapNode): number =>
  * Nodes whose parent is missing, or that are only reachable through a cycle, become extra roots
  * stacked below. Pure and deterministic: siblings sort by `position`, then `id`.
  */
-export const layoutTree = (nodes: TMindmapNode[], direction: "ltr" | "rtl"): Record<string, TPoint> => {
+export const layoutTree = (
+  nodes: TMindmapNode[],
+  direction: "ltr" | "rtl",
+  heights: Record<string, number> = {}
+): Record<string, TPoint> => {
   const sorted = [...nodes].sort(compareNodes); // oxlint-disable-line no-array-sort -- sorts a copy;
   const ids = new Set(sorted.map((n) => n.id));
   const childrenOf = new Map<string, TMindmapNode[]>();
@@ -36,24 +40,37 @@ export const layoutTree = (nodes: TMindmapNode[], direction: "ltr" | "rtl"): Rec
   const result: Record<string, TPoint> = {};
   const visited = new Set<string>();
   const columnWidth = NODE_WIDTH + H_GAP;
-  const rowHeight = NODE_HEIGHT + V_GAP;
-  let nextRow = 0;
+  const heightOf = (id: string) => heights[id] ?? NODE_HEIGHT;
+  let nextY = 0;
 
-  // Returns the row (may be fractional) at which `node` is placed.
-  const place = (node: TMindmapNode, depth: number): number => {
+  const shiftDown = (ids_: string[], by: number) => {
+    for (const id of ids_) result[id] = { x: result[id].x, y: result[id].y + by };
+  };
+
+  // Places `node` and its subtree from `nextY` down, and returns the ids it placed.
+  const place = (node: TMindmapNode, depth: number): string[] => {
     visited.add(node.id);
     const kids = (childrenOf.get(node.id) ?? []).filter((c) => !visited.has(c.id));
-    let row: number;
-    if (kids.length === 0) {
-      row = nextRow;
-      nextRow += 1;
-    } else {
-      const rows = kids.filter((c) => !visited.has(c.id)).map((c) => place(c, depth + 1));
-      row = (rows[0] + rows[rows.length - 1]) / 2;
-    }
+    const top = nextY;
     const x = depth * columnWidth;
-    result[node.id] = { x: direction === "rtl" && x !== 0 ? -x : x, y: row * rowHeight };
-    return row;
+    const at = { x: direction === "rtl" && x !== 0 ? -x : x, y: top };
+    const placed = [node.id];
+    const centres: number[] = [];
+    for (const kid of kids) {
+      if (visited.has(kid.id)) continue;
+      placed.push(...place(kid, depth + 1));
+      centres.push(result[kid.id].y + heightOf(kid.id) / 2);
+    }
+    if (centres.length > 0) at.y = (centres[0] + centres[centres.length - 1]) / 2 - heightOf(node.id) / 2;
+    result[node.id] = at;
+    // a parent taller than its children would reach above its own subtree: move the whole subtree down
+    if (at.y < top) {
+      const by = top - at.y;
+      shiftDown(placed, by);
+      nextY += by;
+    }
+    nextY = Math.max(nextY, result[node.id].y + heightOf(node.id) + V_GAP);
+    return placed;
   };
 
   const roots = sorted.filter((n) => n.parent_id === null);
@@ -65,12 +82,12 @@ export const layoutTree = (nodes: TMindmapNode[], direction: "ltr" | "rtl"): Rec
 };
 
 /** Cubic SVG path between the nearest horizontal edges of two nodes (positions are top-left corners). */
-export const linkPath = (from: TPoint, to: TPoint): string => {
+export const linkPath = (from: TPoint, to: TPoint, fromHeight = NODE_HEIGHT, toHeight = NODE_HEIGHT): string => {
   const forward = to.x >= from.x;
   const startX = forward ? from.x + NODE_WIDTH : from.x;
   const endX = forward ? to.x : to.x + NODE_WIDTH;
-  const startY = from.y + NODE_HEIGHT / 2;
-  const endY = to.y + NODE_HEIGHT / 2;
+  const startY = from.y + fromHeight / 2;
+  const endY = to.y + toHeight / 2;
   const mid = (startX + endX) / 2;
   return `M ${startX} ${startY} C ${mid} ${startY}, ${mid} ${endY}, ${endX} ${endY}`;
 };

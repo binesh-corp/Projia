@@ -106,3 +106,25 @@ describe("viewOrigin", () => {
     expect(viewOrigin({}, "rtl", 1200)).toEqual({ x: 40, y: 40 });
   });
 });
+
+describe("layoutTree with measured heights", () => {
+  const n = (id: string, parent_id: string | null, position = 0) => ({
+    id,
+    parent_id,
+    position,
+    text: "",
+    module_id: null,
+    module_unavailable: false,
+  });
+
+  it("gives a tall node room, so the next one starts below it", () => {
+    const result = layoutTree([n("r", null), n("a", "r", 0), n("b", "r", 1)], "ltr", { a: 200 });
+    expect(result.b.y).toBe(200 + V_GAP);
+  });
+
+  it("never lets a tall parent overlap the subtree above it", () => {
+    const nodes = [n("r", null), n("a", "r", 0), n("b", "r", 1), n("b1", "b")];
+    const result = layoutTree(nodes, "ltr", { b: 300 });
+    expect(result.b.y).toBeGreaterThanOrEqual(result.a.y + NODE_HEIGHT + V_GAP);
+  });
+});
