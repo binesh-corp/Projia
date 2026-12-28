@@ -11,7 +11,7 @@
 - Routes `workspaces/<slug>/mindmaps/…` (list, detail, nodes, links) reuse the project views; admins and members only.
 - `POST …/<id>/move/ {"project_id": uuid | null}` on both route families.
 - Maps serialize `project_id` and `is_locked` (a node has a module, a work item or assignees).
-- Workspace maps refuse module, work item, assignee and task node input.
+- Workspace maps refuse module, work item and task node input; assignees must be workspace members.
 
 ## Task 2: Web
 
