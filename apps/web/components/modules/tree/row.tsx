@@ -11,6 +11,28 @@ import { cn } from "@plane/utils";
 
 const indent = (depth: number) => ({ paddingInlineStart: `${depth * 1.5 + 0.75}rem` });
 
+/**
+ * A node and everything under it, joined to its parent by a branch line. The branches of one parent
+ * must be siblings in one element: the last of them ends the line at its own row.
+ */
+export function TreeBranch({ depth, children }: { depth: number; children: ReactNode }) {
+  if (depth === 0) return <div>{children}</div>;
+  // under the middle of the parent's toggle
+  const style = { insetInlineStart: `${(depth - 1) * 1.5 + 1.375}rem` };
+  return (
+    <div className="relative">
+      <span
+        aria-hidden
+        data-branch-line
+        className="absolute top-0 bottom-0 border-s border-strong [:last-child>&]:bottom-auto [:last-child>&]:h-5"
+        style={style}
+      />
+      <span aria-hidden data-branch-line className="absolute top-5 w-3.5 border-t border-strong" style={style} />
+      {children}
+    </div>
+  );
+}
+
 type Props = {
   depth: number;
   isOpen: boolean;

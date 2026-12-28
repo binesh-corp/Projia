@@ -21,7 +21,7 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 import { IssueService } from "@/services/issue";
 import { ModuleService } from "@/services/module.service";
 // local imports
-import { TreeRow, TreeNote } from "./row";
+import { TreeBranch, TreeRow, TreeNote } from "./row";
 
 const moduleService = new ModuleService();
 const issueService = new IssueService();
@@ -89,7 +89,7 @@ const WorkItemRow = observer(function WorkItemRow(props: TScope & { issue: TBase
   });
 
   return (
-    <>
+    <TreeBranch depth={depth}>
       <TreeRow
         depth={depth}
         isOpen={isOpen}
@@ -110,8 +110,12 @@ const WorkItemRow = observer(function WorkItemRow(props: TScope & { issue: TBase
           </span>
         )}
       </TreeRow>
-      {isOpen && <SubWorkItems {...props} parentId={issue.id} depth={depth + 1} />}
-    </>
+      {isOpen && (
+        <div>
+          <SubWorkItems {...props} parentId={issue.id} depth={depth + 1} />
+        </div>
+      )}
+    </TreeBranch>
   );
 });
 
