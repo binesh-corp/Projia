@@ -10,6 +10,7 @@ import { useParams } from "next/navigation";
 // plane imports
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 import { ChevronDownOutline, CloseOutline, WorkItemsOutline } from "@makeplane/propel/icons";
+import { Logo } from "@plane/blocks/emoji-icon-picker";
 import { useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 // hooks
@@ -78,7 +79,13 @@ export const TopProjectSwitcher = observer(function TopProjectSwitcher() {
               aria-label={t("home.project_scope.label")}
               title={label}
             >
-              <WorkItemsOutline className="size-3.5 shrink-0 text-tertiary" />
+              {activeProject?.logo_props?.in_use ? (
+                <span className="flex size-3.5 shrink-0 items-center justify-center">
+                  <Logo logo={activeProject.logo_props} size={14} />
+                </span>
+              ) : (
+                <WorkItemsOutline className="size-3.5 shrink-0 text-tertiary" />
+              )}
               <span className="hidden truncate md:inline">{label}</span>
               {/* the name does not fit on a phone, so the short identifier stands in for it */}
               {activeProject && <span className="truncate md:hidden">{activeProject.identifier}</span>}
