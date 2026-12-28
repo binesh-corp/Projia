@@ -21,6 +21,7 @@ import { FiltersDropdown } from "./filters";
 import { RecentIssue } from "./issue";
 import { RecentPage } from "./page";
 import { RecentProject } from "./project";
+import { useActiveProjectScope } from "@/components/navigation/active-project-scope";
 
 const WIDGET_KEY = EWidgetKeys.RECENT_ACTIVITY;
 const workspaceService = new WorkspaceService();
@@ -60,6 +61,17 @@ export const RecentActivityWidget = observer(function RecentActivityWidget(props
     }
   );
 
+  // with a project chosen in the top bar, only what belongs to it
+  const { activeProjectId } = useActiveProjectScope(workspaceSlug);
+  const visibleRecents = recents?.filter(
+    (recent) =>
+      recent.entity_data &&
+      (!activeProjectId ||
+        (recent.entity_name === "project"
+          ? recent.entity_data.id
+          : (recent.entity_data as { project_id?: string | null }).project_id) === activeProjectId)
+  );
+
   const resolveRecent = (activity: TActivityEntityData) => {
     switch (activity.entity_name) {
       case "page":
@@ -74,7 +86,7 @@ export const RecentActivityWidget = observer(function RecentActivityWidget(props
     }
   };
 
-  if (!isLoading && recents?.length === 0)
+  if (!isLoading && visibleRecents?.length === 0)
     return (
       <div ref={ref} className="max-h-[500px] overflow-y-auto">
         <div className="mb-3 flex items-center justify-between">
@@ -95,10 +107,7 @@ export const RecentActivityWidget = observer(function RecentActivityWidget(props
       </div>
       <div className="vertical-scrollbar scrollbar-sm flex max-h-[228px] flex-col overflow-y-auto">
         {isLoading && <WidgetLoader widgetKey={WIDGET_KEY} />}
-        {!isLoading &&
-          recents
-            ?.filter((recent) => recent.entity_data)
-            .map((activity) => <div key={activity.id}>{resolveRecent(activity)}</div>)}
+        {!isLoading && visibleRecents?.map((activity) => <div key={activity.id}>{resolveRecent(activity)}</div>)}
       </div>
     </div>
   );

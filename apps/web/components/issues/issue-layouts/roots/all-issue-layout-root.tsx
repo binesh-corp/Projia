@@ -17,6 +17,7 @@ import { EIssuesStoreType, STATIC_VIEW_TYPES } from "@plane/types";
 // components
 import { IssuePeekOverview } from "@/components/issues/peek-overview";
 import { WorkspaceActiveLayout } from "@/components/views/helper";
+import { useActiveProjectScope } from "@/components/navigation/active-project-scope";
 import { WorkspaceLevelWorkItemFiltersHOC } from "@/components/work-item-filters/filters-hoc/workspace-level";
 import { WorkItemFiltersRow } from "@/components/work-item-filters/filters-row";
 // hooks
@@ -39,6 +40,8 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
   const { workspaceSlug: routerWorkspaceSlug, globalViewId: routerGlobalViewId } = useParams();
   const workspaceSlug = routerWorkspaceSlug ? routerWorkspaceSlug.toString() : undefined;
   const globalViewId = routerGlobalViewId ? routerGlobalViewId.toString() : undefined;
+  // the project chosen in the top bar; the store narrows the request to it
+  const { activeProjectId } = useActiveProjectScope(workspaceSlug);
   // search params
   const searchParams = useSearchParams();
   // store hooks
@@ -95,7 +98,9 @@ export const AllIssueLayoutRoot = observer(function AllIssueLayoutRoot(props: Pr
 
   // Fetch issues
   const { isLoading: issuesLoading } = useSWR(
-    workspaceSlug && globalViewId ? `WORKSPACE_GLOBAL_VIEW_ISSUES_${workspaceSlug}_${globalViewId}` : null,
+    workspaceSlug && globalViewId
+      ? `WORKSPACE_GLOBAL_VIEW_ISSUES_${workspaceSlug}_${globalViewId}_${activeProjectId ?? "all"}`
+      : null,
     async () => {
       if (workspaceSlug && globalViewId) {
         clear();

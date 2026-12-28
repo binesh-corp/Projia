@@ -9,6 +9,7 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
 // hooks
+import { useActiveProjectScope } from "@/components/navigation/active-project-scope";
 import { useProject } from "@/hooks/store/use-project";
 // local imports
 import { HomeProjectReportCard } from "./home-project-report-card";
@@ -29,14 +30,16 @@ export const HomeProjectReports = observer(function HomeProjectReports() {
   const { joinedProjectIds, getProjectById } = useProject();
   // state
   const [chosenProjectId, setChosenProjectId] = useState<string | undefined>(undefined);
+  const { activeProjectId, setActiveProjectId } = useActiveProjectScope(workspaceSlug?.toString());
   const { allowed } = useWorkspaceFeatureAccess(workspaceSlug?.toString(), PROJECT_REPORT_FLAG_CODE);
 
   // hidden while the flags load and when the workspace is refused the report
   if (!workspaceSlug || allowed !== true) return null;
 
-  // the first project until one is chosen, and again when the chosen one is no longer joined
-  const projectId =
-    chosenProjectId && joinedProjectIds.includes(chosenProjectId) ? chosenProjectId : joinedProjectIds[0];
+  // the top bar's project wins; without one, the first project until one is chosen here
+  const isScoped = !!activeProjectId && joinedProjectIds.includes(activeProjectId);
+  const wantedId = isScoped ? activeProjectId : chosenProjectId;
+  const projectId = wantedId && joinedProjectIds.includes(wantedId) ? wantedId : joinedProjectIds[0];
   if (!projectId) return null;
   const projects: TReportProject[] = joinedProjectIds.flatMap((id) => {
     const project = getProjectById(id);
@@ -48,7 +51,8 @@ export const HomeProjectReports = observer(function HomeProjectReports() {
       workspaceSlug={workspaceSlug.toString()}
       projectId={projectId}
       projects={projects}
-      onProjectChange={setChosenProjectId}
+      // choosing here while a project is scoped moves the scope, so the two never disagree
+      onProjectChange={isScoped ? setActiveProjectId : setChosenProjectId}
     />
   );
 });
