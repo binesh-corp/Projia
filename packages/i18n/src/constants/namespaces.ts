@@ -28,6 +28,7 @@ export const NAMESPACES = [
   "stickies",
   "template",
   "tour",
+  "ui",
   "update",
   "wiki",
   "work-item",

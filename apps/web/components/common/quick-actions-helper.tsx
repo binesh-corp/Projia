@@ -5,6 +5,7 @@
  */
 
 // @types/react 19 removed the global JSX namespace; it is imported from react now.
+import { useTranslation } from "@plane/i18n";
 import type { JSX } from "react";
 // types
 import type { ICycle, IModule, IProjectView, IWorkspaceView } from "@plane/types";
@@ -71,6 +72,7 @@ type MenuResult = {
 };
 
 export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => {
+  const { t } = useTranslation();
   const factory = useQuickActionsFactory();
   const { cycleDetails, isEditingAllowed, isDeletingAllowed, ...handlers } = props;
 
@@ -85,7 +87,7 @@ export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => 
     factory.createArchiveMenuItem(handlers.handleArchive, {
       shouldRender: isEditingAllowed && !isArchived,
       disabled: !isCompleted,
-      description: isCompleted ? undefined : "Only completed cycles can be archived",
+      description: isCompleted ? undefined : t("ui.content.archive.cycles_only_completed"),
     }),
     factory.createRestoreMenuItem(handlers.handleRestore, isEditingAllowed && isArchived),
     factory.createDeleteMenuItem(handlers.handleDelete, isDeletingAllowed && !isCompleted && !isArchived),
@@ -95,6 +97,7 @@ export const useCycleMenuItems = (props: UseCycleMenuItemsProps): MenuResult => 
 };
 
 export const useModuleMenuItems = (props: UseModuleMenuItemsProps): MenuResult => {
+  const { t } = useTranslation();
   const factory = useQuickActionsFactory();
   const { moduleDetails, isEditingAllowed, isDeletingAllowed, ...handlers } = props;
 
@@ -110,7 +113,7 @@ export const useModuleMenuItems = (props: UseModuleMenuItemsProps): MenuResult =
     factory.createArchiveMenuItem(handlers.handleArchive, {
       shouldRender: isEditingAllowed && !isArchived,
       disabled: !isInArchivableGroup,
-      description: isInArchivableGroup ? undefined : "Only completed or cancelled modules can be archived",
+      description: isInArchivableGroup ? undefined : t("ui.content.archive.modules_only_done"),
     }),
     factory.createRestoreMenuItem(handlers.handleRestore, isEditingAllowed && isArchived),
     factory.createDeleteMenuItem(handlers.handleDelete, isDeletingAllowed && !isArchived),

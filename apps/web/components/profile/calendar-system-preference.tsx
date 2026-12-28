@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import { Select, SelectDropdownPlacementContext } from "@plane/blocks/select";
@@ -22,9 +23,9 @@ type TCalendarSystemOption = {
 // A dropdown rather than a radio group: this settings list is a column of `SettingsControlItem`s,
 // each with a single right-aligned control, and a two-option radio pair breaks that rhythm.
 const CALENDAR_SYSTEM_OPTIONS: TCalendarSystemOption[] = [
-  { value: ECalendarSystem.PERSIAN, label: "Persian (شمسی)" },
-  { value: ECalendarSystem.HIJRI, label: "Hijri (هجری قمری)" },
-  { value: ECalendarSystem.GREGORIAN, label: "Gregorian (میلادی)" },
+  { value: ECalendarSystem.PERSIAN, label: "ui.project.preferences.calendar.persian" },
+  { value: ECalendarSystem.HIJRI, label: "ui.project.preferences.calendar.hijri" },
+  { value: ECalendarSystem.GREGORIAN, label: "ui.project.preferences.calendar.gregorian" },
 ];
 
 // The dropdown opens flush with the control's right edge, matching `StartOfWeekPreference`.
@@ -35,13 +36,18 @@ export const CalendarSystemPreference = observer(function CalendarSystemPreferen
 }) {
   // hooks
   const { calendarSystem, updateUserProfile } = useUserProfile();
+  const { t } = useTranslation();
 
   const handleCalendarSystemChange = async (val: ECalendarSystem) => {
     try {
       await updateUserProfile({ calendar_system: val });
-      setToast({ type: "success", title: "Success", message: "Calendar system updated successfully" });
+      setToast({ type: "success", title: t("toast.success"), message: t("ui.project.preferences.calendar.updated") });
     } catch (_error) {
-      setToast({ type: "error", title: "Update failed", message: "Please try again later." });
+      setToast({
+        type: "error",
+        title: t("ui.project.preferences.update_failed"),
+        message: t("ui.project.preferences.try_later"),
+      });
     }
   };
 
@@ -59,13 +65,15 @@ export const CalendarSystemPreference = observer(function CalendarSystemPreferen
             value={selectedOption}
             onChange={(val) => void handleCalendarSystemChange(val as ECalendarSystem)}
             getOptionValue={(option) => option.value}
-            getOptionLabel={(option) => option.label}
+            getOptionLabel={(option) => t(option.label)}
             showSearch={false}
             pinSelected={false}
             contentSizing="anchor"
           >
             <Select.Trigger<TCalendarSystemOption> variant="select-md" className="w-42 max-w-full border-subtle-1">
-              {(options) => <span className="min-w-0 grow truncate text-left">{options[0]?.label}</span>}
+              {(options) => (
+                <span className="min-w-0 grow truncate text-left">{options[0] ? t(options[0].label) : null}</span>
+              )}
             </Select.Trigger>
           </Select>
         </SelectDropdownPlacementContext.Provider>

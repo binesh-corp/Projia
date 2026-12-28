@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 // plane imports
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
 import { cn } from "@plane/utils";
+import { useTranslation } from "@plane/i18n";
 // components
 import { PageHead } from "@/components/core/page-title";
 import useCyclesDetails from "@/components/cycles/active-cycle/use-cycles-details";
@@ -21,6 +22,7 @@ import useLocalStorage from "@/hooks/use-local-storage";
 import type { Route } from "./+types/page";
 
 function CycleDetailPage({ params }: Route.ComponentProps) {
+  const { t } = useTranslation();
   // router
   const router = useAppRouter();
   const { workspaceSlug, projectId, cycleId } = params;
@@ -56,11 +58,11 @@ function CycleDetailPage({ params }: Route.ComponentProps) {
           align="center"
           assetKey="cycle"
           assetClassName="size-40"
-          title="Cycle does not exist"
-          description="The cycle you are looking for does not exist or has been deleted."
+          title={t("ui.shell.missing.cycle_title")}
+          description={t("ui.shell.missing.cycle_description")}
           actions={[
             {
-              label: "View other cycles",
+              label: t("ui.shell.missing.cycle_action"),
               variant: "primary",
               onClick: () => router.push(`/${workspaceSlug}/projects/${projectId}/cycles`),
             },

@@ -10,6 +10,7 @@ import useSWR from "swr";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { setToast } from "@plane/blocks/toast";
 import type { IWebhook } from "@plane/types";
+import { useTranslation } from "@plane/i18n";
 // ui
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
@@ -25,6 +26,7 @@ import type { Route } from "./+types/page";
 import { WebhookDetailsWorkspaceSettingsHeader } from "./header";
 
 function WebhookDetailsPage({ params }: Route.ComponentProps) {
+  const { t } = useTranslation();
   // states
   const [deleteWebhookModal, setDeleteWebhookModal] = useState(false);
   // router
@@ -40,7 +42,7 @@ function WebhookDetailsPage({ params }: Route.ComponentProps) {
   // }, [clearSecretKey, isCreated]);
   // derived values
   const isAdmin = allowPermissions([EUserPermissions.ADMIN], EUserPermissionsLevel.WORKSPACE);
-  const pageTitle = currentWorkspace?.name ? `${currentWorkspace.name} - Webhook` : undefined;
+  const pageTitle = currentWorkspace?.name ? `${currentWorkspace.name} - ${t("ui.shell.titles.webhook")}` : undefined;
 
   useSWR(
     isAdmin ? `WEBHOOK_DETAILS_${workspaceSlug}_${webhookId}` : null,
@@ -64,15 +66,15 @@ function WebhookDetailsPage({ params }: Route.ComponentProps) {
       await updateWebhook(workspaceSlug, formData.id, payload);
       setToast({
         type: "success",
-        title: "Success!",
-        message: "Webhook updated successfully.",
+        title: t("toast.success"),
+        message: t("ui.shell.webhook_updated"),
       });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: error?.error ?? "Something went wrong. Please try again.",
+        title: t("toast.error"),
+        message: error?.error ?? t("something_went_wrong_please_try_again"),
       });
     }
   };
@@ -82,7 +84,7 @@ function WebhookDetailsPage({ params }: Route.ComponentProps) {
       <>
         <PageHead title={pageTitle} />
         <div className="mt-10 flex h-full w-full justify-center p-4">
-          <p className="text-body-xs-regular text-tertiary">You are not authorized to access this page.</p>
+          <p className="text-body-xs-regular text-tertiary">{t("integrations.unauthorized")}</p>
         </div>
       </>
     );

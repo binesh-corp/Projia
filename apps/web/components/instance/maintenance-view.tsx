@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useTheme } from "next-themes";
 // assets
 import maintenanceModeDarkModeImage from "@/app/assets/instance/maintenance-mode-dark.svg?url";
@@ -16,6 +17,7 @@ import { MaintenanceMessage } from "./maintenance-message";
 export function MaintenanceView() {
   // hooks
   const { resolvedTheme } = useTheme();
+  const { t } = useTranslation();
   // derived values
   const maintenanceModeImage = resolvedTheme === "dark" ? maintenanceModeDarkModeImage : maintenanceModeLightModeImage;
   return (
@@ -26,7 +28,7 @@ export function MaintenanceView() {
             src={maintenanceModeImage}
             height="176"
             width="288"
-            alt="ProjectSettingImg"
+            alt={t("ui.project.instance.maintenance_image_alt")}
             className="h-full w-full object-fill object-center"
           />
         </div>

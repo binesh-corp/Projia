@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { CYCLE_STATUS } from "@plane/constants";
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
@@ -54,16 +55,16 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
       .then(async () => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Work items have been transferred successfully",
+          title: t("common.success"),
+          message: t("ui.planning.cycles.transfer_success"),
         });
         await getCycleDetails(payload.new_cycle_id);
       })
       .catch(() => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Unable to transfer work items. Please try again.",
+          title: t("common.error.label"),
+          message: t("ui.planning.cycles.transfer_error"),
         });
       });
   };
@@ -77,8 +78,8 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
     await Promise.all(cyclesFetch).catch((error) => {
       setToast({
         type: "error",
-        title: "Error",
-        message: error.error || "Unable to fetch cycle details",
+        title: t("common.error.label"),
+        message: error.error || t("ui.planning.cycles.fetch_error"),
       });
     });
   };
@@ -109,14 +110,14 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
         <DialogMain>
           <DialogHeader>
             <DialogHeading>
-              <DialogTitle>Transfer work items</DialogTitle>
+              <DialogTitle>{t("ui.planning.cycles.transfer_title")}</DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <div className="flex items-center gap-2 border-b border-subtle pb-3">
             <SearchOutline className="size-4 shrink-0 text-placeholder" />
             <input
               className="w-full bg-transparent text-body-xs-regular outline-none placeholder:text-placeholder"
-              placeholder="Search for a cycle..."
+              placeholder={t("ui.planning.cycles.search_placeholder")}
               onChange={(e) => setQuery(e.target.value)}
               value={query}
             />
@@ -147,7 +148,10 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
                           <span className="truncate">{cycleDetails?.name}</span>
                           {cycleDetails.status && (
                             <span className="flex shrink-0 items-center rounded-sm bg-layer-1 px-1.5 text-caption-sm-regular text-tertiary capitalize">
-                              {cycleDetails.status.toLocaleLowerCase()}
+                              {t(
+                                CYCLE_STATUS.find((s) => s.value === cycleDetails.status?.toLocaleLowerCase())
+                                  ?.i18n_title ?? cycleDetails.status
+                              )}
                             </span>
                           )}
                         </div>
@@ -157,13 +161,11 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
                 ) : (
                   <div className="flex w-full items-center justify-center gap-2 p-5 text-body-xs-regular">
                     <WarningCircleOutline className="size-4 shrink-0 text-secondary" />
-                    <span className="text-center text-secondary">
-                      You don’t have any current cycle. Please create one to transfer the work items.
-                    </span>
+                    <span className="text-center text-secondary">{t("ui.planning.cycles.no_current_cycle")}</span>
                   </div>
                 )
               ) : (
-                <p className="text-center text-secondary">Loading...</p>
+                <p className="text-center text-secondary">{t("common.loading")}</p>
               )}
             </div>
           </DialogBody>

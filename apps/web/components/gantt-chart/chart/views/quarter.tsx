@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 // calendar labels come through `@plane/blocks` — `apps/web` has no `@plane/calendar` dependency
 import { getCalendarAdapter, resolveCalendarSystem } from "@plane/blocks/property-select";
@@ -18,6 +19,7 @@ import type { IMonthBlock, IQuarterMonthBlock } from "../../views";
 import { groupMonthsToQuarters } from "../../views";
 
 export const QuarterChartView = observer(function QuarterChartView(_props: any) {
+  const { t } = useTranslation();
   const { currentViewData, renderView } = useTimeLineChartStore();
   // The grouping runs at render time rather than in the generator, so it re-derives the adapter
   // from the profile instead of inheriting one — otherwise the quarter titles here would ignore the
@@ -55,7 +57,7 @@ export const QuarterChartView = observer(function QuarterChartView(_props: any) 
                     <span
                       className={cn("ml-2 rounded-sm bg-accent-primary px-1 text-caption-2xs-medium text-on-color")}
                     >
-                      Current
+                      {t("current")}
                     </span>
                   )}
                 </div>

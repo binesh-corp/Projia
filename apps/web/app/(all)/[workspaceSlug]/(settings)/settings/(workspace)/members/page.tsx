@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 // components
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
@@ -18,6 +19,7 @@ import type { Route } from "./+types/page";
 import { MembersWorkspaceSettingsHeader } from "./header";
 
 const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsPage({ params }: Route.ComponentProps) {
+  const { t } = useTranslation();
   // router
   const { workspaceSlug } = params;
   // store hooks
@@ -25,7 +27,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
   const { isBlocked } = useWorkspaceMembersAccess();
 
   // derived values
-  const pageTitle = currentWorkspace?.name ? `${currentWorkspace.name} - Members` : undefined;
+  const pageTitle = currentWorkspace?.name ? `${currentWorkspace.name} - ${t("common.members")}` : undefined;
 
   // if user is not authorized to view this page
   if (isBlocked) {

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import React from "react";
 import { observer } from "mobx-react";
 // plane imports
@@ -30,6 +31,9 @@ const ProgressChart = observer(function ProgressChart({
   className = "",
   plotTitle = "work items",
 }: Props) {
+  const { t } = useTranslation();
+  // some callers pass the English unit name
+  const title = plotTitle === "work items" ? t("work_items") : plotTitle === "points" ? t("points") : plotTitle;
   const { calendarSystem } = useUserProfile();
   const chartData: TChartData<string, string>[] = Object.keys(distribution ?? []).map((key, index) => ({
     name: renderFormattedDateWithoutYear(key, calendarSystem),
@@ -44,7 +48,7 @@ const ProgressChart = observer(function ProgressChart({
         areas={[
           {
             key: "current",
-            label: `Current ${plotTitle}`,
+            label: t("ui.content.chart.current", { title }),
             strokeColor: "#3F76FF",
             fill: "#3F76FF33",
             fillOpacity: 1,
@@ -55,7 +59,7 @@ const ProgressChart = observer(function ProgressChart({
           },
           {
             key: "ideal",
-            label: `Ideal ${plotTitle}`,
+            label: t("ui.content.chart.ideal", { title }),
             strokeColor: "#A9BBD0",
             fill: "#A9BBD0",
             fillOpacity: 0,
@@ -69,8 +73,8 @@ const ProgressChart = observer(function ProgressChart({
             },
           },
         ]}
-        xAxis={{ key: "name", label: "Date" }}
-        yAxis={{ key: "current", label: "Completion" }}
+        xAxis={{ key: "name", label: t("ui.content.chart.date") }}
+        yAxis={{ key: "current", label: t("common.completion") }}
         margin={{ bottom: 30 }}
         className="h-[370px] w-full"
         legend={{

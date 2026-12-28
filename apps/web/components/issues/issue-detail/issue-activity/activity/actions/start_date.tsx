@@ -8,6 +8,7 @@ import { observer } from "mobx-react";
 import { CalendarOutline } from "@makeplane/propel/icons";
 // hooks
 import { renderFormattedDate } from "@plane/utils";
+import { RichMessage } from "@/components/issues/rich-message";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useUserProfile } from "@/hooks/store/user";
 // components
@@ -33,18 +34,17 @@ export const IssueStartDateActivity = observer(function IssueStartDateActivity(p
       activityId={activityId}
       ends={ends}
     >
-      <>
-        {activity.new_value ? `set the start date to ` : `removed the start date `}
-        {activity.new_value && (
-          <>
+      <RichMessage
+        i18nKey={`ui.issues.activity.start_date_${activity.new_value ? "set" : "removed"}${showIssue ? "_issue" : ""}`}
+        values={{
+          value: activity.new_value ? (
             <span className="font-medium text-primary">
               {renderFormattedDate(activity.new_value, undefined, calendarSystem)}
             </span>
-          </>
-        )}
-        {showIssue && (activity.new_value ? ` for ` : ` from `)}
-        {showIssue && <IssueLink activityId={activityId} />}.
-      </>
+          ) : null,
+          issue: <IssueLink activityId={activityId} />,
+        }}
+      />
     </IssueActivityBlockComponent>
   );
 });

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import React, { useState, useRef, useCallback, useMemo } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
@@ -53,6 +54,7 @@ const fileService = new FileService();
 
 function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldValues>(props: Props<TFieldValues>) {
   const { label, value, control, onChange, disabled = false, tabIndex, isProfileCover = false, projectId } = props;
+  const { t } = useTranslation();
   // states
   const [image, setImage] = useState<File | null>(null);
   const [isImageUploading, setIsImageUploading] = useState(false);
@@ -76,16 +78,16 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
       },
       {
         key: "images",
-        title: "Images",
+        title: t("ui.content.image.images"),
         isEnabled: true,
       },
       {
         key: "upload",
-        title: "Upload",
+        title: t("ui.content.image.upload"),
         isEnabled: true,
       },
     ],
-    [hasUnsplashConfigured]
+    [hasUnsplashConfigured, t]
   );
 
   const enabledTabs = useMemo(() => tabOptions.filter((tab) => tab.isEnabled), [tabOptions]);
@@ -141,9 +143,9 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
           console.error("Error uploading user cover image:", error);
           setIsImageUploading(false);
           setToast({
-            message: error?.error ?? "The image could not be uploaded",
+            message: error?.error ?? t("ui.content.image.not_uploaded_message"),
             type: "error",
-            title: "Image not uploaded",
+            title: t("ui.content.image.not_uploaded"),
           });
         });
     } else {
@@ -162,9 +164,9 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
           console.error("Error uploading project cover image:", error);
           setIsImageUploading(false);
           setToast({
-            message: error?.error ?? "The image could not be uploaded",
+            message: error?.error ?? t("ui.content.image.not_uploaded_message"),
             type: "error",
-            title: "Image not uploaded",
+            title: t("ui.content.image.not_uploaded"),
           });
         });
     }
@@ -232,7 +234,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                                       value={value}
                                       onChange={(e) => setFormData({ ...formData, search: e.target.value })}
                                       ref={ref}
-                                      placeholder="Search for images"
+                                      placeholder={t("ui.content.image.search_placeholder")}
                                     />
                                   </InputGroup>
                                 )}
@@ -242,7 +244,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                               variant="primary"
                               size="lg"
                               stretch="auto"
-                              label="Search"
+                              label={t("search")}
                               onClick={() => setSearchParams(formData.search)}
                             />
                           </div>
@@ -255,7 +257,9 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                                     key={image.id}
                                     className="relative col-span-2 aspect-video md:col-span-1"
                                     aria-label={
-                                      image.alt_description ? `Select image: ${image.alt_description}` : "Select image"
+                                      image.alt_description
+                                        ? t("ui.content.image.select_named", { name: image.alt_description })
+                                        : t("ui.content.image.select")
                                     }
                                     onClick={() => {
                                       setIsOpen(false);
@@ -272,7 +276,9 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                               </div>
                             ) : (
                               <div className="flex min-h-0 flex-1 items-center justify-center">
-                                <p className="text-center text-caption-md-regular text-tertiary">No images found.</p>
+                                <p className="text-center text-caption-md-regular text-tertiary">
+                                  {t("ui.content.image.none_found")}
+                                </p>
                               </div>
                             )
                           ) : (
@@ -298,12 +304,12 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                           type="button"
                           key={imageUrl}
                           className="relative col-span-2 aspect-video md:col-span-1"
-                          aria-label={`Select cover image ${index + 1}`}
+                          aria-label={t("ui.content.image.select_cover", { number: index + 1 })}
                           onClick={() => handleStaticImageSelect(imageUrl)}
                         >
                           <img
                             src={imageUrl}
-                            alt={`Cover image ${index + 1}`}
+                            alt={t("ui.content.image.cover_number", { number: index + 1 })}
                             className="absolute top-0 left-0 h-full w-full cursor-pointer rounded-sm object-cover transition-opacity hover:opacity-80"
                           />
                         </button>
@@ -322,20 +328,20 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                           }`}
                         >
                           <div className="absolute top-0 right-1 z-40">
-                            <Button type="button" variant="tertiary" size="xs" stretch="auto" label="Edit" />
+                            <Button type="button" variant="tertiary" size="xs" stretch="auto" label={t("edit")} />
                           </div>
                           {image !== null || (value && value !== "") ? (
                             <>
                               <img
                                 src={image ? URL.createObjectURL(image) : getCoverImageDisplayURL(value, "")}
-                                alt="image"
+                                alt={t("ui.content.image.image")}
                                 className="h-full w-full rounded-lg object-cover"
                               />
                             </>
                           ) : (
                             <div>
                               <span className="mt-2 block text-body-xs-medium text-secondary">
-                                {isDragActive ? "Drop image here to upload" : "Drag & drop image here"}
+                                {isDragActive ? t("onboarding.upload.drop") : t("onboarding.upload.drag")}
                               </span>
                             </div>
                           )}
@@ -346,21 +352,21 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                       {fileRejections.length > 0 && (
                         <p className="text-body-xs-regular text-danger-primary">
                           {fileRejections[0].errors[0].code === "file-too-large"
-                            ? "The image size cannot exceed 5 MB."
-                            : "Please upload a file in a valid format."}
+                            ? t("onboarding.upload.too_large")
+                            : t("onboarding.upload.bad_format")}
                         </p>
                       )}
 
                       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
                         <p className="min-w-0 truncate text-body-xs-regular text-secondary">
-                          File formats supported- .jpeg, .jpg, .png, .webp
+                          {t("ui.content.image.formats")} <span dir="ltr">.jpeg, .jpg, .png, .webp</span>
                         </p>
                         <div className="flex flex-shrink-0 items-center gap-2">
                           <Button
                             variant="secondary"
                             size="md"
                             stretch="auto"
-                            label="Cancel"
+                            label={t("cancel")}
                             onClick={() => {
                               setIsOpen(false);
                               setImage(null);
@@ -370,7 +376,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                             variant="primary"
                             size="md"
                             stretch="auto"
-                            label={isImageUploading ? "Uploading" : "Upload & Save"}
+                            label={isImageUploading ? t("onboarding.upload.uploading") : t("onboarding.upload.save")}
                             onClick={handleSubmit}
                             disabled={!image}
                             loading={isImageUploading}

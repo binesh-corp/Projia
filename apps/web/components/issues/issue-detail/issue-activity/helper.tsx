@@ -154,7 +154,7 @@ export const useWorkItemCommentOperations = (
           });
           return res;
         } catch {
-          throw new Error("Asset duplication failed. Please try again later.");
+          throw new Error(t("ui.issues.asset_duplication_failed"));
         }
       },
       addCommentReaction: async (commentId, reaction) => {
@@ -162,15 +162,15 @@ export const useWorkItemCommentOperations = (
           if (!workspaceSlug || !projectId || !commentId) throw new Error("Missing fields");
           await createCommentReaction(workspaceSlug, projectId, commentId, reaction);
           setToast({
-            title: "Success!",
+            title: t("toast.success"),
             type: "success",
-            message: "Reaction created successfully",
+            message: t("ui.issues.reaction.created"),
           });
         } catch {
           setToast({
-            title: "Error!",
+            title: t("toast.error"),
             type: "error",
-            message: "Reaction creation failed",
+            message: t("ui.issues.reaction.create_failed"),
           });
         }
       },
@@ -179,15 +179,15 @@ export const useWorkItemCommentOperations = (
           if (!workspaceSlug || !projectId || !commentId || !currentUser?.id) throw new Error("Missing fields");
           removeCommentReaction(workspaceSlug, projectId, commentId, reaction, currentUser.id);
           setToast({
-            title: "Success!",
+            title: t("toast.success"),
             type: "success",
-            message: "Reaction removed successfully",
+            message: t("ui.issues.reaction.removed"),
           });
         } catch {
           setToast({
-            title: "Error!",
+            title: t("toast.error"),
             type: "error",
-            message: "Reaction remove failed",
+            message: t("ui.issues.reaction.remove_failed"),
           });
         }
       },

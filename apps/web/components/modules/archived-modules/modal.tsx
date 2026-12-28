@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useState } from "react";
 // ui
 import { ConfirmDialog } from "@plane/blocks/dialog";
@@ -27,6 +28,7 @@ export function ArchiveModuleModal(props: Props) {
   const router = useAppRouter();
   // states
   const [isArchiving, setIsArchiving] = useState(false);
+  const { t } = useTranslation();
   // store hooks
   const { getModuleNameById, archiveModule } = useModule();
 
@@ -43,16 +45,16 @@ export function ArchiveModuleModal(props: Props) {
       await archiveModule(workspaceSlug, projectId, moduleId);
       setToast({
         type: "success",
-        title: "Archive success",
-        message: "Your archives can be found in project archives.",
+        title: t("ui.planning.common.archive_success_title"),
+        message: t("ui.planning.common.archive_success_message"),
       });
       onClose();
       router.push(`/${workspaceSlug}/projects/${projectId}/modules`);
     } catch {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Module could not be archived. Please try again.",
+        title: t("common.error.label"),
+        message: t("ui.planning.modules.archive_error"),
       });
     } finally {
       setIsArchiving(false);
@@ -66,10 +68,10 @@ export function ArchiveModuleModal(props: Props) {
       handleSubmit={handleArchiveModule}
       isSubmitting={isArchiving}
       variant="primary"
-      title={`Archive module ${moduleName}`}
-      content="Are you sure you want to archive the module? All your archives can be restored later."
-      primaryButtonText={{ loading: "Archiving", default: "Archive" }}
-      secondaryButtonText="Cancel"
+      title={t("ui.planning.modules.archive_title", { name: moduleName })}
+      content={t("ui.planning.modules.archive_confirm")}
+      primaryButtonText={{ loading: t("common.archiving"), default: t("common.archive") }}
+      secondaryButtonText={t("common.cancel")}
     />
   );
 }

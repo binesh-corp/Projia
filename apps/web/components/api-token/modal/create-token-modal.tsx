@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useState } from "react";
 import { mutate } from "swr";
 // plane imports
@@ -35,6 +36,7 @@ export function CreateApiTokenModal(props: Props) {
   const [generatedToken, setGeneratedToken] = useState<IApiToken | null | undefined>(null);
   // store hooks
   const { calendarSystem } = useUserProfile();
+  const { t } = useTranslation();
 
   const handleClose = () => {
     onClose();
@@ -79,7 +81,7 @@ export function CreateApiTokenModal(props: Props) {
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
+          title: t("toast.error"),
           message: err.message || err.detail,
         });
 

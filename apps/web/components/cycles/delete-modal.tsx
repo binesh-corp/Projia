@@ -49,8 +49,8 @@ export const CycleDeleteModal = observer(function CycleDeleteModal(props: ICycle
           if (cycleId || peekCycle) router.push(`/${workspaceSlug}/projects/${projectId}/cycles`);
           setToast({
             type: "success",
-            title: "Success!",
-            message: "Cycle deleted successfully.",
+            title: t("common.success"),
+            message: t("ui.planning.cycles.deleted"),
           });
         })
         .catch((errors) => {
@@ -68,8 +68,8 @@ export const CycleDeleteModal = observer(function CycleDeleteModal(props: ICycle
     } catch {
       setToast({
         type: "error",
-        title: "Warning!",
-        message: "Something went wrong please try again later.",
+        title: t("ui.planning.common.warning_title"),
+        message: t("ui.planning.common.try_again_later"),
       });
     }
 
@@ -82,12 +82,12 @@ export const CycleDeleteModal = observer(function CycleDeleteModal(props: ICycle
       handleSubmit={formSubmit}
       isSubmitting={loader}
       isOpen={isOpen}
-      title="Delete cycle"
+      title={t("ui.planning.cycles.delete_title")}
       content={
         <>
-          Are you sure you want to delete cycle{' "'}
+          {t("ui.planning.cycles.delete_confirm_start")}{" "}
           <span className="font-medium break-words text-primary">{cycle?.name}</span>
-          {'"'}? All of the data related to the cycle will be permanently removed. This action cannot be undone.
+          {t("ui.planning.cycles.delete_confirm_end")}
         </>
       }
     />

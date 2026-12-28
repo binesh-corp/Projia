@@ -4,11 +4,12 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import type { Dispatch, SetStateAction } from "react";
 import { useCallback, useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
-import { estimateCount } from "@plane/constants";
+import { estimateCount, ESTIMATE_SYSTEMS } from "@plane/constants";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { AddOutline } from "@makeplane/propel/icons";
@@ -53,6 +54,7 @@ export const EstimatePointCreateRoot = observer(function EstimatePointCreateRoot
   } = props;
   // states
   const [estimatePointCreate, setEstimatePointCreate] = useState<TEstimatePointsObject[] | undefined>(undefined);
+  const { t } = useTranslation();
 
   const handleEstimatePoint = useCallback(
     (mode: "add" | "remove" | "update", value: TEstimatePointsObject) => {
@@ -177,7 +179,9 @@ export const EstimatePointCreateRoot = observer(function EstimatePointCreateRoot
             variant="ghost"
             size="sm"
             stretch="auto"
-            label={`Add ${estimateType}`}
+            label={t("ui.project.estimates.add_value", {
+              type: t(ESTIMATE_SYSTEMS[estimateType].i18n_name),
+            })}
             icon={<Icon icon={AddOutline} />}
             iconPosition="start"
             onClick={handleCreate}

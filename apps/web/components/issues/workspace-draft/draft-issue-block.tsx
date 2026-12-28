@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import React, { useRef, useState } from "react";
 import { omit } from "lodash-es";
 import { observer } from "mobx-react";
@@ -33,6 +34,7 @@ type Props = {
 };
 
 export const DraftIssueBlock = observer(function DraftIssueBlock(props: Props) {
+  const { t } = useTranslation();
   // props
   const { workspaceSlug, issueId } = props;
   // states
@@ -59,7 +61,7 @@ export const DraftIssueBlock = observer(function DraftIssueBlock(props: Props) {
   const duplicateIssuePayload = omit(
     {
       ...issue,
-      name: `${issue.name} (copy)`,
+      name: t("ui.issues.copy_name", { name: issue.name }),
       is_draft: true,
     },
     ["id"]

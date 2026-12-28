@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 import { AlignLeftOutline } from "@makeplane/propel/icons";
+import { RichMessage } from "@/components/issues/rich-message";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
@@ -29,11 +30,10 @@ export const IssueDescriptionActivity = observer(function IssueDescriptionActivi
       activityId={activityId}
       ends={ends}
     >
-      <>
-        updated the description
-        {showIssue ? ` of ` : ``}
-        {showIssue && <IssueLink activityId={activityId} />}.
-      </>
+      <RichMessage
+        i18nKey={`ui.issues.activity.description_updated${showIssue ? "_issue" : ""}`}
+        values={{ issue: <IssueLink activityId={activityId} /> }}
+      />
     </IssueActivityBlockComponent>
   );
 });

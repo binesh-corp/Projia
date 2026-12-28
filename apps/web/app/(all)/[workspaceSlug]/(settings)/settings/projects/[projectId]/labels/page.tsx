@@ -11,6 +11,7 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // components
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { useTranslation } from "@plane/i18n";
 import { NotAuthorizedView } from "@/components/auth-screens/not-authorized-view";
 import { PageHead } from "@/components/core/page-title";
 import { ProjectSettingsLabelList } from "@/components/labels";
@@ -23,13 +24,14 @@ import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
 import { LabelsProjectSettingsHeader } from "./header";
 
 function LabelsSettingsPage() {
+  const { t } = useTranslation();
   // router
   const { workspaceSlug, projectId } = useParams();
   // store hooks
   const { currentProjectDetails } = useProject();
   const { workspaceUserInfo, allowPermissions } = useUserPermissions();
 
-  const pageTitle = currentProjectDetails?.name ? `${currentProjectDetails?.name} - Labels` : undefined;
+  const pageTitle = currentProjectDetails?.name ? `${currentProjectDetails?.name} - ${t("common.labels")}` : undefined;
 
   const scrollableContainerRef = useRef<HTMLDivElement | null>(null);
 

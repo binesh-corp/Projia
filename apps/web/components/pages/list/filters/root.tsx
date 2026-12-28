@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { MenuCheckboxItem, MenuSeparator } from "@makeplane/propel/components/menu";
 import type { TPageFilterProps, TPageFilters } from "@plane/types";
@@ -19,6 +20,7 @@ type Props = {
 
 export const PageFiltersSelection = observer(function PageFiltersSelection(props: Props) {
   const { filters, handleFiltersUpdate, memberIds } = props;
+  const { t } = useTranslation();
 
   const handleFilters = (key: keyof TPageFilterProps, value: boolean | string | string[]) => {
     const newValues = filters.filters?.[key] ?? [];
@@ -46,7 +48,7 @@ export const PageFiltersSelection = observer(function PageFiltersSelection(props
   return (
     <>
       <MenuCheckboxItem
-        label="Favorites"
+        label={t("favorites")}
         checked={!!filters.filters?.favorites}
         onCheckedChange={(checked) =>
           handleFiltersUpdate("filters", {

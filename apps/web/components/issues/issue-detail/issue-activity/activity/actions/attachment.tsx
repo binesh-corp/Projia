@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 import { AttachOutline } from "@makeplane/propel/icons";
+import { RichMessage } from "@/components/issues/rich-message";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
@@ -29,11 +30,10 @@ export const IssueAttachmentActivity = observer(function IssueAttachmentActivity
       activityId={activityId}
       ends={ends}
     >
-      <>
-        {activity.verb === "created" ? `uploaded a new attachment` : `removed an attachment`}
-        {showIssue && (activity.verb === "created" ? ` to ` : ` from `)}
-        {showIssue && <IssueLink activityId={activityId} />}.
-      </>
+      <RichMessage
+        i18nKey={`ui.issues.activity.attachment_${activity.verb === "created" ? "added" : "removed"}${showIssue ? "_issue" : ""}`}
+        values={{ issue: <IssueLink activityId={activityId} /> }}
+      />
     </IssueActivityBlockComponent>
   );
 });

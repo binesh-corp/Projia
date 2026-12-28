@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { GlobeOutline, InfoOutline, LockOutline } from "@makeplane/propel/icons";
 // plane imports
@@ -31,6 +32,7 @@ type Props = {
 
 export const BlockItemAction = observer(function BlockItemAction(props: Props) {
   const { page, parentRef, storeType } = props;
+  const { t } = useTranslation();
   // store hooks
   const { getUserDetails } = useMember();
   const { calendarSystem } = useUserProfile();
@@ -46,13 +48,13 @@ export const BlockItemAction = observer(function BlockItemAction(props: Props) {
     <>
       {/* page access */}
       <div className="grid size-(--control-height-sm) cursor-default place-items-center text-icon-secondary [--node-size:var(--control-glyph-sm)]">
-        <Tooltip label={access === 0 ? "Public" : "Private"}>
+        <Tooltip label={access === 0 ? t("common.access.public") : t("common.access.private")}>
           <Icon icon={access === 0 ? GlobeOutline : LockOutline} />
         </Tooltip>
       </div>
       {/* page details */}
       <div className="grid size-6 cursor-default place-items-center">
-        <Tooltip label={`Owned by: ${ownerDetails?.display_name ?? ""}`} layout="stacked">
+        <Tooltip label={t("ui.content.page.owned_by", { name: ownerDetails?.display_name ?? "" })} layout="stacked">
           <Avatar
             alt={ownerDetails?.display_name}
             fallback={ownerDetails?.display_name?.[0]?.toUpperCase()}
@@ -63,7 +65,12 @@ export const BlockItemAction = observer(function BlockItemAction(props: Props) {
       </div>
       {/* page info */}
       <div className="grid size-(--control-height-sm) cursor-default place-items-center text-icon-secondary [--node-size:var(--control-glyph-sm)]">
-        <Tooltip label={`Created on ${renderFormattedDate(created_at, undefined, calendarSystem)}`} layout="stacked">
+        <Tooltip
+          label={t("common.tooltip.created_on_date", {
+            date: renderFormattedDate(created_at, undefined, calendarSystem),
+          })}
+          layout="stacked"
+        >
           <Icon icon={InfoOutline} />
         </Tooltip>
       </div>

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 // plane types
@@ -37,6 +38,7 @@ const defaultValues: ModuleLink = {
 
 export function CreateUpdateModuleLinkModal(props: Props) {
   const { isOpen, handleClose, createLink, updateLink, data } = props;
+  const { t } = useTranslation();
   // form info
   const {
     formState: { errors, isSubmitting },
@@ -63,23 +65,23 @@ export function CreateUpdateModuleLinkModal(props: Props) {
         await createLink(payload);
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module link created successfully.",
+          title: t("common.success"),
+          message: t("ui.planning.modules.link_created"),
         });
       } else {
         await updateLink(payload, data.id);
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module link updated successfully.",
+          title: t("common.success"),
+          message: t("ui.planning.modules.link_updated"),
         });
       }
       onClose();
     } catch (error: any) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: error?.data?.error ?? "Some error occurred. Please try again.",
+        title: t("common.error.label"),
+        message: error?.data?.error ?? t("common.error.message"),
       });
     }
   };
@@ -103,7 +105,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
           <DialogMain>
             <DialogHeader>
               <DialogHeading>
-                <DialogTitle>{data ? "Update" : "Add"} link</DialogTitle>
+                <DialogTitle>{data ? t("common.update_link") : t("common.add_link")}</DialogTitle>
               </DialogHeading>
             </DialogHeader>
             <DialogBody tabIndex={0}>
@@ -112,7 +114,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
                   control={control}
                   name="url"
                   rules={{
-                    required: "URL is required",
+                    required: t("ui.planning.modules.url_required"),
                   }}
                   render={({ field: { value, onChange, ref } }) => (
                     <InputField
@@ -125,7 +127,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
                       onChange={onChange}
                       ref={ref}
                       error={errors.url?.message}
-                      placeholder="Type or paste a URL"
+                      placeholder={t("common.type_or_paste_a_url")}
                     />
                   )}
                 />
@@ -138,13 +140,13 @@ export function CreateUpdateModuleLinkModal(props: Props) {
                       type="text"
                       size="lg"
                       orientation="vertical"
-                      label="Display title"
-                      description="Optional"
+                      label={t("common.display_title")}
+                      description={t("common.optional")}
                       value={value}
                       onChange={onChange}
                       ref={ref}
                       error={errors.title?.message}
-                      placeholder="What you'd like to see this link as"
+                      placeholder={t("common.link_title_placeholder")}
                     />
                   )}
                 />
@@ -152,7 +154,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
             </DialogBody>
           </DialogMain>
           <DialogActions>
-            <Button variant="secondary" size="md" stretch="auto" onClick={onClose} label="Cancel" />
+            <Button variant="secondary" size="md" stretch="auto" onClick={onClose} label={t("common.cancel")} />
             <Button
               variant="primary"
               size="md"
@@ -160,7 +162,13 @@ export function CreateUpdateModuleLinkModal(props: Props) {
               type="submit"
               loading={isSubmitting}
               label={
-                data ? (isSubmitting ? "Updating link" : "Update link") : isSubmitting ? "Adding link" : "Add link"
+                data
+                  ? isSubmitting
+                    ? t("ui.planning.modules.updating_link")
+                    : t("common.update_link")
+                  : isSubmitting
+                    ? t("ui.planning.modules.adding_link")
+                    : t("common.add_link")
               }
             />
           </DialogActions>

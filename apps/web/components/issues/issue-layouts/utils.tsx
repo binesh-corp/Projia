@@ -5,6 +5,7 @@
  * See the LICENSE file for details.
  */
 
+import { i18nInstance } from "@plane/i18n";
 import type { CSSProperties } from "react";
 import { extractInstruction } from "@atlaskit/pragmatic-drag-and-drop-hitbox/tree-item";
 import { clone, isNil, pull, uniq, concat } from "lodash-es";
@@ -128,7 +129,7 @@ export const getGroupByColumns = ({
     return [
       {
         id: "All Issues",
-        name: `All ${isEpic ? "Epics" : "work items"}`,
+        name: i18nInstance.t(isEpic ? "ui.issues.all_epics" : "ui.issues.all_work_items"),
         payload: {},
         icon: undefined,
       },
@@ -200,12 +201,12 @@ const getCycleColumns = (): IGroupByColumn[] | undefined => {
       icon: <CycleGroupIcon cycleGroup={cycleStatus} className="h-3.5 w-3.5" />,
       payload: { cycle_id: cycle.id },
       isDropDisabled,
-      dropErrorMessage: isDropDisabled ? "Work item cannot be moved to completed cycles" : undefined,
+      dropErrorMessage: isDropDisabled ? i18nInstance.t("ui.issues.no_move_to_completed_cycle") : undefined,
     });
   });
   cycles.push({
     id: "None",
-    name: "None",
+    name: i18nInstance.t("common.none"),
     icon: <CyclesOutline className="h-3.5 w-3.5" />,
     payload: {},
   });
@@ -232,7 +233,7 @@ const getModuleColumns = (): IGroupByColumn[] | undefined => {
   });
   modules.push({
     id: "None",
-    name: "None",
+    name: i18nInstance.t("common.none"),
     icon: <ModuleOutline className="h-3.5 w-3.5" />,
     payload: {},
   });
@@ -287,7 +288,7 @@ const getLabelsColumns = ({ isWorkspaceLevel }: TGetColumns): IGroupByColumn[] =
   // map labels to group by columns
   const labels = [
     ...(isWorkspaceLevel ? workspaceLabels || [] : projectLabels || []),
-    { id: "None", name: "None", color: "#666" },
+    { id: "None", name: i18nInstance.t("common.none"), color: "#666" },
   ];
   // map labels to group by columns
   return labels.map((label) => ({
@@ -327,7 +328,7 @@ const getAssigneeColumns = ({ isWorkspaceLevel, projectId }: TGetColumns): IGrou
     });
   });
   if (includeNone) {
-    assigneeColumns.push({ id: "None", name: "None", icon: <Avatar size="xs" />, payload: {} });
+    assigneeColumns.push({ id: "None", name: i18nInstance.t("common.none"), icon: <Avatar size="xs" />, payload: {} });
   }
 
   return assigneeColumns;
@@ -741,18 +742,21 @@ export const getBlockViewDetails = (
 
   if (isBlockVisibleOnChart && !isBlockComplete) {
     if (block?.start_date) {
-      message = `From ${renderFormattedDate(block.start_date, undefined, calendarSystem)}`;
+      message = i18nInstance.t("ui.issues.block_from", {
+        date: renderFormattedDate(block.start_date, undefined, calendarSystem),
+      });
       blockStyle.maskImage = `linear-gradient(to right, ${backgroundColor} 50%, transparent 95%)`;
     } else if (block?.target_date) {
-      message = `Till ${renderFormattedDate(block.target_date, undefined, calendarSystem)}`;
+      message = i18nInstance.t("ui.issues.block_till", {
+        date: renderFormattedDate(block.target_date, undefined, calendarSystem),
+      });
       blockStyle.maskImage = `linear-gradient(to left, ${backgroundColor} 50%, transparent 95%)`;
     }
   } else if (isBlockComplete) {
-    message = `${renderFormattedDate(block?.start_date, undefined, calendarSystem)} to ${renderFormattedDate(
-      block?.target_date,
-      undefined,
-      calendarSystem
-    )}`;
+    message = i18nInstance.t("ui.issues.block_range", {
+      start: renderFormattedDate(block?.start_date, undefined, calendarSystem),
+      end: renderFormattedDate(block?.target_date, undefined, calendarSystem),
+    });
   }
 
   return {

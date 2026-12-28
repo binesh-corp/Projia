@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import { MenuCheckboxItem, MenuSeparator } from "@makeplane/propel/components/menu";
@@ -25,11 +26,12 @@ type Props = {
 
 export const ProjectFiltersSelection = observer(function ProjectFiltersSelection(props: Props) {
   const { displayFilters, filters, handleFiltersUpdate, handleDisplayFiltersUpdate, memberIds } = props;
+  const { t } = useTranslation();
 
   return (
     <>
       <MenuCheckboxItem
-        label="My projects"
+        label={t("ui.project.filters.my_projects")}
         checked={!!displayFilters.my_projects}
         onCheckedChange={(checked) => handleDisplayFiltersUpdate({ my_projects: checked })}
       />
@@ -44,7 +46,7 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
 
       {/* lead */}
       <MemberFilterSubmenu
-        label="Lead"
+        label={t("ui.project.filters.lead")}
         memberIds={memberIds}
         appliedFilters={filters.lead}
         onToggle={(val) => handleFiltersUpdate("lead", val)}
@@ -52,7 +54,7 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
 
       {/* members */}
       <MemberFilterSubmenu
-        label="Members"
+        label={t("ui.project.filters.members")}
         memberIds={memberIds}
         appliedFilters={filters.members}
         onToggle={(val) => handleFiltersUpdate("members", val)}
@@ -60,8 +62,11 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
 
       {/* created date */}
       <DateFilterSubmenu
-        label="Created date"
-        options={PROJECT_CREATED_AT_FILTER_OPTIONS}
+        label={t("ui.project.filters.created_at")}
+        options={PROJECT_CREATED_AT_FILTER_OPTIONS.map((option) => ({
+          value: option.value,
+          name: t(`ui.project.date_filters.${option.name.toLowerCase().replaceAll(" ", "_")}`),
+        }))}
         appliedFilters={filters.created_at}
         onToggleOption={(val) => handleFiltersUpdate("created_at", val)}
         onSelectCustomRange={(val) => handleFiltersUpdate("created_at", val)}

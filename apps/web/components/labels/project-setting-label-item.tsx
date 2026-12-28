@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import type { Dispatch, SetStateAction } from "react";
 import { useState } from "react";
 import { useParams } from "next/navigation";
@@ -38,6 +39,7 @@ type Props = {
 };
 
 export function ProjectSettingLabelItem(props: Props) {
+  const { t } = useTranslation();
   const {
     label,
     setIsUpdating,
@@ -69,7 +71,7 @@ export function ProjectSettingLabelItem(props: Props) {
       CustomIcon: CloseOutline,
       onClick: removeFromGroup,
       isVisible: !!label.parent,
-      text: "Remove from group",
+      text: t("ui.issues.labels.remove_from_group"),
       key: "remove_from_group",
     },
     {
@@ -79,7 +81,7 @@ export function ProjectSettingLabelItem(props: Props) {
         setIsUpdating(true);
       },
       isVisible: true,
-      text: "Edit label",
+      text: t("ui.issues.labels.edit"),
       key: "edit_label",
     },
   ];

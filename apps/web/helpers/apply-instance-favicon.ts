@@ -31,7 +31,9 @@ export const applyInstanceFavicon = (favicon: TInstanceFavicon | null, target: D
 
   const links = (selector: string) => target.head.querySelectorAll<HTMLLinkElement>(selector);
 
-  links('link[rel="icon"][sizes="16x16"], link[rel="icon"][sizes="32x32"], link[rel="shortcut icon"]').forEach((link) => override(link, favicon["32"]));
+  links('link[rel="icon"][sizes="16x16"], link[rel="icon"][sizes="32x32"], link[rel="shortcut icon"]').forEach((link) =>
+    override(link, favicon["32"])
+  );
   links('link[rel="apple-touch-icon"]').forEach((link) =>
     override(link, link.getAttribute("sizes") === "512x512" ? favicon["512"] : favicon["180"])
   );

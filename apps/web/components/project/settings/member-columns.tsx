@@ -15,7 +15,7 @@ import { MoreHorizontalOutline, UserMinusOutline } from "@makeplane/propel/icons
 // plane imports
 import { Select } from "@plane/blocks/select";
 import { setToast } from "@plane/blocks/toast";
-import { PROJECT_ROLE, EUserPermissions } from "@plane/constants";
+import { PROJECT_ROLE, PROJECT_ROLE_DETAILS, EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { EUserProjectRoles, IUser, IWorkspaceMember, TProjectMembership } from "@plane/types";
 import { getFileURL } from "@plane/utils";
@@ -113,7 +113,7 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
     formState: { errors },
   } = useForm();
   // derived values
-  const roleLabel = PROJECT_ROLE[rowData.original_role ?? EUserPermissions.GUEST];
+  const roleLabel = t(PROJECT_ROLE_DETAILS[rowData.original_role ?? EUserPermissions.GUEST]?.i18n_title ?? "");
   const isCurrentUser = currentUser?.id === rowData.member.id;
   const isRowDataWorkspaceAdmin = [EUserPermissions.ADMIN].includes(
     Number(getWorkspaceMemberDetails(rowData.member.id)?.role)
@@ -152,10 +152,10 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
         <Controller
           name="role"
           control={control}
-          rules={{ required: "Role is required." }}
+          rules={{ required: t("ui.project.members.role_required") }}
           render={() => {
             const roleOptions: TRoleOption[] = Object.entries(checkCurrentOptionWorkspaceRole(rowData.member.id)).map(
-              ([key, label]) => ({ key, label })
+              ([key]) => ({ key, label: t(PROJECT_ROLE_DETAILS[parseInt(key)]?.i18n_title ?? "") })
             );
             return (
               <div className="w-32">
@@ -176,8 +176,8 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
 
                       setToast({
                         type: "error",
-                        title: "You can’t change this role yet.",
-                        message: errorString ?? "An error occurred while updating member role. Please try again.",
+                        title: t("ui.project.members.cannot_change_role"),
+                        message: errorString ?? t("ui.project.members.role_update_failed"),
                       });
                     });
                   }}

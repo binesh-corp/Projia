@@ -12,6 +12,7 @@ import useSWR from "swr";
 import { Button } from "@makeplane/propel/elements/button";
 import type { TSearchEntityRequestPayload, TWebhookConnectionQueryParams } from "@plane/types";
 import { EFileAssetType } from "@plane/types";
+import { useTranslation } from "@plane/i18n";
 // plane ui
 // plane utils
 // components
@@ -39,6 +40,7 @@ const projectPageVersionService = new ProjectPageVersionService();
 const storeType = EPageStoreType.PROJECT;
 
 function PageDetailsPage({ params }: Route.ComponentProps) {
+  const { t } = useTranslation();
   // router
   const router = useAppRouter();
   const { workspaceSlug, projectId, pageId } = params;
@@ -160,17 +162,15 @@ function PageDetailsPage({ params }: Route.ComponentProps) {
   if (pageDetailsError || !canCurrentUserAccessPage)
     return (
       <div className="flex h-full w-full flex-col items-center justify-center">
-        <h3 className="text-center text-body-md-semibold">Page not found</h3>
-        <p className="mt-3 text-center text-body-xs-regular text-secondary">
-          The page you are trying to access doesn{"'"}t exist or you don{"'"}t have permission to view it.
-        </p>
+        <h3 className="text-center text-body-md-semibold">{t("ui.shell.missing.page_title")}</h3>
+        <p className="mt-3 text-center text-body-xs-regular text-secondary">{t("ui.shell.missing.page_description")}</p>
         <Button
           variant="secondary"
           size="sm"
           stretch="auto"
           render={<Link href={`/${workspaceSlug}/projects/${projectId}/pages`} className="mt-5" />}
         >
-          View other Pages
+          {t("ui.shell.missing.page_action")}
         </Button>
       </div>
     );

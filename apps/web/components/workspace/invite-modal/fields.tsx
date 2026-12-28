@@ -11,7 +11,7 @@ import { Controller } from "react-hook-form";
 import { Field } from "@makeplane/propel/components/field";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { useTranslation } from "@plane/i18n";
-import { PROJECT_ROLE } from "@plane/constants";
+import { PROJECT_ROLE_DETAILS } from "@plane/constants";
 import { CloseOutline } from "@makeplane/propel/icons";
 import { Select } from "@plane/blocks/select";
 import { cn } from "@plane/utils";
@@ -149,13 +149,13 @@ export const InvitationFields = observer(function InvitationFields(props: TInvit
                       onChange={(val) => onChange(Number(val))}
                       getValues={() => roleOptions}
                       getOptionValue={(role) => String(role.key)}
-                      getOptionLabel={(role) => role.label}
+                      getOptionLabel={(role) => t(PROJECT_ROLE_DETAILS[role.key].i18n_title)}
                       showSearch={false}
                       pinSelected={false}
                     >
                       <Select.Trigger<TRoleOption> variant="select-2xl">
                         <span className="min-w-0 flex-1 truncate text-left text-caption-sm-regular sm:text-body-xs-regular">
-                          {PROJECT_ROLE[value]}
+                          {t(PROJECT_ROLE_DETAILS[value]?.i18n_title)}
                         </span>
                       </Select.Trigger>
                     </Select>

@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+import { translateDateOptions } from "@/components/cycles/dropdowns/filters/date-options";
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import { DATE_AFTER_FILTER_OPTIONS } from "@plane/constants";
@@ -17,11 +19,12 @@ type Props = {
 
 export const FilterTargetDate = observer(function FilterTargetDate(props: Props) {
   const { appliedFilters, handleUpdate } = props;
+  const { t } = useTranslation();
 
   return (
     <DateFilterSubmenu
-      label="Due date"
-      options={DATE_AFTER_FILTER_OPTIONS}
+      label={t("due_date")}
+      options={translateDateOptions(DATE_AFTER_FILTER_OPTIONS, t)}
       appliedFilters={appliedFilters}
       onToggleOption={handleUpdate}
       onSelectCustomRange={handleUpdate}

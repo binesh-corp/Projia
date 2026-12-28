@@ -71,8 +71,8 @@ export const ModuleQuickActions = observer(function ModuleQuickActions(props: Pr
     copyUrlToClipboard(moduleLink).then(() => {
       setToast({
         type: "success",
-        title: "Link Copied!",
-        message: "Module link copied to clipboard.",
+        title: t("common.link_copied"),
+        message: t("ui.planning.modules.link_copied_message"),
       });
       return null;
     });
@@ -83,15 +83,15 @@ export const ModuleQuickActions = observer(function ModuleQuickActions(props: Pr
       await restoreModule(workspaceSlug, projectId, moduleId);
       setToast({
         type: "success",
-        title: "Restore success",
-        message: "Your module can be found in project modules.",
+        title: t("ui.planning.modules.restore_success_title"),
+        message: t("ui.planning.modules.restore_success_message"),
       });
       router.push(`/${workspaceSlug}/projects/${projectId}/archives/modules`);
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Module could not be restored. Please try again.",
+        title: t("common.error.label"),
+        message: t("ui.planning.modules.restore_error"),
       });
     }
   };

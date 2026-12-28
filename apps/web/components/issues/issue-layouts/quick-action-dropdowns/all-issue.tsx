@@ -80,7 +80,7 @@ export const AllIssueQuickActions = observer(function AllIssueQuickActions(props
   const duplicateIssuePayload = omit(
     {
       ...issue,
-      name: `${issue.name} (copy)`,
+      name: t("ui.issues.copy_name", { name: issue.name }),
       sourceIssueId: issue.id,
     },
     ["id"]

@@ -4,14 +4,16 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 // components
 import { PageHead } from "@/components/core/page-title";
 import { ProfileActivityView } from "@/components/profile/activity/view";
 
 export default function ProfileActivityPage() {
+  const { t } = useTranslation();
   return (
     <>
-      <PageHead title="Profile - Activity" />
+      <PageHead title={t("ui.shell.titles.profile_activity")} />
       <ProfileActivityView />
     </>
   );

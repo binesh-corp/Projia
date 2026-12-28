@@ -79,7 +79,7 @@ export const ModuleStatusSelect = observer(function ModuleStatusSelect({ control
               {selectedValue ? (
                 t(selectedValue.i18n_label)
               ) : (
-                <span className={error ? "text-danger-primary" : "text-secondary"}>Status</span>
+                <span className={error ? "text-danger-primary" : "text-secondary"}>{t("common.status")}</span>
               )}
             </Select.Trigger>
           </Select>

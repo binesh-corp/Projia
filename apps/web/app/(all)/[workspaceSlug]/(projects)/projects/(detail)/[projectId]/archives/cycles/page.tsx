@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 // components
 import { PageHead } from "@/components/core/page-title";
@@ -14,13 +15,14 @@ import { useProject } from "@/hooks/store/use-project";
 import type { Route } from "./+types/page";
 
 function ProjectArchivedCyclesPage({ params }: Route.ComponentProps) {
+  const { t } = useTranslation();
   // router
   const { projectId } = params;
   // store hooks
   const { getProjectById } = useProject();
   // derived values
   const project = getProjectById(projectId);
-  const pageTitle = project?.name && `${project?.name} - Archived cycles`;
+  const pageTitle = project?.name && `${project?.name} - ${t("ui.shell.titles.archived_cycles")}`;
 
   return (
     <>

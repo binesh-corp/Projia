@@ -40,22 +40,22 @@ type Props = {
 const EXPIRY_DATE_OPTIONS = [
   {
     key: "1_week",
-    label: "1 week",
+    label: "ui.project.token.expiry.1_week",
     value: { weeks: 1 },
   },
   {
     key: "1_month",
-    label: "1 month",
+    label: "ui.project.token.expiry.1_month",
     value: { months: 1 },
   },
   {
     key: "3_months",
-    label: "3 months",
+    label: "ui.project.token.expiry.3_months",
     value: { months: 3 },
   },
   {
     key: "1_year",
-    label: "1 year",
+    label: "ui.project.token.expiry.1_year",
     value: { years: 1 },
   },
 ];
@@ -63,7 +63,7 @@ const EXPIRY_DATE_OPTIONS = [
 /** The expiry picker's rows: the presets plus the "Custom" row that reveals the date picker. */
 const EXPIRY_SELECT_OPTIONS = [
   ...EXPIRY_DATE_OPTIONS.map(({ key, label }) => ({ value: key, label })),
-  { value: "custom", label: "Custom" },
+  { value: "custom", label: "ui.project.token.expiry.custom" },
 ];
 
 const defaultValues: Partial<IApiToken> = {
@@ -109,8 +109,8 @@ export function CreateApiTokenForm(props: Props) {
     if (!neverExpires && (!data.expired_at || (data.expired_at === "custom" && !customDate)))
       return setToast({
         type: "error",
-        title: "Error!",
-        message: "Please select an expiration date.",
+        title: t("toast.error"),
+        message: t("ui.project.token.select_expiry_error"),
       });
 
     const payload: Partial<IApiToken> = {
@@ -202,21 +202,21 @@ export function CreateApiTokenForm(props: Props) {
                   render={({ field: { onChange, value } }) => (
                     <SelectField<string>
                       name="expired_at"
-                      aria-label="Set expiration date"
+                      aria-label={t("ui.project.token.set_expiry")}
                       size="md"
                       variant="pill"
                       value={value ?? null}
                       onValueChange={(expiry) => {
                         if (expiry) onChange(expiry);
                       }}
-                      options={EXPIRY_SELECT_OPTIONS}
+                      options={EXPIRY_SELECT_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) }))}
                       itemToStringLabel={(expiry) =>
                         expiry === "custom"
-                          ? "Custom date"
-                          : (EXPIRY_SELECT_OPTIONS.find((option) => option.value === expiry)?.label ?? expiry)
+                          ? t("ui.project.token.expiry.custom_date")
+                          : t(EXPIRY_SELECT_OPTIONS.find((option) => option.value === expiry)?.label ?? expiry)
                       }
                       icon={<CalendarOutline className="size-3.5 shrink-0" />}
-                      placeholder="Set expiration date"
+                      placeholder={t("ui.project.token.set_expiry")}
                       disabled={neverExpires}
                     />
                   )}
@@ -227,7 +227,7 @@ export function CreateApiTokenForm(props: Props) {
                     onChange={(date) => setCustomDate(date)}
                     minDate={tomorrow}
                     icon={<CalendarOutline />}
-                    placeholder="Set date"
+                    placeholder={t("ui.project.token.set_date")}
                     disabled={neverExpires}
                     clearable
                     weekStartsOn={userProfile?.start_of_the_week}
@@ -240,10 +240,16 @@ export function CreateApiTokenForm(props: Props) {
                 <span className="text-caption-sm-regular text-placeholder">
                   {expiredAt === "custom"
                     ? customDate
-                      ? `Expires ${renderFormattedDate(customDateFormatted ?? "", undefined, userProfile?.calendar_system)} at ${renderFormattedTime(customDateFormatted ?? "")}`
+                      ? t("ui.project.token.expires_at", {
+                          date: renderFormattedDate(customDateFormatted ?? "", undefined, userProfile?.calendar_system),
+                          time: renderFormattedTime(customDateFormatted ?? ""),
+                        })
                       : null
                     : expiredAt
-                      ? `Expires ${renderFormattedDate(expiryDate ?? "", undefined, userProfile?.calendar_system)} at ${renderFormattedTime(expiryDate ?? "")}`
+                      ? t("ui.project.token.expires_at", {
+                          date: renderFormattedDate(expiryDate ?? "", undefined, userProfile?.calendar_system),
+                          time: renderFormattedTime(expiryDate ?? ""),
+                        })
                       : null}
                 </span>
               )}

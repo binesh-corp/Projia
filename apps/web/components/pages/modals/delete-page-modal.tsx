@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useState } from "react";
 import { observer } from "mobx-react";
 // ui
@@ -30,6 +31,7 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
   const { isOpen, onClose, page, storeType } = props;
   // states
   const [isDeleting, setIsDeleting] = useState(false);
+  const { t } = useTranslation();
   // store hooks
   const { removePage } = usePageStore(storeType);
 
@@ -52,8 +54,8 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
       handleClose();
       setToast({
         type: "success",
-        title: "Success!",
-        message: "Page deleted successfully.",
+        title: t("toast.success"),
+        message: t("ui.content.page.deleted"),
       });
 
       if (routePageId) {
@@ -62,8 +64,8 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
     } catch {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Page could not be deleted. Please try again.",
+        title: t("toast.error"),
+        message: t("ui.content.page.delete_failed"),
       });
     } finally {
       setIsDeleting(false);
@@ -72,18 +74,21 @@ export const DeletePageModal = observer(function DeletePageModal(props: TConfirm
 
   if (!page || !page.id) return null;
 
+  // the page name is bold, so the sentence is split around it
+  const [confirmStart, confirmEnd] = t("ui.content.page.delete_confirm", { name: "__name__" }).split("__name__");
+
   return (
     <ConfirmDialog
       handleClose={handleClose}
       handleSubmit={handleDelete}
       isSubmitting={isDeleting}
       isOpen={isOpen}
-      title="Delete page"
+      title={t("ui.content.page.delete_title")}
       content={
         <>
-          Are you sure you want to delete page-{" "}
-          <span className="font-medium break-words break-all text-primary">{getPageName(name)}</span> ? The Page will be
-          deleted permanently. This action cannot be undone.
+          {confirmStart}
+          <span className="font-medium break-words break-all text-primary">{getPageName(name)}</span>
+          {confirmEnd}
         </>
       }
     />

@@ -5,6 +5,7 @@
  */
 
 //
+import { i18nInstance } from "@plane/i18n";
 import type { CalendarAdapter } from "@plane/blocks/property-select";
 import type { ChartDataType } from "@plane/types";
 import { EStartOfTheWeek } from "@plane/types";
@@ -177,7 +178,7 @@ export const getWeeksBetweenTwoDates = (
       weekNumber,
       weekData: {
         shortTitle: `w${weekNumber}`,
-        title: `Week ${weekNumber}`,
+        title: i18nInstance.t("ui.issues.week_number", { number: weekNumber }),
       },
       // Byte-identical under Gregorian: `toParts` reports `getMonth() + 1` and `getFullYear()`, so
       // the row index and year are the ones the old `Date.getMonth()` lookup produced.

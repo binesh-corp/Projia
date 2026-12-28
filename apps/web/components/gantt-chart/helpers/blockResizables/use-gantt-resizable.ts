@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { i18nInstance } from "@plane/i18n";
 import { useRef, useState } from "react";
 // Plane
 import { setToast } from "@plane/blocks/toast";
@@ -130,8 +131,8 @@ export const useGanttResizable = (
       } catch {
         setToast({
           type: "error",
-          title: "Error",
-          message: "Something went wrong while updating block dates",
+          title: i18nInstance.t("common.error.label"),
+          message: i18nInstance.t("ui.issues.block_dates_failed"),
         });
       }
 

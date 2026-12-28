@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useEffect, useState } from "react";
 import { mutate } from "swr";
 // types
@@ -37,6 +38,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
   const { isOpen, handleClose, data, workspaceSlug, projectId } = props;
   // states
   const [activeProject, setActiveProject] = useState<string | null>(null);
+  const { t } = useTranslation();
   // store hooks
   const { workspaceProjectIds } = useProject();
   const { createCycle, updateCycleDetails } = useCycle();
@@ -62,15 +64,15 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
 
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Cycle created successfully.",
+          title: t("common.success"),
+          message: t("ui.planning.cycles.created"),
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: err?.detail ?? "Error in creating cycle. Please try again.",
+          title: t("common.error.label"),
+          message: err?.detail ?? t("ui.planning.cycles.create_error"),
         });
       });
   };
@@ -83,15 +85,15 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
       .then((_res) => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Cycle updated successfully.",
+          title: t("common.success"),
+          message: t("ui.planning.cycles.updated"),
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: err?.detail ?? "Error in updating cycle. Please try again.",
+          title: t("common.error.label"),
+          message: err?.detail ?? t("ui.planning.cycles.update_error"),
         });
       });
   };
@@ -151,8 +153,8 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
     } else
       setToast({
         type: "error",
-        title: "Error!",
-        message: "You already have a cycle on the given dates, if you want to create a draft cycle, remove the dates.",
+        title: t("common.error.label"),
+        message: t("ui.planning.cycles.dates_overlap"),
       });
   };
 

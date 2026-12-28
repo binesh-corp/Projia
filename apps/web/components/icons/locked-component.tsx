@@ -4,15 +4,17 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { LockOutline } from "@makeplane/propel/icons";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 
 export function LockedComponent(props: { toolTipContent?: string }) {
   const { toolTipContent } = props;
+  const { t } = useTranslation();
   const lockedComponent = (
     <div className="flex h-7 flex-shrink-0 items-center gap-2 rounded-full bg-layer-1 px-3 py-0.5 text-caption-sm-medium text-tertiary">
       <LockOutline className="h-3 w-3" />
-      <span>Locked</span>
+      <span>{t("common.locked")}</span>
     </div>
   );
 

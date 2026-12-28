@@ -10,6 +10,7 @@ import { WorkItemsOutline } from "@makeplane/propel/icons";
 import { EInboxIssueSource } from "@plane/types";
 // hooks
 import { capitalizeFirstLetter } from "@plane/utils";
+import { RichMessage } from "@/components/issues/rich-message";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // local imports
 import { IssueActivityBlockComponent } from "./";
@@ -34,20 +35,20 @@ export const IssueDefaultActivity = observer(function IssueDefaultActivity(props
       icon={<WorkItemsOutline width={14} height={14} className="text-secondary" aria-hidden="true" />}
       ends={ends}
     >
-      <>
-        {activity.verb === "created" ? (
-          source && source !== EInboxIssueSource.IN_APP ? (
-            <span>
-              created the work item via{" "}
-              <span className="font-medium">{capitalizeFirstLetter(source.toLowerCase() || "")}</span>.
-            </span>
-          ) : (
-            <span> created the work item.</span>
-          )
+      {activity.verb === "created" ? (
+        source && source !== EInboxIssueSource.IN_APP ? (
+          <RichMessage
+            i18nKey="ui.issues.activity.created_via"
+            values={{
+              value: <span className="font-medium">{capitalizeFirstLetter(source.toLowerCase() || "")}</span>,
+            }}
+          />
         ) : (
-          <span> deleted a work item.</span>
-        )}
-      </>
+          <RichMessage i18nKey="ui.issues.activity.created" values={{}} />
+        )
+      ) : (
+        <RichMessage i18nKey="ui.issues.activity.deleted" values={{}} />
+      )}
     </IssueActivityBlockComponent>
   );
 });

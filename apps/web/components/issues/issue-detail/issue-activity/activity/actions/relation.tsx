@@ -7,6 +7,7 @@
 import { observer } from "mobx-react";
 // types
 import type { TIssueRelationTypes } from "@plane/types";
+import { RichMessage } from "@/components/issues/rich-message";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 // components
@@ -35,12 +36,18 @@ export const IssueRelationActivity = observer(function IssueRelationActivity(pro
       activityId={activityId}
       ends={ends}
     >
-      {activityContent}
-      {activity.old_value === "" ? (
-        <span className="font-medium text-primary">{activity.new_value}.</span>
-      ) : (
-        <span className="font-medium text-primary">{activity.old_value}.</span>
-      )}
+      {activityContent ? (
+        <RichMessage
+          i18nKey={activityContent}
+          values={{
+            value: (
+              <span className="font-medium text-primary">
+                {activity.old_value === "" ? activity.new_value : activity.old_value}
+              </span>
+            ),
+          }}
+        />
+      ) : null}
     </IssueActivityBlockComponent>
   );
 });

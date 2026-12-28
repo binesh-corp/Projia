@@ -129,13 +129,8 @@ export const EstimateRoot = observer(function EstimateRoot(props: TEstimateRoot)
           {archivedEstimateIds && archivedEstimateIds.length > 0 && (
             <div className="mt-12 flex flex-col gap-y-4">
               <SettingsHeading
-                title="Archived attributes"
-                description={
-                  <>
-                    Attributes have gone through a change, these are the attributes you had in your older versions which
-                    were not in use.
-                  </>
-                }
+                title={t("ui.project.estimates.archived_title")}
+                description={<>{t("ui.project.estimates.archived_description")}</>}
                 variant="h6"
               />
               <EstimateList estimateIds={archivedEstimateIds} isAdmin={isAdmin} />

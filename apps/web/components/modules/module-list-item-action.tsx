@@ -73,14 +73,14 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
     );
 
     setPromiseToast(addToFavoritePromise, {
-      loading: "Adding module to favorites...",
+      loading: t("ui.planning.modules.adding_favorite"),
       success: {
-        title: "Success!",
-        message: () => "Module added to favorites.",
+        title: t("common.success"),
+        message: () => t("ui.planning.modules.added_favorite"),
       },
       error: {
-        title: "Error!",
-        message: () => "Couldn't add the module to favorites. Please try again.",
+        title: t("common.error.label"),
+        message: () => t("ui.planning.modules.add_favorite_error"),
       },
     });
   };
@@ -97,14 +97,14 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
     );
 
     setPromiseToast(removeFromFavoritePromise, {
-      loading: "Removing module from favorites...",
+      loading: t("ui.planning.modules.removing_favorite"),
       success: {
-        title: "Success!",
-        message: () => "Module removed from favorites.",
+        title: t("common.success"),
+        message: () => t("ui.planning.modules.removed_favorite"),
       },
       error: {
-        title: "Error!",
-        message: () => "Couldn't remove the module from favorites. Please try again.",
+        title: t("common.error.label"),
+        message: () => t("ui.planning.modules.remove_favorite_error"),
       },
     });
   };
@@ -116,16 +116,16 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
       .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module updated successfully.",
+          title: t("common.success"),
+          message: t("ui.planning.modules.updated"),
         });
         return null;
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: getStateRollupErrorMessage(err) ?? err?.detail ?? "Module could not be updated. Please try again.",
+          title: t("common.error.label"),
+          message: getStateRollupErrorMessage(err) ?? err?.detail ?? t("ui.planning.modules.update_error"),
         });
       });
   };
@@ -168,7 +168,7 @@ export const ModuleListItemAction = observer(function ModuleListItemAction(props
         {moduleLeadDetails ? (
           <ButtonAvatars showTooltip={false} userIds={moduleLeadDetails?.id} />
         ) : (
-          <Tooltip label="No lead">
+          <Tooltip label={t("ui.planning.modules.no_lead")}>
             <LeadOutline className="size-4 shrink-0 text-tertiary" />
           </Tooltip>
         )}

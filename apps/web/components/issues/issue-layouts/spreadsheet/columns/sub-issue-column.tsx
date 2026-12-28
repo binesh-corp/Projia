@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import React from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export const SpreadsheetSubIssueColumn = observer(function SpreadsheetSubIssueColumn(props: Props) {
+  const { t } = useTranslation();
   const { issue } = props;
   // router
   const router = useAppRouter();
@@ -35,7 +37,7 @@ export const SpreadsheetSubIssueColumn = observer(function SpreadsheetSubIssueCo
     );
   };
 
-  const label = `${subIssueCount} sub-work item${subIssueCount !== 1 ? "s" : ""}`;
+  const label = t("ui.issues.sub_work_item_count", { count: subIssueCount });
 
   return (
     <Row

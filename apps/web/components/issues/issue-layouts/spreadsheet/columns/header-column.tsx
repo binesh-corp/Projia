@@ -35,6 +35,7 @@ export function HeaderColumn(props: Props) {
   const { displayFilters, handleDisplayFilterUpdate, property, onClose, isEpic = false } = props;
   // i18n
   const { t } = useTranslation();
+  const sortTitle = (title: string) => t(`ui.issues.sort.${title.toLowerCase()}`);
   const { storedValue: selectedMenuItem, setValue: setSelectedMenuItem } = useLocalStorage(
     "spreadsheetViewSorting",
     ""
@@ -92,13 +93,13 @@ export function HeaderColumn(props: Props) {
       <MenuContent side="bottom" align="start">
         <MenuItem
           icon={<Icon icon={SortDescendingOutline} />}
-          label={`${propertyDetails.ascendingOrderTitle} → ${propertyDetails.descendingOrderTitle}`}
+          label={`${sortTitle(propertyDetails.ascendingOrderTitle)} → ${sortTitle(propertyDetails.descendingOrderTitle)}`}
           selected={selectedMenuItem === ascendingMenuItemKey}
           onClick={() => handleOrderBy(propertyDetails.ascendingOrderKey, property)}
         />
         <MenuItem
           icon={<Icon icon={SortAscendingOutline} />}
-          label={`${propertyDetails.descendingOrderTitle} → ${propertyDetails.ascendingOrderTitle}`}
+          label={`${sortTitle(propertyDetails.descendingOrderTitle)} → ${sortTitle(propertyDetails.ascendingOrderTitle)}`}
           selected={selectedMenuItem === descendingMenuItemKey}
           onClick={() => handleOrderBy(propertyDetails.descendingOrderKey, property)}
         />

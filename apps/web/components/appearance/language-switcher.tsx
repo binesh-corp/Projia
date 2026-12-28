@@ -36,19 +36,19 @@ export const LanguageSwitcher = observer(function LanguageSwitcher(props: { opti
       try {
         await updateUserProfile({ language: value });
         setToast({
-          title: "Success!",
-          message: "Language updated successfully",
+          title: t("toast.success"),
+          message: t("ui.project.language.updated"),
           type: "success",
         });
       } catch (_error) {
         setToast({
-          title: "Error!",
-          message: "Failed to update language",
+          title: t("toast.error"),
+          message: t("ui.project.language.update_failed"),
           type: "error",
         });
       }
     },
-    [updateUserProfile]
+    [updateUserProfile, t]
   );
 
   return (
@@ -65,7 +65,7 @@ export const LanguageSwitcher = observer(function LanguageSwitcher(props: { opti
           onValueChange={(value) => {
             if (value !== null) void handleLanguageChange(value);
           }}
-          placeholder="Select a language"
+          placeholder={t("ui.project.language.select")}
         />
       }
     />

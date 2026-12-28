@@ -137,9 +137,7 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
   const [projectCountInput, setProjectCountInput] = useState(projectPreferences.limitedProjectsCount.toString());
 
   // Filter personal items by feature flags
-  const filteredPersonalItems = PERSONAL_ITEMS.filter(
-    (item) => item.key !== "your_work"
-  );
+  const filteredPersonalItems = PERSONAL_ITEMS.filter((item) => item.key !== "your_work");
 
   // Filter workspace items by permissions and feature flags, then get pinned/unpinned items
   const workspaceItems = useMemo(() => {
@@ -267,10 +265,7 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
           <DialogHeader>
             <DialogHeading>
               <DialogTitle>{t("customize_navigation")}</DialogTitle>
-              <DialogDescription>
-                Selected items will always stay visible in your sidebar. You can still find the others anytime from the
-                More menu. These changes are personal to you and won&apos;t affect anyone else on your workspace.
-              </DialogDescription>
+              <DialogDescription>{t("ui.content.navigation.customize_description")}</DialogDescription>
             </DialogHeading>
           </DialogHeader>
 
@@ -336,13 +331,13 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
                         size="md"
                         value="ACCORDION"
                         label={t("accordion_navigation_control")}
-                        description="Feature tabs will appear as nested items under project and acts as accordion."
+                        description={t("ui.content.navigation.accordion_description")}
                       />
                       <RadioGroupFieldOption
                         size="md"
                         value="TABBED"
                         label={t("horizontal_navigation_bar")}
-                        description="Feature tabs will appear as horizontal tabs inside a project."
+                        description={t("ui.content.navigation.tabbed_description")}
                       />
                     </RadioGroup>
                   </Field>
@@ -390,7 +385,7 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
                           </InputGroup>
                           {parseInt(projectCountInput) < 1 && projectCountInput !== "" && (
                             <InputFieldError id={`${projectCountId}-error`} size="md">
-                              Minimum value is 1
+                              {t("ui.content.navigation.minimum_one")}
                             </InputFieldError>
                           )}
                         </InputField>

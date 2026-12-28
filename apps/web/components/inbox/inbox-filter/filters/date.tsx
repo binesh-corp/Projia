@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+import { translateDateOptions } from "@/components/cycles/dropdowns/filters/date-options";
+import { useTranslation } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import { PAST_DURATION_FILTER_OPTIONS } from "@plane/constants";
@@ -19,7 +21,8 @@ type Props = {
 };
 
 export const FilterDate = observer(function FilterDate(props: Props) {
-  const { filterKey, label = "Created date" } = props;
+  const { filterKey, label } = props;
+  const { t } = useTranslation();
   // hooks
   const { inboxFilters, handleInboxIssueFilters } = useProjectInbox();
   // derived values
@@ -27,8 +30,8 @@ export const FilterDate = observer(function FilterDate(props: Props) {
 
   return (
     <DateFilterSubmenu
-      label={label}
-      options={PAST_DURATION_FILTER_OPTIONS}
+      label={label ?? t("ui.planning.analytics.created_date")}
+      options={translateDateOptions(PAST_DURATION_FILTER_OPTIONS, t)}
       appliedFilters={filterValue}
       // intake keeps a single date value: picking a preset replaces whatever was applied
       onToggleOption={(value) => handleInboxIssueFilters(filterKey, filterValue.includes(value) ? [] : [value])}

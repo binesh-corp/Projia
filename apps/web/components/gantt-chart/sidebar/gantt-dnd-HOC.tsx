@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useEffect, useRef, useState } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import { draggable, dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
@@ -23,6 +24,7 @@ type Props = {
 };
 
 export const GanttDnDHOC = observer(function GanttDnDHOC(props: Props) {
+  const { t } = useTranslation();
   const { id, isLastChild, children, onDrop, isDragEnabled } = props;
   // states
   const [isDragging, setIsDragging] = useState(false);
@@ -106,9 +108,9 @@ export const GanttDnDHOC = observer(function GanttDnDHOC(props: Props) {
       onDragStart={() => {
         if (!isDragEnabled) {
           setToast({
-            title: "Warning!",
+            title: t("ui.issues.warning"),
             type: "warning",
-            message: "Drag and drop is only enabled when sorted by manual",
+            message: t("ui.issues.drag_manual_only"),
           });
         }
       }}

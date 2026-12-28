@@ -190,7 +190,7 @@ export const ProjectDetailsForm = observer(function ProjectDetailsForm(props: IP
       setToast({
         type: "error",
         title: t("toast.error"),
-        message: error instanceof Error ? error.message : "Failed to process cover image",
+        message: error instanceof Error ? error.message : t("ui.project.profile.cover_failed"),
       });
       setIsLoading(false);
       return;
@@ -214,7 +214,7 @@ export const ProjectDetailsForm = observer(function ProjectDetailsForm(props: IP
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="relative h-44 w-full">
         <div className="absolute inset-0 rounded-md bg-gradient-to-t from-black/80 via-black/50 to-transparent" />
-        <CoverImage src={coverImage} alt="Project cover image" className="h-44 w-full rounded-md" />
+        <CoverImage src={coverImage} alt={t("project_cover_image_alt")} className="h-44 w-full rounded-md" />
         <div className="absolute bottom-4 z-5 flex w-full items-end justify-between gap-3 px-4">
           <div className="flex flex-grow gap-3 truncate">
             <Controller
@@ -290,7 +290,7 @@ export const ProjectDetailsForm = observer(function ProjectDetailsForm(props: IP
             required: t("name_is_required"),
             maxLength: {
               value: 255,
-              message: "Project name should be less than 255 characters",
+              message: t("ui.project.form.name_too_long"),
             },
           }}
           render={({ field: { value, onChange, ref } }) => (
@@ -354,7 +354,7 @@ export const ProjectDetailsForm = observer(function ProjectDetailsForm(props: IP
                   id="identifier"
                   name="identifier"
                   type="text"
-                  label="Project ID"
+                  label={t("project_id")}
                   value={value}
                   onChange={handleIdentifierChange}
                   ref={ref}

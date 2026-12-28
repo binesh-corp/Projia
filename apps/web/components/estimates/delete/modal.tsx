@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import { useState } from "react";
 import { observer } from "mobx-react";
 // ui
@@ -37,6 +38,7 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
   // hooks
   const { deleteEstimate } = useProjectEstimates();
   const { asJson: estimate } = useEstimate(estimateId);
+  const { t } = useTranslation();
   // states
   const [buttonLoader, setButtonLoader] = useState(false);
 
@@ -48,16 +50,16 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
       setButtonLoader(false);
       setToast({
         type: "success",
-        title: "Attribute deleted",
-        message: "Attribute has been removed from your project.",
+        title: t("ui.project.estimates.deleted_title"),
+        message: t("ui.project.estimates.deleted_message"),
       });
       handleClose();
     } catch (_error) {
       setButtonLoader(false);
       setToast({
         type: "error",
-        title: "Attribute creation failed",
-        message: "We were unable to delete the attribute, please try again.",
+        title: t("ui.project.estimates.delete_failed_title"),
+        message: t("ui.project.estimates.delete_failed_message"),
       });
     }
   };
@@ -78,16 +80,14 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
           {/* heading */}
           <DialogHeader>
             <DialogHeading>
-              <DialogTitle>Delete Attribute System</DialogTitle>
+              <DialogTitle>{t("ui.project.estimates.delete_title")}</DialogTitle>
             </DialogHeading>
           </DialogHeader>
 
           {/* estimate steps */}
           <DialogBody tabIndex={0}>
             <div className="text-body-sm-regular text-secondary">
-              Deleting the attribute <span className="font-bold text-primary">{estimate?.name}</span>
-              &nbsp;system will remove it from all work items permanently. This action cannot be undone. If you add
-              attributes again, you will need to update all the work items.
+              {t("ui.project.estimates.delete_description", { name: estimate?.name ?? "" })}
             </div>
           </DialogBody>
         </DialogMain>
@@ -99,7 +99,7 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
             onClick={handleClose}
             disabled={buttonLoader}
             stretch="auto"
-            label="Cancel"
+            label={t("cancel")}
           />
           <Button
             variant="danger"
@@ -107,7 +107,7 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
             onClick={handleDeleteEstimate}
             disabled={buttonLoader}
             stretch="auto"
-            label={buttonLoader ? "Deleting" : "Delete Attribute"}
+            label={buttonLoader ? t("deleting") : t("ui.project.estimates.delete_button")}
           />
         </DialogActions>
       </DialogContent>

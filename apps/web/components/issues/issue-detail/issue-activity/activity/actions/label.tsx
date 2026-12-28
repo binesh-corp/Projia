@@ -6,6 +6,7 @@
 
 import { observer } from "mobx-react";
 import { LabelsOutline } from "@makeplane/propel/icons";
+import { RichMessage } from "@/components/issues/rich-message";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useLabel } from "@/hooks/store/use-label";
@@ -33,15 +34,18 @@ export const IssueLabelActivity = observer(function IssueLabelActivity(props: TI
       activityId={activityId}
       ends={ends}
     >
-      <>
-        {activity.old_value === "" ? `added a new label ` : `removed the label `}
-        <LabelActivityChip
-          name={activity.old_value === "" ? activity.new_value : activity.old_value}
-          color={activity.old_value === "" ? newLabelColor : oldLabelColor}
-        />
-        {showIssue && (activity.old_value === "" ? ` to ` : ` from `)}
-        {showIssue && <IssueLink activityId={activityId} />}
-      </>
+      <RichMessage
+        i18nKey={`ui.issues.activity.label_${activity.old_value === "" ? "added" : "removed"}${showIssue ? "_issue" : ""}`}
+        values={{
+          value: (
+            <LabelActivityChip
+              name={activity.old_value === "" ? activity.new_value : activity.old_value}
+              color={activity.old_value === "" ? newLabelColor : oldLabelColor}
+            />
+          ),
+          issue: <IssueLink activityId={activityId} />,
+        }}
+      />
     </IssueActivityBlockComponent>
   );
 });

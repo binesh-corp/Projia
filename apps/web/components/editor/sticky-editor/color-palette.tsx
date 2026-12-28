@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
 import type { TSticky } from "@plane/types";
 
 export const STICKY_COLORS_LIST: {
@@ -13,42 +14,42 @@ export const STICKY_COLORS_LIST: {
 }[] = [
   {
     key: "gray",
-    label: "Gray",
+    label: "ui.content.color.gray",
     backgroundColor: "var(--editor-colors-gray-background)",
   },
   {
     key: "peach",
-    label: "Peach",
+    label: "ui.content.color.peach",
     backgroundColor: "var(--editor-colors-peach-background)",
   },
   {
     key: "pink",
-    label: "Pink",
+    label: "ui.content.color.pink",
     backgroundColor: "var(--editor-colors-pink-background)",
   },
   {
     key: "orange",
-    label: "Orange",
+    label: "ui.content.color.orange",
     backgroundColor: "var(--editor-colors-orange-background)",
   },
   {
     key: "green",
-    label: "Green",
+    label: "ui.content.color.green",
     backgroundColor: "var(--editor-colors-green-background)",
   },
   {
     key: "light-blue",
-    label: "Light blue",
+    label: "ui.content.color.light_blue",
     backgroundColor: "var(--editor-colors-light-blue-background)",
   },
   {
     key: "dark-blue",
-    label: "Dark blue",
+    label: "ui.content.color.dark_blue",
     backgroundColor: "var(--editor-colors-dark-blue-background)",
   },
   {
     key: "purple",
-    label: "Purple",
+    label: "ui.content.color.purple",
     backgroundColor: "var(--editor-colors-purple-background)",
   },
 ];
@@ -59,15 +60,16 @@ type TProps = {
 
 export function ColorPalette(props: TProps) {
   const { handleUpdate } = props;
+  const { t } = useTranslation();
   return (
     <div className="space-y-1.5">
-      <p className="text-caption-sm-semibold text-tertiary">Background colors</p>
-      <div role="group" aria-label="Background colors" className="flex items-center gap-2">
+      <p className="text-caption-sm-semibold text-tertiary">{t("ui.content.editor.background_colors")}</p>
+      <div role="group" aria-label={t("ui.content.editor.background_colors")} className="flex items-center gap-2">
         {STICKY_COLORS_LIST.map((color) => (
           <button
             key={color.key}
             type="button"
-            aria-label={color.label}
+            aria-label={t(color.label)}
             onClick={() => {
               handleUpdate({
                 background_color: color.key,

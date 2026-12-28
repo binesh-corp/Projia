@@ -56,11 +56,11 @@ function ModuleIssuesPage({ params }: Route.ComponentProps) {
           align="center"
           assetKey="module"
           assetClassName="size-40"
-          title="Module does not exist"
-          description="The module you are looking for does not exist or has been deleted."
+          title={t("ui.shell.missing.module_title")}
+          description={t("ui.shell.missing.module_description")}
           actions={[
             {
-              label: "View other modules",
+              label: t("ui.shell.missing.module_action"),
               variant: "primary",
               onClick: () => router.push(`/${workspaceSlug}/projects/${projectId}/modules`),
             },
