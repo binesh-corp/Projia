@@ -85,6 +85,8 @@ def test_create_tasks_links_assigns_and_adds_to_the_active_sprint(
     assert "with examples" in issue.description_html
     assert list(IssueAssignee.objects.filter(issue=issue).values_list("assignee_id", flat=True)) == [create_user.id]
     assert CycleIssue.objects.filter(cycle=cycle, issue=issue).exists()
+    issue.refresh_from_db()
+    assert issue.start_date == cycle.start_date.date() and issue.target_date == cycle.end_date.date()
 
     again = session_client.post(base(project, mindmap) + "create-tasks/", {}, "json")
     assert again.data["created"] == 0

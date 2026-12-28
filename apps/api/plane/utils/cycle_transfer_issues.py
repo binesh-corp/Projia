@@ -29,6 +29,7 @@ from plane.db.models import (
 )
 from plane.utils.analytics_plot import burndown_plot
 from plane.bgtasks.issue_activities_task import issue_activity
+from plane.utils.cycle_dates import memberships, sync_cycle_dates
 from plane.utils.host import base_host
 
 
@@ -441,6 +442,8 @@ def transfer_cycle_issues(
         issue__state__group__in=["backlog", "unstarted", "started"],
     )
 
+    previous = memberships(new_cycle.project, pk__in=[cycle_issue.pk for cycle_issue in cycle_issues])
+
     updated_cycles = []
     update_cycle_issue_activity = []
     for cycle_issue in cycle_issues:
@@ -456,6 +459,7 @@ def transfer_cycle_issues(
 
     # Bulk update cycle issues
     cycle_issues = CycleIssue.objects.bulk_update(updated_cycles, ["cycle_id"], batch_size=100)
+    sync_cycle_dates(new_cycle.project, list(previous), actor_id=user_id, cycle=new_cycle, previous=previous)
 
     # Capture Issue Activity
     issue_activity.delay(

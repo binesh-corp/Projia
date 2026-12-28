@@ -16,6 +16,7 @@ export * from "./relation";
 export * from "./start_date";
 export * from "./target_date";
 export * from "./cycle";
+export * from "./cycle-dates";
 export * from "./module";
 export * from "./label";
 export * from "./link";

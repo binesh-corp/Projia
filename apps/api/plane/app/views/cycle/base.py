@@ -56,6 +56,7 @@ from plane.db.models import (
 from plane.utils.analytics_plot import burndown_plot
 from plane.bgtasks.recent_visited_task import recent_visited_task
 from plane.utils.host import base_host
+from plane.utils.cycle_dates import cycle_span, memberships, resync_cycle, sync_cycle_dates
 from plane.utils.cycle_transfer_issues import transfer_cycle_issues
 from .. import BaseAPIView, BaseViewSet
 from plane.bgtasks.webhook_task import model_activity
@@ -364,7 +365,9 @@ class CycleViewSet(BaseViewSet):
 
         serializer = CycleWriteSerializer(cycle, data=request.data, partial=True, context={"project_id": project_id})
         if serializer.is_valid():
+            old_span = cycle_span(cycle, cycle.project.timezone)
             serializer.save()
+            resync_cycle(serializer.instance, old_span, actor_id=request.user.id)
             cycle = queryset.values(
                 # necessary fields
                 "id",
@@ -504,8 +507,10 @@ class CycleViewSet(BaseViewSet):
             notification=True,
             origin=base_host(request=request, is_app=True),
         )
+        previous = memberships(cycle.project, cycle_id=cycle.pk)
         # TODO: Soft delete the cycle break the onetoone relationship with cycle issue
         cycle.delete()
+        sync_cycle_dates(cycle.project, list(previous), actor_id=request.user.id, previous=previous)
 
         # Delete the user favorite cycle
         UserFavorite.objects.filter(
