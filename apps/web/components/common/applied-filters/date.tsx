@@ -4,11 +4,13 @@
  * See the LICENSE file for details.
  */
 
+import { useTranslation } from "@plane/i18n";
+import { PRESET_LABEL_KEYS } from "@/components/common/filters/date-filter-submenu";
 import { observer } from "mobx-react";
 // icons
 import { DATE_BEFORE_FILTER_OPTIONS } from "@plane/constants";
 // plane constants
-import { renderFormattedDate, capitalizeFirstLetter } from "@plane/utils";
+import { renderFormattedDate } from "@plane/utils";
 import { useUserProfile } from "@/hooks/store/user";
 import { RemovableChip } from "@/components/common/removable-chip";
 // helpers
@@ -22,20 +24,23 @@ export const AppliedDateFilters = observer(function AppliedDateFilters(props: Pr
   const { editable, handleRemove, values } = props;
   // hooks
   const { calendarSystem } = useUserProfile();
+  const { t } = useTranslation();
 
   const getDateLabel = (value: string): string => {
     let dateLabel = "";
 
     const dateDetails = DATE_BEFORE_FILTER_OPTIONS.find((d) => d.value === value);
 
-    if (dateDetails) dateLabel = dateDetails.name;
+    if (dateDetails) dateLabel = t(PRESET_LABEL_KEYS[dateDetails.value] ?? dateDetails.name);
     else {
       const dateParts = value.split(";");
 
       if (dateParts.length === 2) {
         const [date, time] = dateParts;
 
-        dateLabel = `${capitalizeFirstLetter(time)} ${renderFormattedDate(date, undefined, calendarSystem)}`;
+        dateLabel = t(`ui.planning.date_options.${time}`, {
+          date: renderFormattedDate(date, undefined, calendarSystem),
+        });
       }
     }
 

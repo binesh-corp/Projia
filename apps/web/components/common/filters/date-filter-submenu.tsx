@@ -36,7 +36,7 @@ type Props = {
 export const isCustomDateFilterValue = (value: string) => isInDateFormat(value.split(";")[0]);
 
 /** The presets live in `@plane/constants` with English names; they are translated here by value. */
-const PRESET_LABEL_KEYS: Record<string, string> = {
+export const PRESET_LABEL_KEYS: Record<string, string> = {
   "1_weeks;after;fromnow": "ui.content.date.in_1_week",
   "2_weeks;after;fromnow": "ui.content.date.in_2_weeks",
   "1_months;after;fromnow": "ui.content.date.in_1_month",
