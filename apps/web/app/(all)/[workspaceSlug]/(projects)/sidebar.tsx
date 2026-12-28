@@ -54,7 +54,7 @@ export const AppSidebar = observer(function AppSidebar() {
         : t("sidebar.projects");
 
   return (
-    <SidebarWrapper title={title} showCustomizeNavigation={!isTeamsHub} quickActions={<SidebarQuickActions />}>
+    <SidebarWrapper title={title} quickActions={<SidebarQuickActions />}>
       {/* Home hub: static links. Every other template also shows the Workspace group here. */}
       {showHome && <SidebarMenuItems showWorkspace={!isHubbed} />}
       {/* Work Spaces hub: the Workspace group (Projects, Views, Analytics, Archives) */}

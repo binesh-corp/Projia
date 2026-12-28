@@ -10,6 +10,7 @@ import React from "react";
 import type { AppSidebarItemData } from "@/components/sidebar/sidebar-item";
 import { AppSidebarItem } from "@/components/sidebar/sidebar-item";
 import { withDockItems } from "./app-rail-hoc";
+import { useOpenSidebar } from "./use-open-sidebar";
 
 type Props = {
   dockItems: (AppSidebarItemData & { shouldRender: boolean })[];
@@ -17,12 +18,14 @@ type Props = {
 };
 
 function Component({ dockItems, showLabel = true }: Props) {
+  const openSidebar = useOpenSidebar();
+
   return (
     <>
       {dockItems
         .filter((item) => item.shouldRender)
         .map((item) => (
-          <AppSidebarItem key={item.label} item={{ ...item, showLabel }} variant="link" />
+          <AppSidebarItem key={item.label} item={{ ...item, showLabel, onClick: openSidebar }} variant="link" />
         ))}
     </>
   );

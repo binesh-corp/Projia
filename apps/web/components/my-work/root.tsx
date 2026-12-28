@@ -149,7 +149,7 @@ export const MyWorkRoot = observer(function MyWorkRoot() {
     >
       {({ filter }) => (
         <div className="relative flex h-full w-full flex-col overflow-hidden">
-          <div className="shrink-0 border-b border-subtle px-page-x">
+          <div className="flex h-12 shrink-0 items-end border-b border-subtle px-page-x">
             <Tabs variant="underline" value={section} onValueChange={(value) => openSection(String(value))}>
               <TabsList aria-label={t("profile.page_label")}>
                 {sections.map((tab) => (
