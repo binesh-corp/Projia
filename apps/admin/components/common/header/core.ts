@@ -40,4 +40,5 @@ export const CORE_HEADER_SEGMENT_KEYS: Record<string, TAdminMessageKey> = {
   gateways: "header.gateways",
   routing: "header.routing",
   workflow: "header.workflow",
+  "contact-messages": "header.contact",
 };

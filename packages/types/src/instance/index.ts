@@ -7,6 +7,7 @@
 export * from "./auth";
 export * from "./auth-ee";
 export * from "./base";
+export * from "./contact";
 export * from "./email";
 export * from "./image";
 export * from "./notification-channels";

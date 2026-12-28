@@ -15,11 +15,18 @@ import type {
   IInstanceConfiguration,
   IInstanceInfo,
   INotificationChannelCredentialsCheck,
+  TContactMessage,
+  TContactMessageListParams,
+  TContactMessageListResponse,
   TInstanceNotificationChannel,
   TPage,
 } from "@plane/types";
 // api service
 import { APIService } from "../api.service";
+
+/** SWR key of the contact messages: every parameter is a different list. */
+export const INSTANCE_CONTACT_MESSAGES = (params: TContactMessageListParams) =>
+  `INSTANCE_CONTACT_MESSAGES_${JSON.stringify(params)}`;
 
 /**
  * Service class for managing instance-related operations
@@ -195,6 +202,42 @@ export class InstanceService extends APIService {
    */
   async disableEmail(): Promise<void> {
     return this.delete("/api/instances/configurations/disable-email-feature/")
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /**
+   * Lists the messages sent through the contact form of the marketing site, newest first
+   * @throws {Error} If the API request fails
+   */
+  async contactMessages(params: TContactMessageListParams): Promise<TContactMessageListResponse> {
+    return this.get("/api/instances/contact-messages/", { params })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /**
+   * Marks a contact message handled, or opens it again
+   * @throws {Error} If the API request fails
+   */
+  async updateContactMessage(id: string, data: Pick<TContactMessage, "is_handled">): Promise<TContactMessage> {
+    return this.patch(`/api/instances/contact-messages/${id}/`, data)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  /**
+   * Deletes a contact message for good
+   * @throws {Error} If the API request fails
+   */
+  async deleteContactMessage(id: string): Promise<void> {
+    return this.delete(`/api/instances/contact-messages/${id}/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

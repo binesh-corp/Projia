@@ -38,6 +38,7 @@ export default [
     route("billing/sms-report", "./(all)/(dashboard)/billing/sms-report/page.tsx"),
     route("billing/transactions", "./(all)/(dashboard)/billing/transactions/page.tsx"),
     route("billing/payment-queue", "./(all)/(dashboard)/billing/payment-queue/page.tsx"),
+    route("contact-messages", "./(all)/(dashboard)/contact-messages/page.tsx"),
     route("workflow", "./(all)/(dashboard)/workflow/page.tsx"),
     route("authentication", "./(all)/(dashboard)/authentication/page.tsx"),
     route("authentication/github", "./(all)/(dashboard)/authentication/github/page.tsx"),

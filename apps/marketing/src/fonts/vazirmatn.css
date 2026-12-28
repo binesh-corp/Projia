@@ -1,0 +1,9 @@
+/* Used by the Persian and Arabic pages, and by the cards that show those languages on other pages.
+   A browser fetches the file only when it has text to draw with it. */
+@font-face {
+  font-family: Vazirmatn;
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 800;
+  src: url("/fonts/vazirmatn/Vazirmatn-Variable.woff2") format("woff2");
+}

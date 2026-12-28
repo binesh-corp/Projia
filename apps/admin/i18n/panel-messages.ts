@@ -78,6 +78,8 @@ export const PANEL_MESSAGES = {
     "پلن‌های مالی، پلن هر ورک‌اسپیس و قابلیت‌های پیش‌فرض را مدیریت کنید.",
     "Manage financial plans, each workspace's plan and feature flags.",
   ],
+  "menu.contact": ["پیام‌های تماس", "Contact messages"],
+  "menu.contact_hint": ["پیام‌های فرم تماس سایت را ببینید.", "See the messages of the site's contact form."],
   "menu.workflow": ["گردش کار", "Workflow"],
   "menu.workflow_hint": [
     "کارهای تکراری را با محرک و اقدام خودکار کنید.",
@@ -120,6 +122,28 @@ export const PANEL_MESSAGES = {
   "header.routing": ["انتخاب درگاه", "Routing"],
   "header.plans_access": ["پلن و دسترسی", "Plans & access"],
   "header.workflow": ["گردش کار", "Workflow"],
+  "header.contact": ["پیام‌های تماس", "Contact messages"],
+
+  // contact messages
+  "contact.title": ["پیام‌های تماس", "Contact messages"],
+  "contact.description": [
+    "پیام‌هایی که بازدیدکنندگان از فرم «تماس با ما» فرستاده‌اند.",
+    "Messages visitors sent through the “Contact us” form.",
+  ],
+  "contact.filter.aria": ["فیلتر پیام‌ها", "Filter messages"],
+  "contact.filter.new": ["جدید", "New"],
+  "contact.filter.handled": ["پیگیری‌شده", "Handled"],
+  "contact.filter.all": ["همه", "All"],
+  "contact.count": ["{total} پیام", "Messages: {total}"],
+  "contact.mark_handled": ["پیگیری شد", "Mark as handled"],
+  "contact.reopen": ["بازگرداندن به جدید", "Move back to new"],
+  "contact.delete": ["حذف", "Delete"],
+  "contact.delete_confirm": ["حذف برای همیشه؟", "Delete for good?"],
+  "contact.loading": ["در حال دریافت پیام‌ها…", "Loading messages…"],
+  "contact.load_failed": ["دریافت پیام‌ها ناموفق بود.", "Could not load the messages."],
+  "contact.save_failed": ["تغییر ذخیره نشد. دوباره تلاش کنید.", "The change was not saved. Try again."],
+  "contact.empty": ["پیامی نیست.", "There are no messages."],
+  "contact.empty_new": ["پیام جدیدی نیست.", "There are no new messages."],
 
   // welcome popup
   "welcome.title": ["ساخت ورک‌اسپیس", "Create workspace"],
