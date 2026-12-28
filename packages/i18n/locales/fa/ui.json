@@ -1028,13 +1028,10 @@
       "version": "نسخه: v{version}",
       "sign_out_failed": "از حساب خارج نشدید. دوباره تلاش کنید.",
       "titles": {
-        "profile_activity": "پروفایل - فعالیت",
-        "archived_cycles": "چرخه‌های بایگانی‌شده",
-        "archived_modules": "ماژول‌های بایگانی‌شده",
-        "archived_work_items": "آیتم‌های کاری بایگانی‌شده",
-        "all_views": "همه‌ی نماها",
-        "webhook": "وب‌هوک",
-        "project_settings": "تنظیمات {name}"
+        "modules": "ماژول‌ها",
+        "views": "نماها",
+        "pages": "صفحه‌ها",
+        "workspace_drafts": "پیش‌نویس‌های فضای کاری"
       },
       "missing": {
         "cycle_title": "این چرخه وجود ندارد",

@@ -1028,13 +1028,10 @@
       "version": "Version: v{version}",
       "sign_out_failed": "Failed to sign out. Please try again.",
       "titles": {
-        "profile_activity": "Profile - Activity",
-        "archived_cycles": "Archived cycles",
-        "archived_modules": "Archived modules",
-        "archived_work_items": "Archived work items",
-        "all_views": "All views",
-        "webhook": "Webhook",
-        "project_settings": "{name} settings"
+        "modules": "Modules",
+        "views": "Views",
+        "pages": "Pages",
+        "workspace_drafts": "Workspace drafts"
       },
       "missing": {
         "cycle_title": "Cycle does not exist",
