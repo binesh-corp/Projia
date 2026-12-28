@@ -117,7 +117,7 @@ export const ChatMessageList = observer(function ChatMessageList(props: Props) {
         ) : messages.length === 0 ? (
           <p className="p-4 text-center text-body-xs-regular text-tertiary">{t("chat.empty")}</p>
         ) : null}
-        <ul ref={contentRef} className="mx-auto flex w-full max-w-4xl flex-col">
+        <ul ref={contentRef} className="flex w-full flex-col">
           {arrangeMessages(messages ?? []).map(({ message, startsDay, isFirst, isLast }) => (
             <Fragment key={message.client_id + message.sender_id}>
               {startsDay && (

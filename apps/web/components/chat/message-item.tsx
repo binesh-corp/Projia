@@ -105,7 +105,7 @@ export const ChatMessageItem = observer(function ChatMessageItem(props: Props) {
         <div className="w-8 shrink-0">{isLast && <ChatAvatar userId={message.sender_id} size="md" />}</div>
       )}
       <div
-        className={cn("order-1 max-w-[85%] min-w-0 rounded-2xl text-primary md:max-w-[70%]", {
+        className={cn("order-1 max-w-[85%] min-w-0 rounded-2xl text-primary md:max-w-[min(70%,36rem)]", {
           "w-full": isEditing,
           "px-3 py-1.5 shadow-raised-100": !isBare,
           "chat-mine": isMine && !isBare,
