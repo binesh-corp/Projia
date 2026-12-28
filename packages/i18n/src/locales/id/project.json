@@ -343,6 +343,7 @@
       "in_progress": "Dalam Proses",
       "paused": "Dijeda",
       "completed": "Selesai",
+      "delivered": "Diserahkan",
       "cancelled": "Dibatalkan"
     },
     "layout": {

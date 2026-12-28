@@ -343,6 +343,7 @@
       "in_progress": "En progreso",
       "paused": "Pausado",
       "completed": "Completado",
+      "delivered": "Entregado",
       "cancelled": "Cancelado"
     },
     "layout": {

@@ -18,7 +18,7 @@ from typing import Dict, Iterable, Optional, Set, Tuple
 
 STATE_GROUPS = ("backlog", "unstarted", "started", "completed", "cancelled")
 PRIORITIES = ("urgent", "high", "medium", "low", "none")
-MODULE_STATUSES = ("backlog", "planned", "in-progress", "paused", "completed", "cancelled")
+MODULE_STATUSES = ("backlog", "planned", "in-progress", "paused", "completed", "delivered", "cancelled")
 
 
 def progress_percent(done_value: Optional[Decimal], total_value: Optional[Decimal], done: int, total: int) -> int:

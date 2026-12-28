@@ -64,6 +64,7 @@ class ModuleStatus(models.TextChoices):
     IN_PROGRESS = "in-progress"
     PAUSED = "paused"
     COMPLETED = "completed"
+    DELIVERED = "delivered"
     CANCELLED = "cancelled"
 
 
@@ -89,6 +90,7 @@ class Module(ChangeTrackerMixin, ProjectBaseModel):
             ("in-progress", "In Progress"),
             ("paused", "Paused"),
             ("completed", "Completed"),
+            ("delivered", "Delivered"),
             ("cancelled", "Cancelled"),
         ),
         default="planned",

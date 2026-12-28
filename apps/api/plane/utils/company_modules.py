@@ -14,7 +14,7 @@ from plane.db.models import Issue, Module
 from plane.utils.module_rollup import module_scope
 from plane.utils.project_dashboard import CLOSED_GROUPS
 
-CLOSED_STATUSES = ("completed", "cancelled")
+CLOSED_STATUSES = ("completed", "delivered", "cancelled")
 VERDICT_ORDER = ("late", "over_pace", "nothing_delivered")
 PACE_DAYS = 30
 # a module that started more recently than this is too young to have a pace

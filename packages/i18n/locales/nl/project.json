@@ -343,6 +343,7 @@
       "in_progress": "Bezig",
       "paused": "Gepauzeerd",
       "completed": "Voltooid",
+      "delivered": "Opgeleverd",
       "cancelled": "Geannuleerd"
     },
     "layout": {

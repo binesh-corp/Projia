@@ -548,7 +548,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
 
     def post(self, request, slug, project_id, module_id):
         module = Module.objects.get(pk=module_id, project_id=project_id, workspace__slug=slug)
-        if module.status not in ["completed", "cancelled"]:
+        if module.status not in ["completed", "delivered", "cancelled"]:
             return Response(
                 {"error": "Only completed or cancelled modules can be archived"},
                 status=status.HTTP_400_BAD_REQUEST,

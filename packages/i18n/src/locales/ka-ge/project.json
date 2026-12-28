@@ -343,6 +343,7 @@
       "in_progress": "მიმდინარე",
       "paused": "შეჩერებული",
       "completed": "დასრულებული",
+      "delivered": "ჩაბარებული",
       "cancelled": "გაუქმებული"
     },
     "layout": {

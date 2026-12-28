@@ -37,7 +37,7 @@ export const StatWidget = ({ label, value, hint, tone }: TStatWidgetProps) => (
   <div className={`flex min-w-0 flex-col gap-1 rounded-md p-3 ${TONE_CLASSES[tone].soft}`}>
     <span className="truncate text-body-xs-regular text-secondary">{label}</span>
     <span className={`text-h5-semibold ${TONE_CLASSES[tone].text}`}>{value}</span>
-    {hint && <span className="truncate text-body-xs-regular text-tertiary">{hint}</span>}
+    {hint && <span className="text-body-xs-regular text-tertiary">{hint}</span>}
   </div>
 );
 

@@ -343,6 +343,7 @@
       "in_progress": "V průběhu",
       "paused": "Pozastaveno",
       "completed": "Dokončeno",
+      "delivered": "Předáno",
       "cancelled": "Zrušeno"
     },
     "layout": {
