@@ -280,7 +280,15 @@ class TestSerialize:
         assert data["id"] == mindmap.id
         assert data["name"] == "Root map"
         by_text = {n["text"]: n for n in data["nodes"]}
-        assert set(by_text["a"]) == {"id", "parent_id", "text", "position", "module_id", "module_unavailable"}
+        assert set(by_text["a"]) == {
+            "id",
+            "parent_id",
+            "text",
+            "position",
+            "color",
+            "module_id",
+            "module_unavailable",
+        }
         assert by_text["a"]["module_id"] == module.id
         assert by_text["a"]["module_unavailable"] is False
         assert by_text["root"]["parent_id"] is None

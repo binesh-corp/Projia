@@ -9,6 +9,7 @@ export type TMindmapNode = {
   parent_id: string | null;
   text: string;
   position: number;
+  color?: string;
   module_id: string | null;
   module_unavailable: boolean;
 };

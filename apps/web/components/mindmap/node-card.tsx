@@ -12,10 +12,15 @@ import { MODULE_STATUS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { TMindmapNode } from "@plane/types";
 import { useModule } from "@/hooks/store/use-module";
+import { colorHex } from "./colors";
 import type { TKeyAction } from "./keyboard";
 import { nodeKeyAction } from "./keyboard";
 import { NODE_HEIGHT, NODE_WIDTH } from "./layout";
+import { menuKeyCommand } from "./menu-keys";
+import type { TMenuCommand } from "./menu-keys";
 import { ModulePicker } from "./module-picker";
+import { NodeMenu } from "./node-menu";
+import type { TMenuItem } from "./node-menu";
 import { applyModulePick, filterModules, findModuleTrigger } from "./module-trigger";
 import { progressPercent } from "./progress";
 
@@ -30,7 +35,7 @@ type Props = {
   workspaceSlug: string;
   projectId: string;
   isRoot: boolean;
-  onEdit: (nodeId: string, data: { text?: string; module_id?: string | null }) => Promise<void>;
+  onEdit: (nodeId: string, data: { text?: string; module_id?: string | null; color?: string }) => Promise<void>;
   direction: "ltr" | "rtl";
   /** A key that works on the tree rather than on the text. */
   onKeyAction: (nodeId: string, action: TKeyAction) => void;
@@ -54,7 +59,8 @@ export const NodeCard = observer(function NodeCard(props: Props) {
   const [trigger, setTrigger] = useState<TTrigger | null>(null);
   const [caret, setCaret] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [menuOpen, setMenuOpen] = useState(false);
+  /** Open menu, in viewport coordinates. */
+  const [menu, setMenu] = useState<{ x: number; y: number; index: number } | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
 
@@ -99,6 +105,7 @@ export const NodeCard = observer(function NodeCard(props: Props) {
 
   const boundModule = node.module_id ? moduleStore.getModuleById(node.module_id) : null;
   const statusMeta = boundModule?.status ? MODULE_STATUS.find((s) => s.value === boundModule.status) : undefined;
+  const tint = colorHex(node.color);
   const percent = progressPercent(node.module_id ? moduleStore.progressMap[node.module_id] : undefined);
 
   const commitText = () => {
@@ -107,6 +114,17 @@ export const NodeCard = observer(function NodeCard(props: Props) {
 
   const handleChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     const caretPos = e.target.selectionStart ?? e.target.value.length;
+    // "/" is read from the input, not the key, so that on-screen keyboards open the menu too.
+    // The first one opens it and is not written; a second one closes it and stays.
+    if ((e.nativeEvent as InputEvent).data === "/") {
+      if (!menu) {
+        const input = e.target;
+        openMenu();
+        requestAnimationFrame(() => input.setSelectionRange(caretPos - 1, caretPos - 1));
+        return;
+      }
+      setMenu(null);
+    }
     setDraft(e.target.value);
     setCaret(caretPos);
     setTrigger(findModuleTrigger(e.target.value, caretPos));
@@ -121,8 +139,108 @@ export const NodeCard = observer(function NodeCard(props: Props) {
     onEdit(node.id, { text, module_id: moduleId }).catch(() => {});
   };
 
+  const openMenu = (point?: { x: number; y: number }) => {
+    const rect = cardRef.current?.getBoundingClientRect();
+    setTrigger(null);
+    setMenu({ ...(point ?? { x: rect?.left ?? 0, y: (rect?.bottom ?? 0) + 6 }), index: 0 });
+    inputRef.current?.focus({ preventScroll: true });
+  };
+
+  // the menu goes with a press elsewhere, and does not follow a moving canvas
+  const menuOpen = menu !== null;
+  useEffect(() => {
+    if (!menuOpen) return;
+    const dismiss = (e: Event) => {
+      if (!(e.target instanceof Element && e.target.closest("[data-node-menu]"))) setMenu(null);
+    };
+    window.addEventListener("pointerdown", dismiss, true);
+    window.addEventListener("wheel", dismiss, true);
+    return () => {
+      window.removeEventListener("pointerdown", dismiss, true);
+      window.removeEventListener("wheel", dismiss, true);
+    };
+  }, [menuOpen]);
+
+  const setColor = (color: string) => {
+    setMenu(null);
+    if (color !== (node.color ?? "")) onEdit(node.id, { color }).catch(() => {});
+  };
+
+  const runAction = (action: TKeyAction) => {
+    setMenu(null);
+    onKeyAction(node.id, action);
+  };
+
+  const unbind = () => {
+    setMenu(null);
+    onEdit(node.id, { module_id: null }).catch(() => {});
+  };
+
+  const bound = Boolean(node.module_id) || node.module_unavailable;
+  const menuItems: TMenuItem[] = [
+    { id: "child", label: t("mindmap.add_child"), keys: "C", run: () => runAction("child") },
+    ...(isRoot
+      ? []
+      : [
+          { id: "sibling", label: t("mindmap.add_sibling"), keys: "S", run: () => runAction("sibling") },
+          { id: "up", label: t("mindmap.menu.move_up"), keys: "U", run: () => runAction("moveUp") },
+          { id: "down", label: t("mindmap.menu.move_down"), keys: "D", run: () => runAction("moveDown") },
+        ]),
+    ...(bound ? [{ id: "unbind", label: t("mindmap.unbind"), keys: "M", run: unbind }] : []),
+    { id: "delete", label: t("mindmap.delete"), keys: "X", run: () => runAction("delete") },
+  ];
+
+  /** Writes a real "/" where the caret is: the second slash. */
+  const writeSlash = () => {
+    const input = inputRef.current;
+    if (!input) return;
+    const at = input.selectionStart + 1;
+    setDraft(input.value.slice(0, input.selectionStart) + "/" + input.value.slice(input.selectionEnd));
+    requestAnimationFrame(() => input.setSelectionRange(at, at));
+  };
+
+  const runMenuCommand = (command: TMenuCommand) => {
+    if (!menu) return;
+    switch (command.type) {
+      case "slash":
+        setMenu(null);
+        writeSlash();
+        break;
+      case "close":
+        setMenu(null);
+        break;
+      case "step":
+        setMenu({ ...menu, index: (menu.index + command.step + menuItems.length) % menuItems.length });
+        break;
+      case "run":
+        menuItems[menu.index]?.run();
+        break;
+      case "color":
+        setColor(command.color);
+        break;
+      case "unbind":
+        if (bound) unbind();
+        break;
+      case "action":
+        // the root has no siblings to add or move among
+        if (!isRoot || command.action === "child" || command.action === "delete") runAction(command.action);
+        break;
+    }
+  };
+
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     const composing = e.nativeEvent.isComposing;
+    if (menu) {
+      const command = menuKeyCommand(e);
+      // browser and clipboard shortcuts pass; every other key belongs to the menu and writes nothing
+      if (e.metaKey || e.ctrlKey) {
+        setMenu(null);
+        return;
+      }
+      e.preventDefault();
+      if (command) runMenuCommand(command);
+      return;
+    }
     if (trigger && matches.length > 0 && !composing) {
       if (!e.shiftKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
         e.preventDefault();
@@ -167,18 +285,6 @@ export const NodeCard = observer(function NodeCard(props: Props) {
     onKeyAction(node.id, action);
   };
 
-  const menuItems: { key: string; label: string; run: () => void; show: boolean }[] = [
-    { key: "child", label: t("mindmap.add_child"), run: () => onKeyAction(node.id, "child"), show: true },
-    { key: "sibling", label: t("mindmap.add_sibling"), run: () => onKeyAction(node.id, "sibling"), show: !isRoot },
-    {
-      key: "unbind",
-      label: t("mindmap.unbind"),
-      run: () => onEdit(node.id, { module_id: null }).catch(() => {}),
-      show: Boolean(node.module_id) || node.module_unavailable,
-    },
-    { key: "delete", label: t("mindmap.delete"), run: () => onKeyAction(node.id, "delete"), show: true },
-  ];
-
   return (
     <div
       ref={cardRef}
@@ -190,8 +296,23 @@ export const NodeCard = observer(function NodeCard(props: Props) {
             ? "border-2 border-accent-strong focus-within:ring-2 focus-within:ring-accent-strong"
             : "border-subtle focus-within:border-accent-strong focus-within:ring-2 focus-within:ring-accent-strong hover:border-strong"
       }`}
-      style={{ left: position.x, top: position.y, width: NODE_WIDTH, minHeight: NODE_HEIGHT }}
+      style={{
+        left: position.x,
+        top: position.y,
+        width: NODE_WIDTH,
+        minHeight: NODE_HEIGHT,
+        ...(tint && !props.deletePending
+          ? {
+              borderColor: tint,
+              backgroundColor: `color-mix(in srgb, ${tint} 14%, var(--background-color-surface-1))`,
+            }
+          : undefined),
+      }}
       onPointerDown={(e) => e.stopPropagation()}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        openMenu({ x: e.clientX, y: e.clientY });
+      }}
     >
       <textarea
         ref={inputRef}
@@ -203,6 +324,7 @@ export const NodeCard = observer(function NodeCard(props: Props) {
         onKeyDown={handleKeyDown}
         onBlur={() => {
           setTrigger(null);
+          setMenu(null);
           commitText();
         }}
         className={`w-full resize-none overflow-hidden bg-transparent pe-4 text-13 font-medium text-primary outline-none select-text ${isRoot ? "text-center" : ""}`}
@@ -263,29 +385,14 @@ export const NodeCard = observer(function NodeCard(props: Props) {
       <button
         type="button"
         aria-label={t("mindmap.title")}
-        onClick={() => setMenuOpen((o) => !o)}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => (menu ? setMenu(null) : openMenu())}
         className="absolute end-1 top-1 rounded px-1 text-12 text-tertiary opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-layer-1-hover pointer-coarse:opacity-100"
       >
         ⋯
       </button>
-      {menuOpen && (
-        <div className="absolute end-1 top-6 z-20 min-w-32 rounded-md border border-subtle bg-surface-1 p-1 shadow-raised-200">
-          {menuItems
-            .filter((item) => item.show)
-            .map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false);
-                  item.run();
-                }}
-                className="block w-full rounded-sm px-2 py-1 text-start text-12 text-secondary hover:bg-layer-1-hover"
-              >
-                {item.label}
-              </button>
-            ))}
-        </div>
+      {menu && (
+        <NodeMenu at={menu} color={node.color ?? ""} items={menuItems} activeIndex={menu.index} onColor={setColor} />
       )}
       <div
         role="presentation"

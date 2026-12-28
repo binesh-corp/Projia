@@ -125,6 +125,7 @@ def serialize_mindmap(mindmap) -> dict:
                 "parent_id": node.parent_id,
                 "text": node.text,
                 "position": node.position,
+                "color": node.color,
                 "module_id": None if unavailable else node.module_id,
                 "module_unavailable": unavailable,
             }
@@ -167,8 +168,11 @@ def create_node(mindmap, *, parent_id, text, module_id) -> MindMapNode:
         )
 
 
-def update_node(node, *, text=None, parent_id=UNSET, position=None, module_id=UNSET) -> MindMapNode:
+def update_node(node, *, text=None, parent_id=UNSET, position=None, module_id=UNSET, color=None) -> MindMapNode:
     mindmap = node.mindmap
+
+    if color is not None and color not in MindMapNode.COLORS:
+        raise MindMapRuleError("This colour is not available.")
 
     if position is not None:
         _check_position(position)
@@ -196,6 +200,8 @@ def update_node(node, *, text=None, parent_id=UNSET, position=None, module_id=UN
         node.text = text
     if position is not None:
         node.position = position
+    if color is not None:
+        node.color = color
 
     node.save()
     return node
