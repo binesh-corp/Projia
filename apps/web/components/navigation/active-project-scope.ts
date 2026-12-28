@@ -15,6 +15,10 @@ export const ACTIVE_PROJECT_SCOPE_KEY = "top_nav_active_project";
 
 type TActiveProjectScopeMap = Record<string, string | null>;
 
+/** The chosen project, for code outside React (stores). Components use `useActiveProjectScope`. */
+export const getActiveProjectScope = (workspaceSlug: string): string | null =>
+  (getValueFromLocalStorage(ACTIVE_PROJECT_SCOPE_KEY, {}) as TActiveProjectScopeMap)?.[workspaceSlug] ?? null;
+
 export const useActiveProjectScope = (workspaceSlug: string | undefined) => {
   const { storedValue } = useLocalStorage<TActiveProjectScopeMap>(ACTIVE_PROJECT_SCOPE_KEY, {});
 
@@ -53,4 +57,11 @@ export const withProjectScope = (expression: unknown, projectId: string | null):
   if (conditions.length === 0) return {};
   if (conditions.length === 1) return conditions[0];
   return { and: conditions };
+};
+
+/** Narrows the rich filter of a work item request to the chosen project; other parameters stay. */
+export const withScopedFilterParams = <T extends Record<string, unknown>>(params: T, projectId: string | null): T => {
+  if (!projectId) return params;
+  const filters = typeof params.filters === "string" ? JSON.parse(params.filters) : {};
+  return { ...params, filters: JSON.stringify(withProjectScope(filters, projectId)) };
 };

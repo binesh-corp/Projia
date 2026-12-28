@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { withProjectScope } from "./active-project-scope";
+import { withProjectScope, withScopedFilterParams } from "./active-project-scope";
 
 describe("withProjectScope", () => {
   it("adds the project condition to an empty expression", () => {
@@ -31,5 +31,19 @@ describe("withProjectScope", () => {
     expect(withProjectScope({ priority__exact: "urgent" }, "p1")).toEqual({
       and: [{ priority__exact: "urgent" }, { project_id__exact: "p1" }],
     });
+  });
+});
+
+describe("withScopedFilterParams", () => {
+  it("leaves the request alone when no project is picked", () => {
+    const params = { per_page: "100" };
+    expect(withScopedFilterParams(params, null)).toBe(params);
+  });
+
+  it("narrows the request to the project and keeps the other filters", () => {
+    const params = { per_page: "100", filters: JSON.stringify({ priority__exact: "urgent" }) };
+    const scoped = withScopedFilterParams(params, "p1");
+    expect(scoped.per_page).toBe("100");
+    expect(JSON.parse(scoped.filters)).toEqual({ and: [{ priority__exact: "urgent" }, { project_id__exact: "p1" }] });
   });
 });

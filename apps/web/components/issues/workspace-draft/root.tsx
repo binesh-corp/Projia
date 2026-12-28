@@ -15,6 +15,7 @@ import { EUserWorkspaceRoles } from "@plane/types";
 // components
 import { cn } from "@plane/utils";
 // hooks
+import { useActiveProjectScope } from "@/components/navigation/active-project-scope";
 import { useCommandPalette } from "@/hooks/store/use-command-palette";
 import { useProject } from "@/hooks/store/use-project";
 import { useUserPermissions } from "@/hooks/store/user";
@@ -35,7 +36,11 @@ export const WorkspaceDraftIssuesRoot = observer(function WorkspaceDraftIssuesRo
   // plane hooks
   const { t } = useTranslation();
   // hooks
-  const { loader, paginationInfo, fetchIssues, issueIds } = useWorkspaceDraftIssues();
+  const { loader, paginationInfo, fetchIssues, issueIds, getIssueById } = useWorkspaceDraftIssues();
+  const { activeProjectId } = useActiveProjectScope(workspaceSlug);
+  const visibleIds = activeProjectId
+    ? issueIds.filter((id) => getIssueById(id)?.project_id === activeProjectId)
+    : issueIds;
   const { workspaceProjectIds } = useProject();
   const { toggleCreateProjectModal } = useCommandPalette();
   const { allowPermissions } = useUserPermissions();
@@ -86,12 +91,13 @@ export const WorkspaceDraftIssuesRoot = observer(function WorkspaceDraftIssuesRo
       />
     );
 
-  if (issueIds.length <= 0) return <WorkspaceDraftEmptyState />;
+  // an empty page of the chosen project may still be followed by one that has its drafts
+  if (visibleIds.length <= 0 && !paginationInfo?.next_page_results) return <WorkspaceDraftEmptyState />;
 
   return (
     <div className="relative">
       <div className="relative">
-        {issueIds.map((issueId: string) => (
+        {visibleIds.map((issueId: string) => (
           <DraftIssueBlock key={issueId} workspaceSlug={workspaceSlug} issueId={issueId} />
         ))}
       </div>

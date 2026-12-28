@@ -15,6 +15,7 @@ import type {
   ViewFlags,
 } from "@plane/types";
 // services
+import { getActiveProjectScope, withScopedFilterParams } from "@/components/navigation/active-project-scope";
 import { WorkspaceService } from "@/services/workspace.service";
 // types
 import type { IBaseIssuesStore } from "../helpers/base-issues.store";
@@ -109,7 +110,10 @@ export class WorkspaceIssues extends BaseIssuesStore implements IWorkspaceIssues
       this.clear(!isExistingPaginationOptions);
 
       // get params from pagination options
-      const params = this.issueFilterStore?.getFilterParams(options, viewId, undefined, undefined, undefined);
+      const params = withScopedFilterParams(
+        this.issueFilterStore?.getFilterParams(options, viewId, undefined, undefined, undefined),
+        getActiveProjectScope(workspaceSlug)
+      );
       // call the fetch issues API with the params
       const response = await this.workspaceService.getViewIssues(workspaceSlug, params, {
         signal: this.controller.signal,
@@ -144,12 +148,15 @@ export class WorkspaceIssues extends BaseIssuesStore implements IWorkspaceIssues
       this.setLoader("pagination", groupId, subGroupId);
 
       // get params from stored pagination options
-      const params = this.issueFilterStore?.getFilterParams(
-        this.paginationOptions,
-        viewId,
-        this.getNextCursor(groupId, subGroupId),
-        groupId,
-        subGroupId
+      const params = withScopedFilterParams(
+        this.issueFilterStore?.getFilterParams(
+          this.paginationOptions,
+          viewId,
+          this.getNextCursor(groupId, subGroupId),
+          groupId,
+          subGroupId
+        ),
+        getActiveProjectScope(workspaceSlug)
       );
       // call the fetch issues API with the params for next page in issues
       const response = await this.workspaceService.getViewIssues(workspaceSlug, params);

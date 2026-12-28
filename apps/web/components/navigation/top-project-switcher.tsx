@@ -44,6 +44,12 @@ export const TopProjectSwitcher = observer(function TopProjectSwitcher() {
     setActiveProjectId(routeProjectId);
   }, [routeProjectId, activeProjectId, joinedProjectIds, setActiveProjectId]);
 
+  // a remembered project the user has left is no scope any more
+  useEffect(() => {
+    if (!activeProjectId || joinedProjectIds.length === 0 || joinedProjectIds.includes(activeProjectId)) return;
+    setActiveProjectId(null);
+  }, [activeProjectId, joinedProjectIds, setActiveProjectId]);
+
   if (!slug) return null;
 
   const activeProject = activeProjectId ? getProjectById(activeProjectId) : undefined;
