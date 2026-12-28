@@ -74,8 +74,15 @@ export function useListRowPropertiesBudget(args: TUseListRowPropertiesBudgetArgs
       const paddingLeft = parseFloat(rowStyle.paddingLeft) || 0;
       const paddingRight = parseFloat(rowStyle.paddingRight) || 0;
       const contentWidth = rowNode.clientWidth - paddingLeft - paddingRight;
-      const contentLeft = rowNode.getBoundingClientRect().left + paddingLeft;
-      const leadingWidth = Math.max(0, leadingNode.getBoundingClientRect().right - contentLeft);
+      const rowRect = rowNode.getBoundingClientRect();
+      const leadingRect = leadingNode.getBoundingClientRect();
+      // the leading group sits at the row's start edge, which is its right one in a right-to-left page
+      const leadingWidth = Math.max(
+        0,
+        rowStyle.direction === "rtl"
+          ? rowRect.right - paddingRight - leadingRect.left
+          : leadingRect.right - (rowRect.left + paddingLeft)
+      );
       const quickActionsWidth = quickActionsNode?.offsetWidth ?? 0;
       const next = Math.max(
         0,
