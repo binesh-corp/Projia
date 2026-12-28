@@ -6,7 +6,14 @@
 
 // types
 import { API_BASE_URL } from "@plane/constants";
-import type { TMindmap, TMindmapLink, TMindmapListItem, TMindmapNode } from "@plane/types";
+import type {
+  TCycleMindmap,
+  TMindmap,
+  TMindmapLink,
+  TMindmapListItem,
+  TMindmapNode,
+  TMindmapTaskPreview,
+} from "@plane/types";
 // services
 import { APIService } from "@/services/api.service";
 
@@ -63,7 +70,7 @@ export class MindmapService extends APIService {
     workspaceSlug: string,
     projectId: string,
     mindmapId: string,
-    data: { parent_id: string | null; text: string; module_id: string | null }
+    data: { parent_id: string | null; text: string; module_id: string | null; is_task?: boolean }
   ): Promise<TMindmapNode> {
     return this.post(`${this.basePath(workspaceSlug, projectId)}${mindmapId}/nodes/`, data)
       .then((response) => response?.data)
@@ -77,7 +84,9 @@ export class MindmapService extends APIService {
     projectId: string,
     mindmapId: string,
     nodeId: string,
-    data: Partial<Pick<TMindmapNode, "text" | "parent_id" | "position" | "module_id" | "color">>
+    data: Partial<
+      Pick<TMindmapNode, "text" | "parent_id" | "position" | "module_id" | "color" | "is_task" | "assignee_ids">
+    > & { issue_id?: string | null }
   ): Promise<TMindmapNode> {
     return this.patch(`${this.basePath(workspaceSlug, projectId)}${mindmapId}/nodes/${nodeId}/`, data)
       .then((response) => response?.data)
@@ -135,6 +144,37 @@ export class MindmapService extends APIService {
     mindmapId: string
   ): Promise<{ added: number; mindmap: TMindmap }> {
     return this.post(`${this.basePath(workspaceSlug, projectId)}${mindmapId}/fill-from-modules/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  async previewTasks(workspaceSlug: string, projectId: string, mindmapId: string): Promise<TMindmapTaskPreview> {
+    return this.get(`${this.basePath(workspaceSlug, projectId)}${mindmapId}/create-tasks/`)
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  async createTasks(
+    workspaceSlug: string,
+    projectId: string,
+    mindmapId: string,
+    addToActiveCycle: boolean
+  ): Promise<{ created: number; skipped: number; mindmap: TMindmap }> {
+    return this.post(`${this.basePath(workspaceSlug, projectId)}${mindmapId}/create-tasks/`, {
+      add_to_active_cycle: addToActiveCycle,
+    })
+      .then((response) => response?.data)
+      .catch((error) => {
+        throw error?.response?.data;
+      });
+  }
+
+  async listByCycle(workspaceSlug: string, projectId: string, cycleId: string): Promise<TCycleMindmap[]> {
+    return this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/cycles/${cycleId}/mindmaps/`)
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

@@ -15,7 +15,8 @@ export type TKeyAction =
   | "down"
   | "moveUp"
   | "moveDown"
-  | "delete";
+  | "delete"
+  | "task";
 
 export type TKeyInput = {
   key: string;
@@ -24,6 +25,8 @@ export type TKeyInput = {
   ctrlKey: boolean;
   altKey: boolean;
   isComposing?: boolean;
+  /** Physical key, so that letter shortcuts work with any keyboard layout. */
+  code?: string;
 };
 
 export type TKeyContext = {
@@ -43,6 +46,7 @@ export type TKeyContext = {
 export function nodeKeyAction(e: TKeyInput, ctx: TKeyContext): TKeyAction | null {
   if (e.isComposing || e.altKey) return null;
   const mod = e.metaKey || e.ctrlKey;
+  if (!mod && e.shiftKey && e.code === "KeyT") return "task";
   if (e.key === "Backspace" || e.key === "Delete") {
     if (mod) return "delete";
     return ctx.value === "" ? "delete" : null;

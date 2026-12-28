@@ -11,6 +11,7 @@ import { useTranslation } from "@plane/i18n";
 import type { TMindmap } from "@plane/types";
 // components
 import { MindmapCanvas } from "@/components/mindmap";
+import { MindmapGuide } from "@/components/mindmap/guide-dialog";
 import { PageHead } from "@/components/core/page-title";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
@@ -40,8 +41,9 @@ function ProjectMindmapDetailPage({ params }: Route.ComponentProps) {
       <PageHead title={pageTitle} />
       <div className="flex h-full w-full flex-col">
         {mindmap && !isTurnedOff && (
-          <div className="truncate border-b border-subtle px-4 py-2 text-body-sm-medium text-primary">
-            {mindmap.name}
+          <div className="flex items-center justify-between gap-3 border-b border-subtle px-4 py-1.5">
+            <span className="truncate text-body-sm-medium text-primary">{mindmap.name}</span>
+            <MindmapGuide />
           </div>
         )}
         {isTurnedOff ? (

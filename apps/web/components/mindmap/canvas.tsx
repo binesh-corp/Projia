@@ -7,12 +7,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { observer } from "mobx-react";
+import type { TMindmapTaskPreview } from "@plane/types";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import { useModule } from "@/hooks/store/use-module";
+import { MindmapService } from "@/services/mindmap.service";
 import { handleFrameMouseDown } from "./frame-mouse";
 import { focusAfterDelete, firstChildId, parentId, reorderSiblings, subtreeSize, verticalNeighbor } from "./keyboard";
 import { colorHex } from "./colors";
+import { CreateTasksDialog } from "./create-tasks-dialog";
+import { MindmapFilterBar } from "./filter-bar";
+import { EMPTY_FILTER, matchesFilter } from "./filters";
 import type { TKeyAction } from "./keyboard";
 import { NODE_HEIGHT, NODE_WIDTH, layoutTree, linkPath, viewOrigin } from "./layout";
 import { LinkEdge, LinkLabelEditor } from "./link-edge";
@@ -30,7 +35,9 @@ type TDrag = { sourceId: string; x: number; y: number };
 const IDLE = () => {};
 const GRID = 24;
 const CONFIRM_MS = 3000;
+const FILTER_BAR_ROOM = 40;
 const noSelect = (ev: Event) => ev.preventDefault();
+const mindmapService = new MindmapService();
 
 /**
  * Runs `onMove` for every pointer move until the pointer is released, cancelled or the window loses focus,
@@ -62,8 +69,20 @@ function trackPointer(
 export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, projectId, mindmapId }: Props) {
   const { t, currentLocale } = useTranslation();
   const moduleStore = useModule();
-  const { mindmap, addNode, editNode, removeNode, reorderNodes, addLink, editLink, removeLink, fillFromModules } =
-    useMindmap(workspaceSlug, projectId, mindmapId);
+  const {
+    mindmap,
+    addNode,
+    editNode,
+    removeNode,
+    reorderNodes,
+    addLink,
+    editLink,
+    removeLink,
+    fillFromModules,
+    createTasks,
+  } = useMindmap(workspaceSlug, projectId, mindmapId);
+  const [filter, setFilter] = useState(EMPTY_FILTER);
+  const [taskPreview, setTaskPreview] = useState<TMindmapTaskPreview | null>(null);
   const [view, setView] = useState<TView>({ x: 40, y: 40, scale: 1 });
   const mindmapLoaded = Boolean(mindmap);
   const [selectedLinkId, setSelectedLinkId] = useState<string | null>(null);
@@ -114,7 +133,9 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
     const frame = frameRef.current;
     if (!mindmapLoaded || !frame || fittedKeyRef.current === key) return;
     fittedKeyRef.current = key;
-    setView({ ...viewOrigin(positionsRef.current, direction, frame.clientWidth), scale: 1 });
+    const origin = viewOrigin(positionsRef.current, direction, frame.clientWidth);
+    // leave room for the filters at the top
+    setView({ x: origin.x, y: origin.y + FILTER_BAR_ROOM, scale: 1 });
   }, [mindmapId, direction, hasNodes, mindmapLoaded]);
 
   // Dashed links route around the node frames. Depends only on the layout and the links, so pan and zoom never recompute it.
@@ -198,6 +219,16 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
     return () => clearTimeout(timer);
   }, [pendingDeleteId]);
 
+  /** A new task node below `from`; next to it when `from` is a task itself. */
+  const createTaskRef = useRef<(from: string | null) => void>(IDLE);
+  createTaskRef.current = (from) => {
+    const node = mindmap?.nodes.find((n) => n.id === from);
+    const parent = node?.is_task && node.parent_id ? node.parent_id : (node?.id ?? null);
+    addNode(parent, "", true)
+      .then((created) => goTo(created.id))
+      .catch(IDLE);
+  };
+
   // canvas-wide keys: zoom, holding space to drag, and reaching the map when nothing is focused
   const rootIdRef = useRef<string | undefined>(undefined);
   rootIdRef.current = mindmap?.nodes.find((n) => n.parent_id === null)?.id;
@@ -219,6 +250,11 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
         e.preventDefault();
         spaceRef.current = true;
         setSpaceHeld(true);
+        return;
+      }
+      if (e.shiftKey && e.code === "KeyT" && idle()) {
+        e.preventDefault();
+        createTaskRef.current(rootIdRef.current ?? null);
         return;
       }
       if (e.shiftKey && e.code === "Digit1") {
@@ -295,8 +331,39 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
 
   const handleFill = () => {
     fillFromModules()
-      .then((count) => setToast({ type: "success", title: t("mindmap.filled", { count }) }))
+      .then((count) => {
+        if (count === 0) return setToast({ type: "info", title: t("mindmap.filled_none") });
+        setToast({ type: "success", title: t("mindmap.filled", { count }) });
+        // the new nodes may be off screen
+        return requestAnimationFrame(() => requestAnimationFrame(() => fitRef.current()));
+      })
       .catch(IDLE);
+  };
+  const fitRef = useRef(fit);
+  fitRef.current = fit;
+
+  const openCreateTasks = () => {
+    mindmapService
+      .previewTasks(workspaceSlug, projectId, mindmapId)
+      .then((preview) => {
+        if (preview.pending === 0) return setToast({ type: "info", title: t("mindmap.tasks.none_pending") });
+        return setTaskPreview(preview);
+      })
+      .catch(() => setToast({ type: "error", title: t("common.something_went_wrong_please_try_again") }));
+  };
+
+  const handleCreateTasks = async (addToActiveCycle: boolean) => {
+    try {
+      const { created, skipped } = await createTasks(addToActiveCycle);
+      setToast({
+        type: "success",
+        title: t("mindmap.tasks.created", { count: created }),
+        message: skipped ? t("mindmap.tasks.skipped", { count: skipped }) : undefined,
+      });
+      setTaskPreview(null);
+    } catch {
+      // the hook already told the user
+    }
   };
 
   /** Creates a node under `parent` (null = root) and moves to it. */
@@ -359,10 +426,15 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
       case "delete":
         deleteNode(id);
         break;
+      case "task":
+        createTaskRef.current(id);
+        break;
     }
   };
 
   if (!mindmap) return null;
+  const people = [...new Set(mindmap.nodes.flatMap((n) => n.assignee_ids))];
+  const pendingTasks = mindmap.nodes.filter((n) => n.is_task && !n.issue).length;
   const selectedLink = mindmap.links.find((l) => l.id === selectedLinkId);
   const rootId = mindmap.nodes.find((n) => n.parent_id === null)?.id;
   const dragFrom = drag ? positions[drag.sourceId] : undefined;
@@ -381,7 +453,20 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
         onReset={resetZoom}
         onFit={fit}
         onFill={handleFill}
+        pendingTasks={pendingTasks}
+        onCreateTasks={openCreateTasks}
       />
+      {hasNodes && (
+        <MindmapFilterBar
+          filter={filter}
+          people={people}
+          direction={currentLocale === "fa" ? "rtl" : "ltr"}
+          onChange={setFilter}
+        />
+      )}
+      {taskPreview && (
+        <CreateTasksDialog preview={taskPreview} onClose={() => setTaskPreview(null)} onCreate={handleCreateTasks} />
+      )}
       <div
         role="presentation"
         ref={setFrame}
@@ -480,6 +565,7 @@ export const MindmapCanvas = observer(function MindmapCanvas({ workspaceSlug, pr
                 onKeyAction={handleKeyAction}
                 onResize={handleResize}
                 deletePending={n.id === pendingDeleteId}
+                dimmed={!matchesFilter(n, filter)}
                 onConnectStart={handleConnectStart}
               />
             ) : null

@@ -10,6 +10,7 @@ from collections.abc import Mapping
 
 # Django imports
 from django.db import transaction
+from django.db.models import Count, Q
 from django.http import Http404
 
 # Third party imports
@@ -20,10 +21,11 @@ from rest_framework.response import Response
 from plane.app.permissions import ProjectEntityPermission
 from plane.app.views.base import BaseAPIView
 from plane.billing.services.entitlements import project_mindmap_rejection
-from plane.db.models import MindMap, MindMapLink, MindMapNode, Project
+from plane.db.models import Cycle, CycleIssue, MindMap, MindMapLink, MindMapNode, Project, ProjectMember
 from plane.utils.mindmap import (
     UNSET,
     MindMapRuleError,
+    clean_assignee_ids,
     create_link,
     create_node,
     delete_node,
@@ -31,6 +33,8 @@ from plane.utils.mindmap import (
     serialize_mindmap,
     update_node,
 )
+from plane.utils.mindmap_tasks import active_cycle, create_tasks, pending_task_nodes, set_issue_assignees
+from plane.utils.host import base_host
 
 
 def _name_from(request):
@@ -90,9 +94,20 @@ class MindMapBaseEndpoint(BaseAPIView):
             raise Http404
         return node
 
-    @staticmethod
-    def node_payload(mindmap, node_id):
-        return next(row for row in serialize_mindmap(mindmap)["nodes"] if row["id"] == node_id)
+    def restricted_to(self):
+        """A guest who may not see all features reads only the details of work items they created."""
+        if self.project.guest_view_all_features:
+            return None
+        is_guest = ProjectMember.objects.filter(
+            project_id=self.project.pk, member=self.request.user, role=5, is_active=True
+        ).exists()
+        return self.request.user.id if is_guest else None
+
+    def serialize(self, mindmap):
+        return serialize_mindmap(mindmap, only_created_by=self.restricted_to())
+
+    def node_payload(self, mindmap, node_id):
+        return next(row for row in self.serialize(mindmap)["nodes"] if row["id"] == node_id)
 
 
 class MindMapListEndpoint(MindMapBaseEndpoint):
@@ -108,14 +123,14 @@ class MindMapListEndpoint(MindMapBaseEndpoint):
         mindmap = MindMap.objects.create(
             name=_name_from(request), project_id=self.project.pk, workspace_id=self.project.workspace_id
         )
-        return Response(serialize_mindmap(mindmap), status=status.HTTP_201_CREATED)
+        return Response(self.serialize(mindmap), status=status.HTTP_201_CREATED)
 
 
 class MindMapDetailEndpoint(MindMapBaseEndpoint):
     def get(self, request, slug, project_id, mindmap_id):
         if (blocked := self.rejection()) is not None:
             return blocked
-        return Response(serialize_mindmap(self.get_mindmap(mindmap_id)), status=status.HTTP_200_OK)
+        return Response(self.serialize(self.get_mindmap(mindmap_id)), status=status.HTTP_200_OK)
 
     def patch(self, request, slug, project_id, mindmap_id):
         if (blocked := self.rejection()) is not None:
@@ -123,7 +138,7 @@ class MindMapDetailEndpoint(MindMapBaseEndpoint):
         mindmap = self.get_mindmap(mindmap_id)
         mindmap.name = _name_from(request)
         mindmap.save(update_fields=["name", "updated_at"])
-        return Response(serialize_mindmap(mindmap), status=status.HTTP_200_OK)
+        return Response(self.serialize(mindmap), status=status.HTTP_200_OK)
 
     def delete(self, request, slug, project_id, mindmap_id):
         if (blocked := self.rejection()) is not None:
@@ -147,6 +162,7 @@ class MindMapNodeListEndpoint(MindMapBaseEndpoint):
                 parent_id=request.data.get("parent_id"),
                 text=text,
                 module_id=request.data.get("module_id"),
+                is_task=request.data.get("is_task", False),
             )
         return Response(self.node_payload(mindmap, node.id), status=status.HTTP_201_CREATED)
 
@@ -171,7 +187,17 @@ class MindMapNodeDetailEndpoint(MindMapBaseEndpoint):
                 position=data.get("position"),
                 module_id=data["module_id"] if "module_id" in data else UNSET,
                 color=data.get("color"),
+                is_task=data.get("is_task"),
+                issue_id=data["issue_id"] if "issue_id" in data else UNSET,
             )
+            if "assignee_ids" in data:
+                assignee_ids = clean_assignee_ids(mindmap, data["assignee_ids"])
+                # a linked node assigns the work item itself
+                if node.issue_id:
+                    set_issue_assignees(node, assignee_ids, request.user, base_host(request=request, is_app=True))
+                else:
+                    node.assignee_ids = assignee_ids
+                    node.save(update_fields=["assignee_ids", "updated_at"])
         return Response(self.node_payload(mindmap, node.id), status=status.HTTP_200_OK)
 
     def delete(self, request, slug, project_id, mindmap_id, node_id):
@@ -235,4 +261,64 @@ class MindMapFillFromModulesEndpoint(MindMapBaseEndpoint):
         with transaction.atomic():
             mindmap = self.get_mindmap(mindmap_id, lock=True)
             added = fill_from_modules(mindmap)
-        return Response({"added": added, "mindmap": serialize_mindmap(mindmap)}, status=status.HTTP_200_OK)
+        return Response({"added": added, "mindmap": self.serialize(mindmap)}, status=status.HTTP_200_OK)
+
+
+class MindMapCreateTasksEndpoint(MindMapBaseEndpoint):
+    """Turns the map's task nodes that have no work item yet into work items."""
+
+    def get(self, request, slug, project_id, mindmap_id):
+        if (blocked := self.rejection()) is not None:
+            return blocked
+        mindmap = self.get_mindmap(mindmap_id)
+        cycle = active_cycle(self.project)
+        return Response(
+            {
+                "pending": len(pending_task_nodes(mindmap)),
+                "active_cycle": {"id": cycle.id, "name": cycle.name} if cycle else None,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    def post(self, request, slug, project_id, mindmap_id):
+        if (blocked := self.rejection()) is not None:
+            return blocked
+        add_to_cycle = request.data.get("add_to_active_cycle", False)
+        if not isinstance(add_to_cycle, bool):
+            raise MindMapRuleError("The sprint choice must be true or false.")
+        with transaction.atomic():
+            mindmap = self.get_mindmap(mindmap_id, lock=True)
+            created, skipped = create_tasks(
+                mindmap,
+                self.project,
+                request.user,
+                cycle=active_cycle(self.project) if add_to_cycle else None,
+                origin=base_host(request=request, is_app=True),
+            )
+        return Response(
+            {"created": created, "skipped": skipped, "mindmap": self.serialize(mindmap)}, status=status.HTTP_200_OK
+        )
+
+
+class CycleMindMapsEndpoint(MindMapBaseEndpoint):
+    """The maps whose task nodes point at work items of one sprint."""
+
+    def get(self, request, slug, project_id, cycle_id):
+        if (blocked := self.rejection()) is not None:
+            return blocked
+        if not Cycle.objects.filter(pk=cycle_id, project_id=self.project.pk, workspace__slug=slug).exists():
+            raise Http404
+        issue_ids = CycleIssue.objects.filter(cycle_id=cycle_id, issue__deleted_at__isnull=True).values("issue_id")
+        maps = (
+            MindMap.objects.filter(project_id=self.project.pk, workspace__slug=slug)
+            .annotate(
+                task_count=Count(
+                    "nodes", filter=Q(nodes__deleted_at__isnull=True, nodes__issue_id__in=issue_ids), distinct=True
+                )
+            )
+            .filter(task_count__gt=0)
+            .order_by("-created_at")
+        )
+        return Response(
+            [{"id": m.id, "name": m.name, "task_count": m.task_count} for m in maps], status=status.HTTP_200_OK
+        )

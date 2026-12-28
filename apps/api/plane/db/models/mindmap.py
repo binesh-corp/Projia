@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 # Django imports
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.db.models import Q
 
@@ -49,6 +50,19 @@ class MindMapNode(ProjectBaseModel):
         null=True,
         blank=True,
     )
+    # A task node stands for a work item: linked to one through `issue`, or waiting for it to be created.
+    is_task = models.BooleanField(default=False)
+    # Like `module`: a deleted work item keeps the id, and the serializer reports it as unavailable.
+    issue = models.ForeignKey(
+        "db.Issue",
+        on_delete=models.DO_NOTHING,
+        db_constraint=False,
+        related_name="mindmap_nodes",
+        null=True,
+        blank=True,
+    )
+    # People shown on a node that has no work item. A linked node shows the work item's assignees.
+    assignee_ids = ArrayField(models.UUIDField(), blank=True, default=list)
 
     class Meta:
         verbose_name = "Mind Map Node"

@@ -6,18 +6,32 @@
 
 const WHITESPACE = /\s/;
 
-/** Find the `!` module trigger the caret is in: at the text start or after whitespace, no whitespace up to the caret. */
-export const findModuleTrigger = (text: string, caret: number): { start: number; query: string } | null => {
+/** The trigger `char` the caret is in: at the text start or after whitespace, no whitespace up to the caret. */
+const findCharTrigger = (char: string, text: string, caret: number): { start: number; query: string } | null => {
   const end = Math.min(Math.max(Math.trunc(caret) || 0, 0), text.length);
   for (let i = end - 1; i >= 0; i--) {
     const ch = text[i];
     if (WHITESPACE.test(ch)) return null;
-    if (ch === "!") {
+    if (ch === char) {
       if (i === 0 || WHITESPACE.test(text[i - 1])) return { start: i, query: text.slice(i + 1, end) };
       return null;
     }
   }
   return null;
+};
+
+/** `!` links a work item or a module. */
+export const findModuleTrigger = (text: string, caret: number) => findCharTrigger("!", text, caret);
+
+/** The reference the caret is writing, as in comments: `!` for work items and modules, `@` for people. */
+export const findRefTrigger = (
+  text: string,
+  caret: number
+): { char: "!" | "@"; start: number; query: string } | null => {
+  const item = findCharTrigger("!", text, caret);
+  if (item) return { char: "!", ...item };
+  const person = findCharTrigger("@", text, caret);
+  return person ? { char: "@", ...person } : null;
 };
 
 /** Remove `text[start..caret]` (the `!query`), keep everything after the caret, and collapse one doubled space. */

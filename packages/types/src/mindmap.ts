@@ -4,6 +4,16 @@
  * See the LICENSE file for details.
  */
 
+export type TMindmapIssue = {
+  id: string;
+  sequence_id: number;
+  name: string;
+  priority: string;
+  state_group: string | null;
+  state_color: string | null;
+  assignee_ids: string[];
+};
+
 export type TMindmapNode = {
   id: string;
   parent_id: string | null;
@@ -12,6 +22,23 @@ export type TMindmapNode = {
   color?: string;
   module_id: string | null;
   module_unavailable: boolean;
+  /** Stands for a work item: linked through `issue`, or waiting for it to be created. */
+  is_task: boolean;
+  issue: TMindmapIssue | null;
+  issue_unavailable: boolean;
+  /** The work item's assignees for a linked node, else people shown on the node only. */
+  assignee_ids: string[];
+};
+
+export type TMindmapTaskPreview = {
+  pending: number;
+  active_cycle: { id: string; name: string } | null;
+};
+
+export type TCycleMindmap = {
+  id: string;
+  name: string;
+  task_count: number;
 };
 
 export type TMindmapLink = {

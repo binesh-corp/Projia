@@ -15,6 +15,9 @@ type Props = {
   onReset: () => void;
   onFit: () => void;
   onFill: () => void;
+  /** Task nodes waiting for their work item. */
+  pendingTasks: number;
+  onCreateTasks: () => void;
 };
 
 const BUTTON =
@@ -24,6 +27,7 @@ const SHORTCUTS = [
   ["sibling", "Enter"],
   ["newline", "Shift + Enter"],
   ["child", "Tab"],
+  ["task", "Shift + T"],
   ["parent", "Shift + Tab"],
   ["move", "Shift + ↑ / ↓"],
   ["navigate", "↑ ↓ ← →"],
@@ -34,7 +38,17 @@ const SHORTCUTS = [
 ] as const;
 
 /** Floating controls at the bottom of the canvas, with the list of shortcuts. */
-export function MindmapToolbar({ scale, direction, onZoomIn, onZoomOut, onReset, onFit, onFill }: Props) {
+export function MindmapToolbar({
+  scale,
+  direction,
+  onZoomIn,
+  onZoomOut,
+  onReset,
+  onFit,
+  onFill,
+  pendingTasks,
+  onCreateTasks,
+}: Props) {
   const { t } = useTranslation();
   const [help, setHelp] = useState(false);
 
@@ -94,6 +108,12 @@ export function MindmapToolbar({ scale, direction, onZoomIn, onZoomOut, onReset,
         </button>
         <button type="button" onClick={onFill} className={BUTTON}>
           {t("mindmap.fill_from_modules")}
+        </button>
+        <button type="button" onClick={onCreateTasks} className={`${BUTTON} gap-1.5 font-medium`}>
+          {t("mindmap.tasks.create")}
+          {pendingTasks > 0 && (
+            <span className="rounded-full bg-accent-primary px-1.5 text-10 text-on-color">{pendingTasks}</span>
+          )}
         </button>
         <button
           type="button"

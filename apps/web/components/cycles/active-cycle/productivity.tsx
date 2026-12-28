@@ -17,6 +17,7 @@ import darkChartAsset from "@/app/assets/empty-state/active-cycle/chart-dark.web
 import lightChartAsset from "@/app/assets/empty-state/active-cycle/chart-light.webp?url";
 // components
 import ProgressChart from "@/components/core/sidebar/progress-chart";
+import { CycleMindmaps } from "@/components/cycles/cycle-mindmaps";
 import { SimpleEmptyState } from "@/components/empty-state/simple-empty-state-root";
 // hooks
 import { useCycle } from "@/hooks/store/use-cycle";
@@ -99,6 +100,7 @@ export const ActiveCycleProductivity = observer(function ActiveCycleProductivity
           </>
         )}
       </Link>
+      <CycleMindmaps workspaceSlug={workspaceSlug} projectId={projectId} cycleId={cycle.id} />
     </div>
   ) : (
     <Loader className="flex min-h-[17rem] flex-col gap-5 rounded-lg border border-subtle bg-surface-1">

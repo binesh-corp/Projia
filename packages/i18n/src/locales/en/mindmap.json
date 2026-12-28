@@ -39,7 +39,8 @@
       "zoom_keys": "Ctrl/⌘ + scroll, pinch",
       "delete_keys": "Ctrl/⌘ + ⌫, or ⌫ on empty",
       "menu": "Colour and node menu",
-      "menu_keys": "/ or right click"
+      "menu_keys": "/ or right click",
+      "task": "New task node (press twice to type the letter)"
     },
     "menu": {
       "color": "Colour",
@@ -55,6 +56,101 @@
         "blue": "Blue",
         "purple": "Purple",
         "pink": "Pink"
+      }
+    },
+    "task_count": "{count, plural, one {# task} other {# tasks}}",
+    "cycle_maps": "Mind maps of this sprint",
+    "filled_none": "There are no new modules to add",
+    "filter": {
+      "all": "All",
+      "tasks": "Tasks",
+      "unlinked": "Not created",
+      "notes": "Notes",
+      "unassigned": "Unassigned"
+    },
+    "refs": {
+      "people": "People",
+      "work_items": "Work items",
+      "modules": "Modules",
+      "assign": "Assign a person",
+      "link": "Link a work item or module",
+      "unlink": "Unlink work item",
+      "unavailable": "Work item unavailable",
+      "nothing": "Nothing found",
+      "no_people": "No one found"
+    },
+    "tasks": {
+      "node": "Task node",
+      "to_task": "Make it a task",
+      "to_note": "Make it a note",
+      "create": "Create new tasks",
+      "pending": "{count, plural, one {# task node will become a work item.} other {# task nodes will become work items.}}",
+      "ask_cycle": "Also add them to your active sprint “{name}”?",
+      "with_cycle": "Create and add to sprint",
+      "without_cycle": "Create without sprint",
+      "confirm": "Create",
+      "none_pending": "Every task node already has its work item. Press Shift + T to add one.",
+      "created": "{count, plural, one {# work item created} other {# work items created}}",
+      "skipped": "{count, plural, one {# node without a title was skipped} other {# nodes without a title were skipped}}"
+    },
+    "guide": {
+      "open": "Guide",
+      "title": "How to use the mind map",
+      "start": {
+        "title": "Getting started",
+        "p1": "A map has one root. Every other node grows from it.",
+        "p2": "Click a node and type. The text is saved when you leave the node.",
+        "p3": "“Fill from modules” adds a node for every module of the project that is not on the map yet."
+      },
+      "keyboard": {
+        "title": "Keyboard",
+        "p1": "Enter: new sibling node. Shift + Enter: new line.",
+        "p2": "Tab: new child node. Shift + Tab: back to the parent.",
+        "p3": "Arrow keys: move between nodes.",
+        "p4": "Shift + ↑ / ↓: move the node among its siblings.",
+        "p5": "Ctrl/⌘ + ⌫, or ⌫ on an empty node: delete. A node with children asks for a second press.",
+        "p6": "Shift + T: new task node, in any keyboard language. Press it twice to type the letter instead.",
+        "p7": "Shift + 1: show the whole map."
+      },
+      "canvas": {
+        "title": "Canvas",
+        "p1": "Scroll or drag to move; Space + drag works over nodes too.",
+        "p2": "Ctrl/⌘ + scroll or pinch to zoom.",
+        "p3": "Drag the circle above a node onto another node to draw a dashed link, then name it.",
+        "p4": "The bar at the bottom zooms, fits the map and lists the shortcuts."
+      },
+      "style": {
+        "title": "Menu and colours",
+        "p1": "Right click a node, or press / in it, to open its menu.",
+        "p2": "Press 1 to 8 for a colour and 0 to remove it.",
+        "p3": "To type a slash, press / a second time."
+      },
+      "tasks": {
+        "title": "Task nodes",
+        "p1": "A task node has a checkbox and squarer corners. A dashed border means its work item is not created yet.",
+        "p2": "Turn any node into a task from its menu (T).",
+        "p3": "“Create new tasks” makes a work item for every task node that has none, with its title and assignees.",
+        "p4": "A node without a title is skipped. A longer text goes to the work item description.",
+        "p5": "If a sprint is running, you are asked whether to add the new work items to it."
+      },
+      "references": {
+        "title": "References and people",
+        "p1": "Type ! to search work items and modules and link one to the node, as in comments.",
+        "p2": "Type @ to assign people. With a Persian keyboard, use “Assign a person” (A) in the node menu.",
+        "p3": "On a linked node, assigning changes the work item itself.",
+        "p4": "On a node without a work item, people are shown on the node only."
+      },
+      "filters": {
+        "title": "Filters",
+        "p1": "The bar at the top highlights tasks, tasks not created yet, notes or unassigned nodes.",
+        "p2": "Click a person to highlight their nodes. Filters can be combined.",
+        "p3": "Nodes that do not match are faded, so the map keeps its shape."
+      },
+      "sprint": {
+        "title": "Sprints",
+        "p1": "A sprint lists the maps that hold its work items, under the burndown chart.",
+        "p2": "Click a map there to open it.",
+        "p3": "Nothing is listed while none of the sprint's work items is on a map."
       }
     }
   }
