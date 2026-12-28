@@ -69,10 +69,10 @@ export const ProfileIssuesPage = observer(function ProfileIssuesPage(props: Prop
             <div className="flex h-full w-full flex-col">
               {profileWorkItemsFilter && <WorkItemFiltersRow filter={profileWorkItemsFilter} />}
               <div className="relative h-full w-full overflow-auto">
-                {activeLayout === "list" ? (
-                  <ProfileIssuesListLayout viewId={type} />
-                ) : activeLayout === "kanban" ? (
+                {activeLayout === "kanban" ? (
                   <ProfileIssuesKanBanLayout viewId={type} />
+                ) : activeLayout ? (
+                  <ProfileIssuesListLayout viewId={type} />
                 ) : null}
               </div>
             </div>

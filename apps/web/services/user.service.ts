@@ -198,8 +198,12 @@ export class UserService extends APIService {
       });
   }
 
-  async getUserProfileData(workspaceSlug: string, userId: string): Promise<IUserProfileData> {
-    return this.get(`/api/workspaces/${workspaceSlug}/user-stats/${userId}/`)
+  async getUserProfileData(
+    workspaceSlug: string,
+    userId: string,
+    params: Record<string, string> = {}
+  ): Promise<IUserProfileData> {
+    return this.get(`/api/workspaces/${workspaceSlug}/user-stats/${userId}/`, { params })
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

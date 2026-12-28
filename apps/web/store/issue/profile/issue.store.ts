@@ -14,6 +14,7 @@ import type {
   ViewFlags,
   TBulkOperationsPayload,
   TProfileViews,
+  TIssueParams,
 } from "@plane/types";
 import { UserService } from "@/services/user.service";
 
@@ -110,6 +111,18 @@ export class ProfileIssues extends BaseIssuesStore implements IProfileIssues {
   /** */
   updateParentStats = () => {};
 
+  /** Whose work the view is about, inside the picked project when there is one. */
+  private scopeParams(params: Partial<Record<TIssueParams, string | boolean>> | undefined, userId: string) {
+    const scoped = { ...params };
+    if (this.currentView === "assigned") scoped.assignees = userId;
+    else if (this.currentView === "created") scoped.created_by = userId;
+    else if (this.currentView === "subscribed") scoped.subscriber = userId;
+    // a page of a "group by project" column names its own project
+    const projectId = this.rootIssueStore.projectId;
+    if (projectId && !scoped.project) scoped.project = projectId;
+    return scoped;
+  }
+
   /**
    * This method is called to fetch the first issues of pagination
    * @param workspaceSlug
@@ -146,9 +159,7 @@ export class ProfileIssues extends BaseIssuesStore implements IProfileIssues {
         subscriber: undefined,
       };
       // modify params based on view
-      if (this.currentView === "assigned") params = { ...params, assignees: userId };
-      else if (this.currentView === "created") params = { ...params, created_by: userId };
-      else if (this.currentView === "subscribed") params = { ...params, subscriber: userId };
+      params = this.scopeParams(params, userId);
 
       // call the fetch issues API with the params
       const response = await this.userService.getUserProfileIssues(workspaceSlug, userId, params, {
@@ -197,9 +208,7 @@ export class ProfileIssues extends BaseIssuesStore implements IProfileIssues {
         created_by: undefined,
         subscriber: undefined,
       };
-      if (this.currentView === "assigned") params = { ...params, assignees: userId };
-      else if (this.currentView === "created") params = { ...params, created_by: userId };
-      else if (this.currentView === "subscribed") params = { ...params, subscriber: userId };
+      params = this.scopeParams(params, userId);
 
       // call the fetch issues API with the params for next page in issues
       const response = await this.userService.getUserProfileIssues(workspaceSlug, userId, params);

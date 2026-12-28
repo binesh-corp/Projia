@@ -119,6 +119,7 @@ describe("withDockItems", () => {
 
     expect(captured.labels).toEqual([
       "sidebar.home",
+      "home.tabs.my_work",
       "sidebar.work_spaces",
       "sidebar.teams",
       "sidebar.projects",
@@ -131,7 +132,7 @@ describe("withDockItems", () => {
 
     render(<Rail />);
 
-    expect(captured.labels).toEqual(["sidebar.projects", "chat.menu"]);
+    expect(captured.labels).toEqual(["sidebar.projects", "home.tabs.my_work", "chat.menu"]);
   });
 
   it("opens Chat below Projects, with everything unread on it", () => {
@@ -154,5 +155,23 @@ describe("withDockItems", () => {
     render(<Rail />);
 
     expect(captured.labels).not.toContain("chat.menu");
+  });
+
+  it.each(["modern", "classic"])("offers My work in the %s rail, and only there marks it active", (template) => {
+    state.template = template;
+    state.pathname = "/acme/my-work-items/";
+
+    render(<Rail />);
+
+    expect(captured.hrefs["home.tabs.my_work"]).toBe("/acme/my-work-items/");
+    expect(captured.active).toEqual(["home.tabs.my_work"]);
+  });
+
+  it("keeps My work from guests", () => {
+    state.role = 5;
+
+    render(<Rail />);
+
+    expect(captured.labels).not.toContain("home.tabs.my_work");
   });
 });

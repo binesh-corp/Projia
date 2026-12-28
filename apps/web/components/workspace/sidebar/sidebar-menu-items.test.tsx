@@ -96,41 +96,21 @@ describe("SidebarMenuItems: company dashboard", () => {
   });
 });
 
-describe("SidebarMenuItems: Your work", () => {
-  const yourWorkLink = () => screen.queryByRole("link", { name: "your_work" });
+describe("SidebarMenuItems: My work", () => {
+  const myWorkLink = () => screen.queryByRole("link", { name: "home.tabs.my_work" });
 
   beforeEach(() => {
     state.role = 20;
     state.homeTabs = true;
   });
 
-  it("is gone where the Home page has the My work tab", () => {
-    render(<SidebarMenuItems showWorkspace={false} />);
-
-    expect(yourWorkLink()).toBeNull();
-  });
-
-  it("stays where the workspace has no Home tabs", () => {
-    state.homeTabs = false;
+  it.each([true, false, undefined])("is a menu item of its own, whatever the Home tabs flag (%s)", (flag) => {
+    state.homeTabs = flag;
 
     render(<SidebarMenuItems showWorkspace={false} />);
 
-    expect(yourWorkLink()?.getAttribute("href")).toBe("/acme/profile/u1");
-  });
-});
-
-describe("SidebarMenuItems: My work items", () => {
-  const myWorkItemsLink = () => screen.queryByRole("link", { name: "home.tabs.my_issues" });
-
-  beforeEach(() => {
-    state.role = 20;
-    state.homeTabs = true;
-  });
-
-  it("is a menu item of its own, no longer a tab of the Home page", () => {
-    render(<SidebarMenuItems showWorkspace={false} />);
-
-    expect(myWorkItemsLink()?.getAttribute("href")).toBe("/acme/my-work-items/");
+    expect(myWorkLink()?.getAttribute("href")).toBe("/acme/my-work-items/");
+    expect(screen.queryByRole("link", { name: "your_work" })).toBeNull();
   });
 
   it("is hidden from guests", () => {
@@ -138,15 +118,7 @@ describe("SidebarMenuItems: My work items", () => {
 
     render(<SidebarMenuItems showWorkspace={false} />);
 
-    expect(myWorkItemsLink()).toBeNull();
-  });
-
-  it.each([false, undefined])("is hidden while the Home tabs flag is %s", (flag) => {
-    state.homeTabs = flag;
-
-    render(<SidebarMenuItems showWorkspace={false} />);
-
-    expect(myWorkItemsLink()).toBeNull();
+    expect(myWorkLink()).toBeNull();
   });
 });
 

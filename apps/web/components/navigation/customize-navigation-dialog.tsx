@@ -12,7 +12,6 @@ import { CloseOutline, DragDropOutline } from "@makeplane/propel/icons";
 // plane imports
 import { WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { hasYourWorkMenuItem, useHomeTabsAccess } from "@/components/home/home-tabs-access";
 import { Checkbox } from "@makeplane/propel/components/checkbox";
 import { CheckboxField } from "@makeplane/propel/components/checkbox-field";
 import { Field, FieldItem, FieldItemContent } from "@makeplane/propel/components/field";
@@ -114,7 +113,6 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
 
   // router
   const { workspaceSlug } = useParams();
-  const { allowed: isHomeTabsAllowed } = useHomeTabsAccess(workspaceSlug?.toString());
 
   // store hooks
   const { allowPermissions } = useUserPermissions();
@@ -140,7 +138,7 @@ export const CustomizeNavigationDialog = observer(function CustomizeNavigationDi
 
   // Filter personal items by feature flags
   const filteredPersonalItems = PERSONAL_ITEMS.filter(
-    (item) => item.key !== "your_work" || hasYourWorkMenuItem(isHomeTabsAllowed)
+    (item) => item.key !== "your_work"
   );
 
   // Filter workspace items by permissions and feature flags, then get pinned/unpinned items

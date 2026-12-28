@@ -10,7 +10,14 @@ import { observer } from "mobx-react";
 import { useParams, usePathname } from "next/navigation";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import { ChatOutline, HomeOutline, Projects, TeamspacesOutline, WorkspaceOutline } from "@makeplane/propel/icons";
+import {
+  ChatOutline,
+  HomeOutline,
+  Projects,
+  TeamspacesOutline,
+  WorkspaceOutline,
+  YourWorkOutline,
+} from "@makeplane/propel/icons";
 import { COMPANY_DASHBOARD_FLAG_CODE } from "@/components/company-dashboard/access";
 import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
 import type { AppSidebarItemData } from "@/components/sidebar/sidebar-item";
@@ -57,7 +64,20 @@ export function withDockItems<P extends WithDockItemsProps>(WrappedComponent: Re
       shouldRender: isChatAllowed,
     };
 
-    const isInHubs = isProjectsPath && !isNotificationsPath && !isChatPath;
+    const isMyWorkPath = usePathname().startsWith(`/${slug}/my-work-items`);
+    const myWorkItem = {
+      label: t("home.tabs.my_work"),
+      icon: <YourWorkOutline className="size-5" />,
+      href: `/${workspaceSlug}/my-work-items/`,
+      isActive: isMyWorkPath,
+      shouldRender: allowPermissions(
+        [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
+        EUserPermissionsLevel.WORKSPACE,
+        slug
+      ),
+    };
+
+    const isInHubs = isProjectsPath && !isNotificationsPath && !isChatPath && !isMyWorkPath;
 
     // The Modern template splits the rail into hubs (Home, Work Spaces, Projects); each hub shows its own sidebar.
     // Every other template keeps the single Projects item.
@@ -71,6 +91,7 @@ export function withDockItems<P extends WithDockItemsProps>(WrappedComponent: Re
               isActive: isInHubs && !isProjectsHubPath && !isWorkSpacesHubPath && !isTeamsHubPath,
               shouldRender: true,
             },
+            myWorkItem,
             {
               label: t("sidebar.work_spaces"),
               icon: <WorkspaceOutline className="size-5" />,
@@ -102,6 +123,7 @@ export function withDockItems<P extends WithDockItemsProps>(WrappedComponent: Re
               isActive: isInHubs,
               shouldRender: true,
             },
+            myWorkItem,
             chatItem,
           ];
 
