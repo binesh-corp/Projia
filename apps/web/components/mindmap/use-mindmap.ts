@@ -18,7 +18,7 @@ export type TUseMindmap = {
   mindmap: TMindmap | undefined;
   isLoading: boolean;
   error: unknown;
-  addNode: (parentId: string | null, text?: string) => Promise<TMindmapNode>;
+  addNode: (parentId: string | null, text?: string, isTask?: boolean) => Promise<TMindmapNode>;
   editNode: (nodeId: string, data: Parameters<MindmapService["updateNode"]>[4]) => Promise<void>;
   removeNode: (nodeId: string) => Promise<void>;
   reorderNodes: (updates: { id: string; position: number }[]) => Promise<void>;
@@ -26,6 +26,7 @@ export type TUseMindmap = {
   editLink: (linkId: string, label: string) => Promise<void>;
   removeLink: (linkId: string) => Promise<void>;
   fillFromModules: () => Promise<number>;
+  createTasks: (addToActiveCycle: boolean) => Promise<{ created: number; skipped: number }>;
 };
 
 /**
@@ -57,12 +58,13 @@ export const useMindmap = (workspaceSlug: string, projectId: string, mindmapId: 
     throw err;
   };
 
-  const addNode = async (parentId: string | null, text?: string): Promise<TMindmapNode> => {
+  const addNode = async (parentId: string | null, text?: string, isTask = false): Promise<TMindmapNode> => {
     try {
       const node = await mindmapService.createNode(workspaceSlug, projectId, mindmapId, {
         parent_id: parentId,
         text: text ?? "",
         module_id: null,
+        is_task: isTask,
       });
       await mutate();
       return node;
@@ -155,6 +157,16 @@ export const useMindmap = (workspaceSlug: string, projectId: string, mindmapId: 
     }
   };
 
+  const createTasks = async (addToActiveCycle: boolean): Promise<{ created: number; skipped: number }> => {
+    try {
+      const result = await mindmapService.createTasks(workspaceSlug, projectId, mindmapId, addToActiveCycle);
+      await mutate();
+      return result;
+    } catch (err) {
+      return handleMindmapError(err);
+    }
+  };
+
   return {
     mindmap: data,
     isLoading,
@@ -167,5 +179,6 @@ export const useMindmap = (workspaceSlug: string, projectId: string, mindmapId: 
     editLink,
     removeLink,
     fillFromModules,
+    createTasks,
   };
 };

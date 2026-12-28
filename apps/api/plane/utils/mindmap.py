@@ -16,7 +16,14 @@ from django.db.models import Max, Q
 from django.utils import timezone
 
 # Module imports
-from plane.db.models import MindMapLink, MindMapNode, Module
+from plane.db.models import (
+    Issue,
+    IssueAssignee,
+    MindMapLink,
+    MindMapNode,
+    Module,
+    ProjectMember,
+)
 
 # Sentinel for "argument not passed" (None is a meaningful value for parent_id and module_id).
 UNSET = ...
@@ -59,6 +66,35 @@ def _check_module(mindmap, module_id):
         raise MindMapRuleError("This module is not available in this project.")
 
 
+def _check_issue(mindmap, issue_id):
+    """A linkable work item is live and in the same project as the map."""
+    try:
+        found = Issue.issue_objects.filter(id=issue_id, project_id=mindmap.project_id).exists()
+    except (ValueError, TypeError, ValidationError):
+        found = False
+    if not found:
+        raise MindMapRuleError("This work item is not available in this project.")
+
+
+def clean_assignee_ids(mindmap, assignee_ids) -> list:
+    """The given people, once each, all of them members of the project who may be assigned work."""
+    if not isinstance(assignee_ids, list):
+        raise MindMapRuleError("The assignees must be a list.")
+    wanted = list(dict.fromkeys(str(value) for value in assignee_ids))
+    try:
+        members = {
+            str(member_id)
+            for member_id in ProjectMember.objects.filter(
+                project_id=mindmap.project_id, member_id__in=wanted, role__gte=15, is_active=True
+            ).values_list("member_id", flat=True)
+        }
+    except (ValueError, TypeError, ValidationError):
+        members = set()
+    if any(value not in members for value in wanted):
+        raise MindMapRuleError("Only members of this project can be assigned.")
+    return wanted
+
+
 MAX_POSITION = 2**31 - 1  # the position column is a 4-byte integer
 
 
@@ -83,7 +119,7 @@ def _descendant_ids(node):
     return visited
 
 
-def _new_node(mindmap, *, parent_id, text, module_id, position):
+def _new_node(mindmap, *, parent_id, text, module_id, position, is_task=False):
     return MindMapNode.objects.create(
         mindmap=mindmap,
         project_id=mindmap.project_id,
@@ -92,6 +128,7 @@ def _new_node(mindmap, *, parent_id, text, module_id, position):
         text=text,
         module_id=module_id,
         position=position,
+        is_task=is_task,
     )
 
 
@@ -100,8 +137,37 @@ def _new_node(mindmap, *, parent_id, text, module_id, position):
 # ---------------------------------------------------------------------------
 
 
-def serialize_mindmap(mindmap) -> dict:
+def _issue_summaries(issue_ids, only_created_by=None) -> dict:
+    """What a node shows about its work item. Ids missing from the result are unavailable to the reader."""
+    if not issue_ids:
+        return {}
+    issues = Issue.objects.filter(id__in=issue_ids)
+    if only_created_by is not None:
+        issues = issues.filter(created_by_id=only_created_by)
+    assignees = {}
+    for issue_id, assignee_id in IssueAssignee.objects.filter(issue_id__in=issue_ids).values_list(
+        "issue_id", "assignee_id"
+    ):
+        assignees.setdefault(issue_id, []).append(assignee_id)
+    rows = issues.values("id", "sequence_id", "name", "priority", "state__group", "state__color")
+    return {
+        row["id"]: {
+            "id": row["id"],
+            "sequence_id": row["sequence_id"],
+            "name": row["name"],
+            "priority": row["priority"],
+            "state_group": row["state__group"],
+            "state_color": row["state__color"],
+            "assignee_ids": assignees.get(row["id"], []),
+        }
+        for row in rows
+    }
+
+
+def serialize_mindmap(mindmap, only_created_by=None) -> dict:
+    """`only_created_by` limits work item details to those the user created (restricted guests)."""
     nodes = list(_live_nodes(mindmap))
+    issues = _issue_summaries({node.issue_id for node in nodes if node.issue_id}, only_created_by)
 
     # Look modules up through the unfiltered manager: a soft-deleted module keeps its FK
     # (the binding is DO_NOTHING, never cleared) and must be reported as unavailable.
@@ -128,6 +194,10 @@ def serialize_mindmap(mindmap) -> dict:
                 "color": node.color,
                 "module_id": None if unavailable else node.module_id,
                 "module_unavailable": unavailable,
+                "is_task": node.is_task,
+                "issue": issues.get(node.issue_id),
+                "issue_unavailable": node.issue_id is not None and node.issue_id not in issues,
+                "assignee_ids": issues[node.issue_id]["assignee_ids"] if node.issue_id in issues else node.assignee_ids,
             }
         )
 
@@ -144,7 +214,7 @@ def serialize_mindmap(mindmap) -> dict:
 # ---------------------------------------------------------------------------
 
 
-def create_node(mindmap, *, parent_id, text, module_id) -> MindMapNode:
+def create_node(mindmap, *, parent_id, text, module_id, is_task=False) -> MindMapNode:
     has_root = _live_nodes(mindmap).filter(parent__isnull=True).exists()
 
     if parent_id is None:
@@ -158,6 +228,9 @@ def create_node(mindmap, *, parent_id, text, module_id) -> MindMapNode:
     if module_id is not None:
         _check_module(mindmap, module_id)
 
+    if not isinstance(is_task, bool):
+        raise MindMapRuleError("The task flag must be true or false.")
+
     with transaction.atomic():
         return _new_node(
             mindmap,
@@ -165,11 +238,17 @@ def create_node(mindmap, *, parent_id, text, module_id) -> MindMapNode:
             text=text,
             module_id=module_id,
             position=_next_position(mindmap, parent_id),
+            is_task=is_task,
         )
 
 
-def update_node(node, *, text=None, parent_id=UNSET, position=None, module_id=UNSET, color=None) -> MindMapNode:
+def update_node(
+    node, *, text=None, parent_id=UNSET, position=None, module_id=UNSET, color=None, is_task=None, issue_id=UNSET
+) -> MindMapNode:
     mindmap = node.mindmap
+
+    if is_task is not None and not isinstance(is_task, bool):
+        raise MindMapRuleError("The task flag must be true or false.")
 
     if color is not None and color not in MindMapNode.COLORS:
         raise MindMapRuleError("This colour is not available.")
@@ -195,6 +274,17 @@ def update_node(node, *, text=None, parent_id=UNSET, position=None, module_id=UN
         if module_id is not None:
             _check_module(mindmap, module_id)
         node.module_id = module_id
+
+    if is_task is not None:
+        node.is_task = is_task
+        if not is_task:
+            node.issue_id = None
+
+    if issue_id is not UNSET and str(issue_id) != str(node.issue_id):
+        if issue_id is not None:
+            _check_issue(mindmap, issue_id)
+            node.is_task = True
+        node.issue_id = issue_id
 
     if text is not None:
         node.text = text

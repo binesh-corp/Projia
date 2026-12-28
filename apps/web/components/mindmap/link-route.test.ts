@@ -216,7 +216,18 @@ describe("routeLink", () => {
 /** A tree of `breadth` children per node, `levels` deep, laid out the way the canvas does. */
 const bigMap = (breadth: number[], linkCount: number) => {
   const nodes: TMindmapNode[] = [
-    { id: "n0", parent_id: null, text: "", position: 0, module_id: null, module_unavailable: false },
+    {
+      id: "n0",
+      parent_id: null,
+      text: "",
+      position: 0,
+      module_id: null,
+      module_unavailable: false,
+      is_task: false,
+      issue: null,
+      issue_unavailable: false,
+      assignee_ids: [],
+    },
   ];
   let level = [nodes[0]];
   for (const count of breadth) {
@@ -230,6 +241,10 @@ const bigMap = (breadth: number[], linkCount: number) => {
           position: i,
           module_id: null,
           module_unavailable: false,
+          is_task: false,
+          issue: null,
+          issue_unavailable: false,
+          assignee_ids: [],
         };
         nodes.push(node);
         next.push(node);

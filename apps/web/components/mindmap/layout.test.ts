@@ -15,6 +15,10 @@ const node = (id: string, parent_id: string | null, position = 0): TMindmapNode 
   position,
   module_id: null,
   module_unavailable: false,
+  is_task: false,
+  issue: null,
+  issue_unavailable: false,
+  assignee_ids: [],
 });
 
 const COL = NODE_WIDTH + H_GAP;
@@ -115,6 +119,10 @@ describe("layoutTree with measured heights", () => {
     text: "",
     module_id: null,
     module_unavailable: false,
+    is_task: false,
+    issue: null,
+    issue_unavailable: false,
+    assignee_ids: [],
   });
 
   it("gives a tall node room, so the next one starts below it", () => {

@@ -34,6 +34,10 @@ const node = (id: string, parent_id: string | null, position = 0): TMindmapNode 
   text: id,
   module_id: null,
   module_unavailable: false,
+  is_task: false,
+  issue: null,
+  issue_unavailable: false,
+  assignee_ids: [],
 });
 
 describe("nodeKeyAction", () => {
@@ -107,5 +111,23 @@ describe("tree moves", () => {
     expect(focusAfterDelete(nodes, "b")).toBe("a");
     expect(focusAfterDelete(nodes, "a")).toBe("b");
     expect(focusAfterDelete(nodes, "a1")).toBe("a");
+  });
+});
+
+describe("Shift+T", () => {
+  it("is read by the physical key, so a Persian layout works too", () => {
+    const ctx = {
+      value: "",
+      caretStart: 0,
+      caretEnd: 0,
+      textRtl: true,
+      direction: "rtl" as const,
+      isRoot: false,
+      singleLine: true,
+    };
+    const input = { key: "،", code: "KeyT", shiftKey: true, metaKey: false, ctrlKey: false, altKey: false };
+    expect(nodeKeyAction(input, ctx)).toBe("task");
+    expect(nodeKeyAction({ ...input, ctrlKey: true }, ctx)).toBeNull();
+    expect(nodeKeyAction({ ...input, shiftKey: false }, ctx)).toBeNull();
   });
 });

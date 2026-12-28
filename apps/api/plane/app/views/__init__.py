@@ -187,6 +187,8 @@ from .mindmap import (
     MindMapLinkListEndpoint,
     MindMapLinkDetailEndpoint,
     MindMapFillFromModulesEndpoint,
+    MindMapCreateTasksEndpoint,
+    CycleMindMapsEndpoint,
 )
 
 from .api import ApiTokenEndpoint

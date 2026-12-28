@@ -11,6 +11,7 @@ export type TMenuCommand =
   | { type: "color"; color: string }
   | { type: "action"; action: TKeyAction }
   | { type: "unbind" }
+  | { type: "item"; id: "task" | "assign" | "link" }
   | { type: "slash" }
   | { type: "close" }
   | { type: "step"; step: 1 | -1 }
@@ -49,6 +50,9 @@ export function menuKeyCommand(e: {
     return color ? { type: "color", color: color.key } : null;
   }
   if (e.code === "KeyM") return { type: "unbind" };
+  if (e.code === "KeyT") return { type: "item", id: "task" };
+  if (e.code === "KeyA") return { type: "item", id: "assign" };
+  if (e.code === "KeyL") return { type: "item", id: "link" };
   const action = ACTIONS[e.code];
   return action ? { type: "action", action } : null;
 }

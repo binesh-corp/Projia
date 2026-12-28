@@ -14,6 +14,7 @@ import { getDate } from "@plane/utils";
 // components
 import ProgressChart from "@/components/core/sidebar/progress-chart";
 import { validateCycleSnapshot } from "@/components/cycles/analytics-sidebar/issue-progress";
+import { CycleMindmaps } from "@/components/cycles/cycle-mindmaps";
 import { EstimateTypeDropdown } from "@/components/cycles/dropdowns";
 // hooks
 import { useCycle } from "@/hooks/store/use-cycle";
@@ -84,6 +85,7 @@ export const SidebarChart = observer(function SidebarChart(props: ProgressChartP
             </Loader>
           )}
         </div>
+        <CycleMindmaps workspaceSlug={workspaceSlug} projectId={projectId} cycleId={cycleId} />
       </div>
     </div>
   );

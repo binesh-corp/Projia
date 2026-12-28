@@ -288,6 +288,10 @@ class TestSerialize:
             "color",
             "module_id",
             "module_unavailable",
+            "is_task",
+            "issue",
+            "issue_unavailable",
+            "assignee_ids",
         }
         assert by_text["a"]["module_id"] == module.id
         assert by_text["a"]["module_unavailable"] is False

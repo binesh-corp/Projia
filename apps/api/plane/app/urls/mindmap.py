@@ -12,6 +12,8 @@ from plane.app.views import (
     MindMapLinkListEndpoint,
     MindMapLinkDetailEndpoint,
     MindMapFillFromModulesEndpoint,
+    MindMapCreateTasksEndpoint,
+    CycleMindMapsEndpoint,
 )
 
 _BASE = "workspaces/<str:slug>/projects/<uuid:project_id>/mindmaps/"
@@ -35,5 +37,15 @@ urlpatterns = [
         _BASE + "<uuid:mindmap_id>/fill-from-modules/",
         MindMapFillFromModulesEndpoint.as_view(),
         name="project-mindmap-fill-from-modules",
+    ),
+    path(
+        _BASE + "<uuid:mindmap_id>/create-tasks/",
+        MindMapCreateTasksEndpoint.as_view(),
+        name="project-mindmap-create-tasks",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/cycles/<uuid:cycle_id>/mindmaps/",
+        CycleMindMapsEndpoint.as_view(),
+        name="project-cycle-mindmaps",
     ),
 ]

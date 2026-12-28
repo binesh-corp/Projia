@@ -8,26 +8,40 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent, PointerEvent } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
+import useSWR from "swr";
+import { Avatar } from "@makeplane/propel/components/avatar";
+import { ModuleOutline, WorkItemsOutline } from "@makeplane/propel/icons";
 import { MODULE_STATUS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
-import type { TMindmapNode } from "@plane/types";
+import type { ISearchIssueResponse, TMindmapNode } from "@plane/types";
+import { getFileURL } from "@plane/utils";
+import { ButtonAvatars } from "@/components/dropdowns/member/avatar";
+import { useMember } from "@/hooks/store/use-member";
 import { useModule } from "@/hooks/store/use-module";
+import { useProject } from "@/hooks/store/use-project";
+import { ProjectService } from "@/services/project/project.service";
 import { colorHex } from "./colors";
 import type { TKeyAction } from "./keyboard";
 import { nodeKeyAction } from "./keyboard";
 import { NODE_HEIGHT, NODE_WIDTH } from "./layout";
 import { menuKeyCommand } from "./menu-keys";
 import type { TMenuCommand } from "./menu-keys";
-import { ModulePicker } from "./module-picker";
 import { NodeMenu } from "./node-menu";
 import type { TMenuItem } from "./node-menu";
-import { applyModulePick, filterModules, findModuleTrigger } from "./module-trigger";
+import { applyModulePick, filterModules, findRefTrigger } from "./module-trigger";
 import { progressPercent } from "./progress";
+import { RefPicker } from "./ref-picker";
+import type { TRefItem } from "./ref-picker";
 
 const AFFORDANCE =
   "absolute z-10 flex size-6 items-center justify-center rounded-full border border-subtle bg-surface-1 text-14 leading-none text-secondary shadow-raised-100 transition-all duration-150 hover:scale-110 hover:border-accent-strong hover:text-accent-primary opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100 focus-visible:opacity-100";
 
-type TTrigger = { start: number; query: string };
+type TTrigger = NonNullable<ReturnType<typeof findRefTrigger>>;
+
+const projectService = new ProjectService();
+/** A second Shift+T within this time writes the letter instead of creating a task node. */
+const DOUBLE_PRESS_MS = 300;
+const MAX_PEOPLE = 8;
 
 type Props = {
   node: TMindmapNode;
@@ -35,7 +49,19 @@ type Props = {
   workspaceSlug: string;
   projectId: string;
   isRoot: boolean;
-  onEdit: (nodeId: string, data: { text?: string; module_id?: string | null; color?: string }) => Promise<void>;
+  onEdit: (
+    nodeId: string,
+    data: {
+      text?: string;
+      module_id?: string | null;
+      color?: string;
+      is_task?: boolean;
+      issue_id?: string | null;
+      assignee_ids?: string[];
+    }
+  ) => Promise<void>;
+  /** Filtered out: shown faded, so the tree keeps its shape. */
+  dimmed: boolean;
   direction: "ltr" | "rtl";
   /** A key that works on the tree rather than on the text. */
   onKeyAction: (nodeId: string, action: TKeyAction) => void;
@@ -96,17 +122,24 @@ export const NodeCard = observer(function NodeCard(props: Props) {
     onFocusedRef.current?.();
   }, [shouldFocus]);
 
-  const matches = trigger
-    ? filterModules(
-        (moduleStore.getProjectModuleDetails(projectId) ?? []).map((m) => ({ id: m.id, name: m.name })),
-        trigger.query
-      )
-    : [];
-
   const boundModule = node.module_id ? moduleStore.getModuleById(node.module_id) : null;
   const statusMeta = boundModule?.status ? MODULE_STATUS.find((s) => s.value === boundModule.status) : undefined;
   const tint = colorHex(node.color);
   const percent = progressPercent(node.module_id ? moduleStore.progressMap[node.module_id] : undefined);
+
+  const {
+    getUserDetails,
+    project: { getProjectMemberIds },
+  } = useMember();
+  const { getProjectById } = useProject();
+  const identifier = getProjectById(projectId)?.identifier ?? "";
+
+  const itemQuery = trigger?.char === "!" ? trigger.query : null;
+  const { data: issues } = useSWR<ISearchIssueResponse[]>(
+    itemQuery === null ? null : ["mindmap-work-items", workspaceSlug, projectId, itemQuery],
+    () => projectService.projectIssuesSearch(workspaceSlug, projectId, { search: itemQuery!, workspace_search: false }),
+    { keepPreviousData: true }
+  );
 
   const commitText = () => {
     if (draft !== node.text) onEdit(node.id, { text: draft }).catch(() => {});
@@ -127,17 +160,100 @@ export const NodeCard = observer(function NodeCard(props: Props) {
     }
     setDraft(e.target.value);
     setCaret(caretPos);
-    setTrigger(findModuleTrigger(e.target.value, caretPos));
+    setTrigger(findRefTrigger(e.target.value, caretPos));
     setActiveIndex(0);
   };
 
-  const pick = (moduleId: string) => {
+  /** Drops what was typed for the reference, then saves it together with the change it stands for. */
+  const pick = (change: Parameters<Props["onEdit"]>[1], fallbackText = "") => {
     if (!trigger) return;
-    const text = applyModulePick(draft, trigger, caret);
+    const text = applyModulePick(draft, trigger, caret) || fallbackText;
     setTrigger(null);
     setDraft(text);
-    onEdit(node.id, { text, module_id: moduleId }).catch(() => {});
+    onEdit(node.id, { text, ...change }).catch(() => {});
   };
+
+  const togglePerson = (userId: string) => {
+    const assigned = node.assignee_ids;
+    pick({
+      assignee_ids: assigned.includes(userId) ? assigned.filter((id) => id !== userId) : [...assigned, userId],
+    });
+  };
+
+  const refItems = (): TRefItem[] => {
+    if (!trigger) return [];
+    if (trigger.char === "@") {
+      const people = (getProjectMemberIds(projectId, false) ?? []).flatMap((id) => {
+        const user = getUserDetails(id);
+        return user ? [{ id, name: user.display_name, avatar: user.avatar_url }] : [];
+      });
+      return filterModules(people, trigger.query)
+        .slice(0, MAX_PEOPLE)
+        .map((person) => ({
+          id: person.id,
+          title: person.name,
+          group: t("mindmap.refs.people"),
+          icon: <Avatar alt={person.name} src={getFileURL(person.avatar ?? "")} />,
+          selected: node.assignee_ids.includes(person.id),
+          pick: () => togglePerson(person.id),
+        }));
+    }
+    const modules = filterModules(
+      (moduleStore.getProjectModuleDetails(projectId) ?? []).map((m) => ({ id: m.id, name: m.name })),
+      trigger.query
+    );
+    return [
+      ...(issues ?? []).map((issue) => ({
+        id: issue.id,
+        title: issue.name,
+        hint: `${issue.project__identifier}-${issue.sequence_id}`,
+        group: t("mindmap.refs.work_items"),
+        icon: <WorkItemsOutline className="size-3.5 shrink-0" />,
+        pick: () => pick({ issue_id: issue.id }, issue.name),
+      })),
+      ...modules.map((module) => ({
+        id: module.id,
+        title: module.name,
+        group: t("mindmap.refs.modules"),
+        icon: <ModuleOutline className="size-3.5 shrink-0" />,
+        pick: () => pick({ module_id: module.id }),
+      })),
+    ];
+  };
+  const matches = refItems();
+
+  /** Writes `char` where the caret is, as if typed. */
+  const writeAtCaret = (char: string) => {
+    const input = inputRef.current;
+    if (!input) return null;
+    const before = input.value.slice(0, input.selectionStart);
+    const after = input.value.slice(input.selectionEnd);
+    const at = before.length + char.length;
+    setDraft(before + char + after);
+    requestAnimationFrame(() => input.setSelectionRange(at, at));
+    return { value: before + char + after, at };
+  };
+
+  /** Starts a reference from the menu: types its character and opens the list. */
+  const startReference = (char: "!" | "@") => {
+    setMenu(null);
+    const input = inputRef.current;
+    if (!input) return;
+    const spaced = input.selectionStart > 0 && !/\s/.test(input.value[input.selectionStart - 1]) ? ` ${char}` : char;
+    const written = writeAtCaret(spaced);
+    if (!written) return;
+    setCaret(written.at);
+    setTrigger(findRefTrigger(written.value, written.at));
+    setActiveIndex(0);
+  };
+
+  const taskTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (taskTimer.current) clearTimeout(taskTimer.current);
+    },
+    []
+  );
 
   const openMenu = (point?: { x: number; y: number }) => {
     const rect = cardRef.current?.getBoundingClientRect();
@@ -177,6 +293,17 @@ export const NodeCard = observer(function NodeCard(props: Props) {
   };
 
   const bound = Boolean(node.module_id) || node.module_unavailable;
+  const linked = Boolean(node.issue) || node.issue_unavailable;
+
+  const toggleTask = () => {
+    setMenu(null);
+    onEdit(node.id, { is_task: !node.is_task }).catch(() => {});
+  };
+
+  const unlinkIssue = () => {
+    setMenu(null);
+    onEdit(node.id, { issue_id: null }).catch(() => {});
+  };
   const menuItems: TMenuItem[] = [
     { id: "child", label: t("mindmap.add_child"), keys: "C", run: () => runAction("child") },
     ...(isRoot
@@ -186,25 +313,26 @@ export const NodeCard = observer(function NodeCard(props: Props) {
           { id: "up", label: t("mindmap.menu.move_up"), keys: "U", run: () => runAction("moveUp") },
           { id: "down", label: t("mindmap.menu.move_down"), keys: "D", run: () => runAction("moveDown") },
         ]),
+    {
+      id: "task",
+      label: t(node.is_task ? "mindmap.tasks.to_note" : "mindmap.tasks.to_task"),
+      keys: "T",
+      run: toggleTask,
+    },
+    { id: "assign", label: t("mindmap.refs.assign"), keys: "A", run: () => startReference("@") },
+    linked
+      ? { id: "link", label: t("mindmap.refs.unlink"), keys: "L", run: unlinkIssue }
+      : { id: "link", label: t("mindmap.refs.link"), keys: "L", run: () => startReference("!") },
     ...(bound ? [{ id: "unbind", label: t("mindmap.unbind"), keys: "M", run: unbind }] : []),
     { id: "delete", label: t("mindmap.delete"), keys: "X", run: () => runAction("delete") },
   ];
-
-  /** Writes a real "/" where the caret is: the second slash. */
-  const writeSlash = () => {
-    const input = inputRef.current;
-    if (!input) return;
-    const at = input.selectionStart + 1;
-    setDraft(input.value.slice(0, input.selectionStart) + "/" + input.value.slice(input.selectionEnd));
-    requestAnimationFrame(() => input.setSelectionRange(at, at));
-  };
 
   const runMenuCommand = (command: TMenuCommand) => {
     if (!menu) return;
     switch (command.type) {
       case "slash":
         setMenu(null);
-        writeSlash();
+        writeAtCaret("/");
         break;
       case "close":
         setMenu(null);
@@ -220,6 +348,9 @@ export const NodeCard = observer(function NodeCard(props: Props) {
         break;
       case "unbind":
         if (bound) unbind();
+        break;
+      case "item":
+        menuItems.find((item) => item.id === command.id)?.run();
         break;
       case "action":
         // the root has no siblings to add or move among
@@ -250,7 +381,7 @@ export const NodeCard = observer(function NodeCard(props: Props) {
       }
       if (!e.shiftKey && (e.key === "Enter" || e.key === "Tab")) {
         e.preventDefault();
-        pick(matches[Math.min(activeIndex, matches.length - 1)].id);
+        matches[Math.min(activeIndex, matches.length - 1)].pick();
         return;
       }
     }
@@ -264,6 +395,7 @@ export const NodeCard = observer(function NodeCard(props: Props) {
     const action = nodeKeyAction(
       {
         key: e.key,
+        code: e.code,
         shiftKey: e.shiftKey,
         metaKey: e.metaKey,
         ctrlKey: e.ctrlKey,
@@ -282,14 +414,32 @@ export const NodeCard = observer(function NodeCard(props: Props) {
     );
     if (!action) return;
     e.preventDefault();
-    onKeyAction(node.id, action);
+    if (action !== "task") {
+      onKeyAction(node.id, action);
+      return;
+    }
+    if (e.repeat) return;
+    if (taskTimer.current) {
+      // pressed twice: the letter was meant
+      clearTimeout(taskTimer.current);
+      taskTimer.current = null;
+      writeAtCaret(e.key);
+      return;
+    }
+    taskTimer.current = setTimeout(() => {
+      taskTimer.current = null;
+      onKeyAction(node.id, "task");
+    }, DOUBLE_PRESS_MS);
   };
 
   return (
     <div
       ref={cardRef}
       data-node-id={node.id}
-      className={`group absolute flex flex-col justify-center rounded-xl border bg-surface-1 px-3 py-2 shadow-raised-100 transition-[left,top,box-shadow,border-color] duration-200 ease-out focus-within:z-10 focus-within:shadow-raised-200 ${
+      data-task={node.is_task || undefined}
+      className={`group absolute flex flex-col justify-center border bg-surface-1 px-3 py-2 shadow-raised-100 transition-[left,top,box-shadow,border-color,opacity] duration-200 ease-out focus-within:z-10 focus-within:shadow-raised-200 ${
+        node.is_task ? `rounded-sm ${node.issue ? "border-2" : "border-2 border-dashed"}` : "rounded-xl"
+      } ${props.dimmed ? "opacity-25 focus-within:opacity-100" : ""} ${
         props.deletePending
           ? "border-danger-strong ring-2 ring-danger-strong"
           : isRoot
@@ -314,21 +464,53 @@ export const NodeCard = observer(function NodeCard(props: Props) {
         openMenu({ x: e.clientX, y: e.clientY });
       }}
     >
-      <textarea
-        ref={inputRef}
-        rows={1}
-        dir="auto"
-        aria-label={t("mindmap.node_text")}
-        value={draft}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        onBlur={() => {
-          setTrigger(null);
-          setMenu(null);
-          commitText();
-        }}
-        className={`w-full resize-none overflow-hidden bg-transparent pe-4 text-13 font-medium text-primary outline-none select-text ${isRoot ? "text-center" : ""}`}
-      />
+      <div className="flex items-start gap-1.5">
+        {node.is_task && (
+          <span
+            aria-label={t("mindmap.tasks.node")}
+            title={t("mindmap.tasks.node")}
+            role="img"
+            className="mt-0.5 grid size-3.5 shrink-0 place-items-center rounded-[3px] border border-strong text-10 text-secondary"
+          >
+            {node.issue ? "✓" : ""}
+          </span>
+        )}
+        <textarea
+          ref={inputRef}
+          rows={1}
+          dir="auto"
+          aria-label={t("mindmap.node_text")}
+          value={draft}
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
+          onBlur={() => {
+            setTrigger(null);
+            setMenu(null);
+            commitText();
+          }}
+          className={`w-full resize-none overflow-hidden bg-transparent pe-4 text-13 font-medium text-primary outline-none select-text ${isRoot ? "text-center" : ""}`}
+        />
+      </div>
+      {node.issue ? (
+        <Link
+          href={`/${workspaceSlug}/browse/${identifier}-${node.issue.sequence_id}/`}
+          className="mt-1 flex items-center gap-1 text-11 text-accent-primary"
+        >
+          <span
+            className="size-2 shrink-0 rounded-full bg-layer-3"
+            style={node.issue.state_color ? { backgroundColor: node.issue.state_color } : undefined}
+          />
+          <bdi dir="ltr" className="shrink-0">{`${identifier}-${node.issue.sequence_id}`}</bdi>
+          {node.issue.name !== node.text && <span className="truncate text-tertiary">{node.issue.name}</span>}
+        </Link>
+      ) : (
+        node.issue_unavailable && <p className="truncate text-11 text-tertiary">{t("mindmap.refs.unavailable")}</p>
+      )}
+      {node.assignee_ids.length > 0 && (
+        <div className="mt-1 flex justify-end">
+          <ButtonAvatars userIds={node.assignee_ids} showTooltip={false} max={4} />
+        </div>
+      )}
       {node.module_unavailable ? (
         <p className="truncate text-11 text-tertiary">{t("mindmap.module_unavailable")}</p>
       ) : (
@@ -356,7 +538,11 @@ export const NodeCard = observer(function NodeCard(props: Props) {
       )}
       {trigger && (
         <div data-no-wheel>
-          <ModulePicker modules={matches} activeIndex={activeIndex} onPick={pick} />
+          <RefPicker
+            items={matches}
+            activeIndex={activeIndex}
+            emptyText={t(trigger.char === "@" ? "mindmap.refs.no_people" : "mindmap.refs.nothing")}
+          />
         </div>
       )}
       {/* The canvas is always dir="ltr"; children grow to the left in rtl locales, so the child button follows them. */}
