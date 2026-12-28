@@ -30,7 +30,7 @@ import type { TMenuCommand } from "./menu-keys";
 import { NodeMenu } from "./node-menu";
 import type { TMenuItem } from "./node-menu";
 import { applyModulePick, filterModules, findRefTrigger } from "./module-trigger";
-import { progressPercent } from "./progress";
+import { progressColor, progressPercent } from "./progress";
 import { RefPicker } from "./ref-picker";
 import type { TRefItem } from "./ref-picker";
 
@@ -542,10 +542,16 @@ export const NodeCard = observer(function NodeCard(props: Props) {
               {boundModule?.name}
             </Link>
             <div className="mt-0.5 flex items-center gap-1">
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-layer-1">
-                <div className="h-full bg-accent-primary" style={{ width: `${percent}%` }} />
-              </div>
-              <span className="text-10 text-tertiary">{percent}%</span>
+              <span
+                aria-hidden
+                className="size-3.5 shrink-0 rounded-full border border-subtle"
+                style={{
+                  background: `conic-gradient(${progressColor(percent)} ${percent}%, var(--background-color-layer-1) 0)`,
+                }}
+              />
+              <span className="text-10 font-medium" style={{ color: progressColor(percent) }}>
+                {percent}%
+              </span>
               {statusMeta && (
                 <span className="text-10" style={{ color: statusMeta.color }}>
                   {t(statusMeta.i18n_label)}
