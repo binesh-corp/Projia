@@ -21,6 +21,7 @@ export type TUseMindmap = {
   addNode: (parentId: string | null, text?: string) => Promise<TMindmapNode>;
   editNode: (nodeId: string, data: Parameters<MindmapService["updateNode"]>[4]) => Promise<void>;
   removeNode: (nodeId: string) => Promise<void>;
+  reorderNodes: (updates: { id: string; position: number }[]) => Promise<void>;
   addLink: (sourceId: string, targetId: string, label?: string) => Promise<TMindmapLink>;
   editLink: (linkId: string, label: string) => Promise<void>;
   removeLink: (linkId: string) => Promise<void>;
@@ -88,6 +89,30 @@ export const useMindmap = (workspaceSlug: string, projectId: string, mindmapId: 
     }
   };
 
+  /** Shows the new order at once, then saves it. */
+  const reorderNodes = async (updates: { id: string; position: number }[]): Promise<void> => {
+    const positionOf = new Map(updates.map((u) => [u.id, u.position]));
+    try {
+      await mutate(
+        (current) =>
+          current && {
+            ...current,
+            nodes: current.nodes.map((n) => ({ ...n, position: positionOf.get(n.id) ?? n.position })),
+          },
+        { revalidate: false }
+      );
+      for (const { id, position } of updates) {
+        // one at a time: each write locks the map
+        // oxlint-disable-next-line no-await-in-loop
+        await mindmapService.updateNode(workspaceSlug, projectId, mindmapId, id, { position });
+      }
+      await mutate();
+    } catch (err) {
+      await mutate();
+      handleMindmapError(err);
+    }
+  };
+
   const addLink = async (sourceId: string, targetId: string, label?: string): Promise<TMindmapLink> => {
     try {
       const link = await mindmapService.createLink(workspaceSlug, projectId, mindmapId, {
@@ -137,6 +162,7 @@ export const useMindmap = (workspaceSlug: string, projectId: string, mindmapId: 
     addNode,
     editNode,
     removeNode,
+    reorderNodes,
     addLink,
     editLink,
     removeLink,
