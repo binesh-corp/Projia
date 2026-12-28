@@ -298,7 +298,7 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspac
   },
   "my-work-items": {
     key: "my_work_items",
-    labelTranslationKey: "home.tabs.my_issues",
+    labelTranslationKey: "home.tabs.my_work",
     href: `/my-work-items/`,
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
     highlight: (pathname: string, url: string) => pathname.includes(url),

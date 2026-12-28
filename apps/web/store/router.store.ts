@@ -12,9 +12,11 @@ export interface IRouterStore {
   // observables
   query: ParsedUrlQuery;
   embeddedUserId: string | undefined;
+  embeddedProjectId: string | undefined;
   // actions
   setQuery: (query: ParsedUrlQuery) => void;
   setEmbeddedUserId: (userId: string | undefined) => void;
+  setEmbeddedProjectId: (projectId: string | undefined) => void;
   // computed
   workspaceSlug: string | undefined;
   teamspaceId: string | undefined;
@@ -37,15 +39,19 @@ export class RouterStore implements IRouterStore {
   query: ParsedUrlQuery = {};
   /** The user a profile view shows when it sits on a page whose route has no user, such as the Home My work tab. */
   embeddedUserId: string | undefined = undefined;
+  /** The project picked for a page whose route has none, such as "My work": its board then works as the project's own. */
+  embeddedProjectId: string | undefined = undefined;
 
   constructor() {
     makeObservable(this, {
       // observables
       query: observable,
       embeddedUserId: observable,
+      embeddedProjectId: observable,
       // actions
       setQuery: action.bound,
       setEmbeddedUserId: action.bound,
+      setEmbeddedProjectId: action.bound,
       //computed
       workspaceSlug: computed,
       teamspaceId: computed,
@@ -80,6 +86,12 @@ export class RouterStore implements IRouterStore {
     });
   };
 
+  setEmbeddedProjectId = (projectId: string | undefined) => {
+    runInAction(() => {
+      this.embeddedProjectId = projectId;
+    });
+  };
+
   /**
    * Returns the workspace slug from the query
    * @returns string|undefined
@@ -101,7 +113,7 @@ export class RouterStore implements IRouterStore {
    * @returns string|undefined
    */
   get projectId() {
-    return this.query?.projectId?.toString();
+    return this.query?.projectId?.toString() ?? this.embeddedProjectId;
   }
 
   /**

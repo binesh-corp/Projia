@@ -438,8 +438,21 @@ class WorkspaceUserActivityEndpoint(BaseAPIView):
 class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
     permission_classes = [WorkspaceViewerPermission]
 
+    filter_backends = (ComplexFilterBackend,)
+    filterset_class = IssueFilterSet
+
     def get(self, request, slug, user_id):
         filters = issue_filters(request.query_params, "GET")
+
+        # Rich JSON filters: restrict every metric to the matching issues.
+        issue_scope = {}
+        related_issue_scope = {}
+        if request.query_params.get("filters"):
+            matching_issue_ids = self.filter_queryset(Issue.issue_objects.filter(workspace__slug=slug)).values_list(
+                "id", flat=True
+            )
+            issue_scope = {"id__in": matching_issue_ids}
+            related_issue_scope = {"issue_id__in": matching_issue_ids}
 
         state_distribution = (
             Issue.issue_objects.filter(
@@ -448,6 +461,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
                 workspace__slug=slug,
             )
             .filter(**filters)
+            .filter(**issue_scope)
             .annotate(state_group=F("state__group"))
             .values("state_group")
             .annotate(state_count=Count("state_group"))
@@ -463,6 +477,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
                 workspace__slug=slug,
             )
             .filter(**filters)
+            .filter(**issue_scope)
             .values("priority")
             .annotate(priority_count=Count("priority"))
             .filter(priority_count__gte=1)
@@ -483,6 +498,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
                 created_by_id=user_id,
             )
             .filter(**filters)
+            .filter(**issue_scope)
             .count()
         )
 
@@ -493,6 +509,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
                 workspace__slug=slug,
             )
             .filter(**filters)
+            .filter(**issue_scope)
             .count()
         )
 
@@ -504,6 +521,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
                 workspace__slug=slug,
             )
             .filter(**filters)
+            .filter(**issue_scope)
             .count()
         )
 
@@ -515,6 +533,7 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
                 state__group="completed",
             )
             .filter(**filters)
+            .filter(**issue_scope)
             .count()
         )
 
@@ -526,26 +545,35 @@ class WorkspaceUserProfileStatsEndpoint(BaseAPIView):
                 project__archived_at__isnull=True,
             )
             .filter(**filters)
+            .filter(**related_issue_scope)
             .count()
         )
 
         # The cycle must be in the issue's project, so the membership check covers the cycle's project too.
-        upcoming_cycles = CycleIssue.objects.filter(
-            _visible_issues_q(request.user, prefix="issue__"),
-            cycle__project_id=F("issue__project_id"),
-            workspace__slug=slug,
-            cycle__start_date__gt=timezone.now(),
-            issue__assignees__in=[user_id],
-        ).values("cycle__name", "cycle__id", "cycle__project_id")
+        upcoming_cycles = (
+            CycleIssue.objects.filter(
+                _visible_issues_q(request.user, prefix="issue__"),
+                cycle__project_id=F("issue__project_id"),
+                workspace__slug=slug,
+                cycle__start_date__gt=timezone.now(),
+                issue__assignees__in=[user_id],
+            )
+            .filter(**related_issue_scope)
+            .values("cycle__name", "cycle__id", "cycle__project_id")
+        )
 
-        present_cycle = CycleIssue.objects.filter(
-            _visible_issues_q(request.user, prefix="issue__"),
-            cycle__project_id=F("issue__project_id"),
-            workspace__slug=slug,
-            cycle__start_date__lt=timezone.now(),
-            cycle__end_date__gt=timezone.now(),
-            issue__assignees__in=[user_id],
-        ).values("cycle__name", "cycle__id", "cycle__project_id")
+        present_cycle = (
+            CycleIssue.objects.filter(
+                _visible_issues_q(request.user, prefix="issue__"),
+                cycle__project_id=F("issue__project_id"),
+                workspace__slug=slug,
+                cycle__start_date__lt=timezone.now(),
+                cycle__end_date__gt=timezone.now(),
+                issue__assignees__in=[user_id],
+            )
+            .filter(**related_issue_scope)
+            .values("cycle__name", "cycle__id", "cycle__project_id")
+        )
 
         return Response(
             {

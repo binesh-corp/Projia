@@ -22,12 +22,19 @@ import { useProfileUser } from "../profile-user-context";
 
 const userService = new UserService();
 
+type Props = {
+  /** Narrows every count, with the query parameters of the work item list (`filters`, `project`). */
+  params?: Record<string, string>;
+};
+
 /** The summary of a user's work: counts, workload, distributions and recent activity. */
-export function ProfileOverviewView() {
+export function ProfileOverviewView({ params }: Props) {
   const { workspaceSlug, userId } = useProfileUser();
+  const scope = new URLSearchParams(params).toString();
   const { data: userProfile } = useSWR(
-    workspaceSlug && userId ? USER_PROFILE_DATA(workspaceSlug, userId) : null,
-    workspaceSlug && userId ? () => userService.getUserProfileData(workspaceSlug, userId) : null
+    workspaceSlug && userId ? `${USER_PROFILE_DATA(workspaceSlug, userId)}?${scope}` : null,
+    workspaceSlug && userId ? () => userService.getUserProfileData(workspaceSlug, userId, params) : null,
+    { keepPreviousData: true }
   );
 
   const stateDistribution: IUserStateDistribution[] = Object.keys(GROUP_CHOICES).map((key) => {

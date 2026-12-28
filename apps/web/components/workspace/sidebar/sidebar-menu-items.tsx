@@ -24,7 +24,7 @@ import {
 import { useTranslation } from "@plane/i18n";
 // components
 import { COMPANY_DASHBOARD_FLAG_CODE } from "@/components/company-dashboard/access";
-import { hasYourWorkMenuItem, useHomeTabsAccess, useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
+import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
 import { ANALYTICS_FLAG_CODE, isAnalyticsEntryShown } from "@/components/analytics/analytics-access";
 import { ANALYTIC_FLAG_CODE } from "@/components/analytics/overview/task-report/use-analytic-access";
 // hooks
@@ -122,7 +122,6 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
   const { t } = useTranslation();
   // router
   const { workspaceSlug } = useParams();
-  const { allowed: isHomeTabsAllowed } = useHomeTabsAccess(workspaceSlug?.toString());
   const { allowed: isCompanyDashboardAllowed } = useWorkspaceFeatureAccess(
     workspaceSlug?.toString(),
     COMPANY_DASHBOARD_FLAG_CODE
@@ -143,8 +142,8 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
   // Filter static navigation items based on personal preferences
   const filteredStaticNavigationItems = useMemo(() => {
     const items = [...WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS_LINKS];
-    // My work items sit directly under Home, and come with the Home tabs.
-    if (isHomeTabsAllowed === true && WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["my-work-items"]) {
+    // "My work" sits directly under Home.
+    if (WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["my-work-items"]) {
       items.splice(1, 0, WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["my-work-items"]);
     }
     const personalItems: Array<(typeof items)[0] & { sort_order: number }> = [];
@@ -155,16 +154,6 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
       personalItems.push({
         ...stickiesItem,
         sort_order: personalPreferences.items.stickies.sort_order,
-      });
-    }
-    if (
-      personalPreferences.items.your_work?.enabled &&
-      hasYourWorkMenuItem(isHomeTabsAllowed) &&
-      WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["your-work"]
-    ) {
-      personalItems.push({
-        ...WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["your-work"],
-        sort_order: personalPreferences.items.your_work.sort_order,
       });
     }
     if (personalPreferences.items.drafts?.enabled && WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["drafts"]) {
@@ -187,7 +176,7 @@ export const SidebarMenuItems = observer(function SidebarMenuItems(props: TSideb
       WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["settings"]
     );
     return merged;
-  }, [personalPreferences, isHomeTabsAllowed]);
+  }, [personalPreferences]);
 
   // the dashboard link waits for the workspace's flags
   const pinnedWorkspaceItems = WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS.filter(

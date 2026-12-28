@@ -7,17 +7,16 @@
 import { useTranslation } from "@plane/i18n";
 // components
 import { PageHead } from "@/components/core/page-title";
-import { HomeMyIssues } from "@/components/home/home-my-issues";
+import { MyWorkRoot } from "@/components/my-work/root";
 
-/** The work items assigned to the current user: what the "My work items" tab of the Home page held. */
 export default function MyWorkItemsPage() {
   const { t } = useTranslation();
 
   return (
     <>
-      <PageHead title={t("home.tabs.my_issues")} />
+      <PageHead title={t("home.tabs.my_work")} />
       <div className="relative h-full w-full overflow-hidden">
-        <HomeMyIssues />
+        <MyWorkRoot />
       </div>
     </>
   );
