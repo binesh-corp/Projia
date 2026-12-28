@@ -9,7 +9,7 @@ import * as React from "react";
 export type ModuleDeliveredIconProps = React.ComponentPropsWithoutRef<"svg">;
 
 /** A closed parcel with a tick: finished and handed over. */
-export function ModuleDeliveredIcon({ width = "20", height = "20", className }: ModuleDeliveredIconProps) {
+export function ModuleDeliveredIcon({ width = "20", height = "20", className, color }: ModuleDeliveredIconProps) {
   return (
     <svg
       width={width}
@@ -17,7 +17,8 @@ export function ModuleDeliveredIcon({ width = "20", height = "20", className }: 
       className={className}
       viewBox="0 0 16 16"
       fill="none"
-      stroke="#0d9488"
+      color={color}
+      stroke="currentColor"
       strokeWidth="1.4"
       strokeLinecap="round"
       strokeLinejoin="round"

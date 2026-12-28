@@ -22,10 +22,10 @@ export const MODULE_STATUS_COLORS: {
   [key in TModuleStatus]: string;
 } = {
   backlog: "#a3a3a2",
-  planned: "#3f76ff",
+  planned: "#8b5cf6",
   paused: "#525252",
   completed: "#16a34a",
-  delivered: "#0d9488",
+  delivered: "#2563eb",
   cancelled: "#ef4444",
   "in-progress": "#f39e1f",
 };

@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   PRIORITY_CHART_COLORS,
   STATE_GROUP_CHART_COLORS,
+  STATUS_CHART_COLORS,
   clampPercent,
   donutArcs,
   groupModulesByLevel,
@@ -93,5 +94,11 @@ describe("work item chart colours", () => {
     for (const priority of ["urgent", "high", "medium", "low", "none"]) {
       expect(PRIORITY_CHART_COLORS[priority], priority).toMatch(/^#/);
     }
+  });
+});
+
+describe("work item state chart colours", () => {
+  it("draws unstarted in the purple of a planned module", () => {
+    expect(STATE_GROUP_CHART_COLORS.unstarted).toBe(STATUS_CHART_COLORS.planned);
   });
 });

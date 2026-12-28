@@ -88,7 +88,7 @@ def create_states(workspace, project, user_id):
             "group": "backlog",
             "default": True,
         },
-        {"name": "Todo", "color": "#3A3A3A", "sequence": 25000, "group": "unstarted"},
+        {"name": "Todo", "color": "#8b5cf6", "sequence": 25000, "group": "unstarted"},
         {
             "name": "In Progress",
             "color": "#F59E0B",
