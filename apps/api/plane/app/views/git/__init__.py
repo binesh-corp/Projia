@@ -633,7 +633,7 @@ class GitCreateBranchEndpoint(BaseAPIView):
         branch, _ = GitBranch.objects.update_or_create(
             repository=repository,
             name=name,
-            defaults={"is_default": False, "url": f"{repository.url}/tree/{name}" if repository.url else ""},
+            defaults={"is_default": False, "url": provider.branch_url(repository.url, name)},
         )
         links = link_work_items(
             workspace_id=repository.workspace_id,

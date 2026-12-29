@@ -82,6 +82,7 @@ class GitHubProvider(BaseGitProvider):
             "POST",
             f"/app/installations/{self.connection.installation_id}/access_tokens",
             headers={"Authorization": f"Bearer {assertion}", "Accept": "application/vnd.github+json"},
+            auth=False,
         )
         token = response.get("token", "")
         if not token:
@@ -292,7 +293,7 @@ class GitHubProvider(BaseGitProvider):
                 "name": item.get("name") or "",
                 "head_sha": (item.get("commit") or {}).get("sha") or "",
                 "is_default": item.get("name") == repo.get("default_branch"),
-                "url": f"{self.web_host}/{repo['full_name']}/tree/{self.q(item.get('name') or '')}",
+                "url": self.branch_url(f"{self.web_host}/{repo['full_name']}", item.get("name") or ""),
             }
             for item in items
         ]

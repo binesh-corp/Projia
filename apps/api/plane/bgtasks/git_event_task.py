@@ -241,7 +241,7 @@ def _handle_push(event: GitEvent, repository, provider, payload: dict):
                 defaults={
                     "head_sha": data.get("after") or "",
                     "is_default": branch_name == repository.default_branch,
-                    "url": f"{repository.url}/tree/{branch_name}" if repository.url else "",
+                    "url": provider.branch_url(repository.url, branch_name),
                 },
             )
     links = []
@@ -253,7 +253,7 @@ def _handle_push(event: GitEvent, repository, provider, payload: dict):
                 kind="branch",
                 external_id=branch_name,
                 title=branch_name,
-                url=f"{repository.url}/tree/{branch_name}" if repository.url else "",
+                url=provider.branch_url(repository.url, branch_name),
                 state="open",
                 texts=[branch_name],
                 branch_name=branch_name,

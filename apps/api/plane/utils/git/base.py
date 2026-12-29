@@ -99,6 +99,7 @@ class BaseGitProvider:
     default_host: str = ""
     CAPABILITIES: Dict[str, bool] = {}
     WEBHOOK_EVENTS: List[str] = []
+    BRANCH_TREE_PATH: str = "/tree/"
 
     def __init__(self, connection):
         self.connection = connection
@@ -125,6 +126,12 @@ class BaseGitProvider:
     def auth_params(self) -> Dict[str, str]:
         return {}
 
+    def branch_url(self, repo_url: str, name: str) -> str:
+        """Web URL of branch ``name`` in the repository at ``repo_url``."""
+        if not repo_url:
+            return ""
+        return f"{repo_url.rstrip('/')}{self.BRANCH_TREE_PATH}{quote(name, safe='/')}"
+
     # -- HTTP -----------------------------------------------------------
     def request(
         self,
@@ -136,6 +143,7 @@ class BaseGitProvider:
         headers: Optional[dict] = None,
         raw: bool = False,
         absolute: bool = False,
+        auth: bool = True,
     ):
         url = path if absolute else f"{self.host}{path}"
         all_params = dict(self.auth_params())
@@ -149,7 +157,8 @@ class BaseGitProvider:
             "Accept": "application/json",
             "User-Agent": "Projia-Git-Integration",
         }
-        request_headers.update(self.auth_headers())
+        if auth:
+            request_headers.update(self.auth_headers())
         if headers:
             request_headers.update(headers)
 
@@ -165,17 +174,21 @@ class BaseGitProvider:
             allowed_hosts=allowed_hosts,
         )
         status_code = response.status_code
-        if status_code in (401, 403):
-            raise ProviderAuthError(f"Provider authorization failed ({status_code})", status_code=status_code)
-        if status_code == 404:
-            raise ProviderNotFound("Provider resource not found", status_code=status_code)
-        if status_code == 429 or (status_code == 403 and header(response.headers, "X-RateLimit-Remaining") == "0"):
-            retry_after = header(response.headers, "Retry-After")
+        retry_after = header(response.headers, "Retry-After")
+        rate_limited = status_code == 429 or (
+            status_code == 403
+            and (header(response.headers, "X-RateLimit-Remaining") == "0" or bool(retry_after))
+        )
+        if rate_limited:
             try:
                 retry_after_int = int(float(retry_after)) if retry_after else None
             except ValueError:
                 retry_after_int = None
             raise ProviderRateLimited("Provider rate limit reached", status_code=429, retry_after=retry_after_int)
+        if status_code in (401, 403):
+            raise ProviderAuthError(f"Provider authorization failed ({status_code})", status_code=status_code)
+        if status_code == 404:
+            raise ProviderNotFound("Provider resource not found", status_code=status_code)
         if status_code >= 400:
             raise ProviderError(f"Provider request failed ({status_code})", status_code=status_code)
         if raw:

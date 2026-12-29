@@ -40,6 +40,7 @@ PIPELINE_STATUS_MAP = {
 class GiteaProvider(BaseGitProvider):
     provider = "gitea"
     default_host = "https://gitea.com"
+    BRANCH_TREE_PATH = "/src/branch/"
     CAPABILITIES = {
         "branches": True,
         "commits": True,
@@ -260,7 +261,7 @@ class GiteaProvider(BaseGitProvider):
                 "name": item.get("name") or "",
                 "head_sha": (item.get("commit") or {}).get("id") or "",
                 "is_default": item.get("name") == repo.get("default_branch"),
-                "url": f"{repo.get('url') or self.host}/src/branch/{self.q(item.get('name') or '')}",
+                "url": self.branch_url(repo.get("url") or self.host, item.get("name") or ""),
             }
             for item in items
         ]
