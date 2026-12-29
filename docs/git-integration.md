@@ -89,8 +89,8 @@ Secretها در دیتابیس رمزنگاری‌شده‌اند؛ `SECRET_KEY`
 
 ### GitHub
 
-1. Admin در `POST /api/workspaces/<slug>/git/connections/` با `provider=github`، `name`، `auth_type=token` (یا `github_app` با `app_id`، `app_private_key`، `installation_id`) و `access_token` اتصال را بسازد. `webhook_secret` و `webhook_url` یک‌بار در پاسخ برمی‌گردد.
-2. مخزن را با `POST .../projects/<project_id>/git/repositories/` (‏`connection_id`، `full_name`، `install_webhook=true`) وصل کنید. اگر خودکار ممکن نبود، در تنظیمات GitHub Webhook با همان URL و Secret و رویدادهای `push, pull_request, pull_request_review, workflow_run, check_run` بسازید.
+1. Admin در تنظیمات Workspace ← Git (یا با `POST /api/workspaces/<slug>/git/connections/`) با `provider=github`، `name`، `auth_type=token` (یا `github_app` با `app_id`، `app_private_key`، `installation_id`) و `access_token` اتصال را بسازد. `webhook_secret` و `webhook_url` یک‌بار در پاسخ برمی‌گردد.
+2. مخزن را در تنظیمات پروژه ← Git (یا با `POST .../projects/<project_id>/git/repositories/`) وصل کنید. اگر خودکار ممکن نبود، در تنظیمات GitHub Webhook با همان URL و Secret و رویدادهای `push, pull_request, pull_request_review, workflow_run, check_run` بسازید.
 3. برای GitHub App، در نصب App دسترسی‌های `contents:read` (و برای نوشتن `contents:write`, `pull_requests:write`, `metadata:read`) بدهید.
 
 ### GitLab
@@ -115,12 +115,37 @@ Secretها در دیتابیس رمزنگاری‌شده‌اند؛ `SECRET_KEY`
 
 ## Automation
 
-قواعد در `GitAutomationRule` هستند و **پیش‌فرض خاموش‌اند**. هر قاعده `trigger` (مثل `pull_request.merged` یا الگوی پیشوندی `pull_request.*`)، `conditions` (مثل `target_branch`) و `action_type=set_state` با `action_config.state_id` دارد. قاعده فقط وقتی تسک را تغییر می‌دهد که وضعیت فعلی با وضعیت مقصد فرق داشته باشد؛ هر تغییر در `GitAuditLog` ثبت می‌شود و چون محرک فقط رویداد Git است، حلقه ایجاد نمی‌شود. قواعد مربوط به PRهای هم‌زمان به لینک همان PR اعمال می‌شوند و PR نامرتبط (بدون شناسه تسک) تغییری ایجاد نمی‌کند.
+قواعد در `GitAutomationRule` هستند و **پیش‌فرض خاموش‌اند**. هر قاعده یک `trigger`، شرط اختیاری (`target_branch` یا `source_branch`) و `action_type=set_state` با `action_config.state_id` دارد. ۹ محرک وجود دارد:
+
+| Trigger                    | کِی اجرا می‌شود                                                     |
+| -------------------------- | ------------------------------------------------------------------- |
+| `pull_request.opened`      | PR/MR باز شد (رویداد دیررسیده برای PR بسته‌شده نادیده گرفته می‌شود) |
+| `pull_request.reopened`    | PR/MR دوباره باز شد                                                 |
+| `pull_request.merged`      | PR/MR مرج شد                                                        |
+| `pull_request.closed`      | PR/MR بدون مرج بسته شد                                              |
+| `review.approved`          | Review تأیید شد                                                     |
+| `review.changes_requested` | Review درخواست تغییر داد                                            |
+| `pipeline.success`         | Pipeline کامل و موفق شد (موفقیت یک `check_run` تنها کافی نیست)      |
+| `pipeline.failed`          | Pipeline یا Check شکست خورد                                         |
+| `branch.created`           | شاخه‌ای ساخته شد                                                    |
+
+تغییر وضعیت مثل تغییر دستی ثبت می‌شود (تاریخچه تسک و Webhook). اگر تسک مسدود باشد یا زیرتسک باز داشته باشد، جابه‌جا نمی‌شود و دلیل آن در `GitAuditLog` می‌آید. PR بدون شناسه تسک تغییری ایجاد نمی‌کند.
 
 ## UI
 
-- کامپوننت `GitDevelopmentPanel` در صفحه تسک (زیر توضیحات) شاخه‌ها، کامیت‌ها، PR/MR، Review و Pipelineهای لینک‌شده را نشان می‌دهد؛ نام شاخه و دستور Git قابل کپی است و لینک مستقیم به Provider دارد.
-- صفحه تنظیمات اتصال‌ها هنوز UI اختصاصی ندارد و از APIهای بالا استفاده می‌شود (در بخش «محدودیت‌ها» آمده).
+همه صفحه‌ها وقتی پرچم `git_integration` برای Workspace خاموش است پنهان‌اند. متن‌ها در همه زبان‌ها ترجمه شده‌اند.
+
+| صفحه                                 | دسترسی                                 | کارها                                                                                                       |
+| ------------------------------------ | -------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| تنظیمات Workspace ← Git              | Admin فضای کاری                        | افزودن و ویرایش اتصال، بررسی اتصال (وضعیت و آخرین خطا)، تعویض Secret، قطع اتصال، نمایش یک‌باره URL و Secret |
+| تنظیمات پروژه ← Git                  | اتصال مخزن: Admin فضای کاریِ عضو پروژه | وصل و حذف مخزن، همگام‌سازی دستی، راهنمای نصب دستی Webhook                                                   |
+| تنظیمات پروژه ← Git (قانون‌ها)       | Admin پروژه                            | افزودن، ویرایش، روشن و خاموش کردن و حذف قانون خودکارسازی                                                    |
+| پنل «توسعه» در صفحه تسک و نمای کناری | عضو پروژه (مهمان نه)                   | شاخه، کامیت، PR/MR، Review و Pipeline؛ کپی نام شاخه و دستور Git؛ افزودن پیوند دستی                          |
+| دیالوگ‌های همان پنل                  | Admin پروژه                            | ساخت شاخه، باز کردن PR/MR، حذف پیوند دستی. تسک بایگانی‌شده فقط خواندنی است                                  |
+
+## جدول‌های حذف‌شده
+
+یکپارچه‌سازی قدیمی GitHub و Slack حذف شد. مهاجرت `0184_remove_old_integrations` این ۷ جدول را **همراه داده‌هایشان** پاک می‌کند: `integrations`، `workspace_integrations`، `github_repositories`، `github_repository_syncs`، `github_issue_syncs`، `github_comment_syncs`، `slack_project_syncs`. پیش از استقرار، روی staging و production بررسی کنید که ردیفی در آن‌ها نباشد.
 
 ## ADR
 
@@ -131,24 +156,31 @@ Secretها در دیتابیس رمزنگاری‌شده‌اند؛ `SECRET_KEY`
 
 ## محدودیت‌ها و ریسک‌ها
 
-- به‌روزرسانی زنده (push) به UI پیاده نشده؛ پنل هنگام باز شدن صفحه/تغییر تسک از API می‌خواند. برای Realtime می‌توان از Webhook/Live موجود استفاده کرد.
-- UI مدیریت اتصال، انتخاب مخزن و قواعد Automation ساخته نشده؛ API آن آماده است.
+- به‌روزرسانی زنده (push) به UI پیاده نشده؛ پنل هنگام باز شدن صفحه و بعد از هر عملیات از API می‌خواند.
 - Review در GitLab از طریق Approval/Note لینک نمی‌شود.
 - Deployments، Tags و Releases در مدل/UI فعلی نیستند (فقط در Capability Matrix به‌عنوان قابلیت Provider ثبت شده‌اند).
-- تست واقعی با Providerهای واقعی انجام نشده؛ تست‌ها با Fixture و Mock نوشته شده‌اند.
-- تسک‌های دوره‌ای Git در `plane/celery.py` ثبت شده‌اند؛ پس از استقرار، Beat و Worker باید یک‌بار ری‌استارت شوند تا زمان‌بندی و تسک‌های جدید بارگذاری شوند.
+- پیام خطای Provider (مثل `Provider unreachable`) ترجمه نمی‌شود و همان متن انگلیسی API نمایش داده می‌شود.
+- اتصال تازه تا پیش از «بررسی اتصال» یا اولین استفاده، «فعال» نشان داده می‌شود.
+- تست واقعی با حساب‌های GitHub، GitLab و Gitea انجام نشده (نیاز به توکن و URL عمومی Webhook دارد)؛ تست‌ها با Fixture و Mock‌اند.
+- تسک‌های دوره‌ای Git در `plane/celery.py` ثبت شده‌اند؛ پس از استقرار، Beat و Worker باید یک‌بار ری‌استارت شوند.
 
 ## چنج‌لیست
 
 **افزوده‌شده**
 
-- مدل‌ها و مهاجرت `0183_git_integration` (دیتابیس `db`)
-- لایه Providerها در `apps/api/plane/utils/git/` (GitHub، GitLab، Gitea)
-- پردازش رویداد و همگام‌سازی در `apps/api/plane/bgtasks/git_event_task.py` و `git_sync_task.py`
-- APIها، سریالایزرها و URLها در `apps/api/plane/app/views/git/`، `serializers/git.py`، `urls/git.py`
-- پرچم فیچر `git_integration` در `entitlements.py` و مهاجرت `billing/0070_register_git_integration_flag.py`
-- تنظیم `GIT_ALLOWED_HOSTS` در `settings/common.py`
-- سرویس `apps/web/services/git.service.ts` و کامپوننت `development-panel.tsx` در صفحه تسک
-- تست‌های `tests/unit/git/test_git_providers.py` و `tests/contract/app/test_git_integration_app.py`
+- مدل‌ها و مهاجرت `0183_git_integration`، لایه Providerها در `apps/api/plane/utils/git/`، پردازش رویداد و همگام‌سازی در `bgtasks/git_event_task.py` و `git_sync_task.py`
+- APIها در `app/views/git/`، پرچم فیچر `git_integration` (مهاجرت `billing/0070`)، تنظیم `GIT_ALLOWED_HOSTS`
+- صفحه تنظیمات Git در Workspace و پروژه، `GitService` و پنل «توسعه» با دیالوگ‌های پیوند، شاخه و PR/MR (`apps/web/components/git/`)
 
-**خواستهٔ PO (فارسی ساده):** مدیران پروژه بتوانند GitHub، GitLab و Gitea را وصل کنند و روی هر تسک ببینند چه شاخه، کامیت و Pull Requestی به آن وصل است، بدون این‌که کد پروژه clone یا روی سرور ذخیره شود. کار باید روی همان Workerها و سرویس‌های فعلی Projia اجرا شود و وضعیت تسک فقط با قاعده‌ای که مدیر فعال کند عوض شود.
+**تغییر و اصلاح‌شده**
+
+- احراز هویت GitHub App، تشخیص Rate Limit، پیوند شاخه‌ها و اتصال دوباره مخزن
+- رویدادهای تکراری یا دیررسیده، بازیابی رویدادها و نمایش خطای توکن روی اتصال
+- هر ۹ محرک خودکارسازی، همراه تاریخچه تسک
+- در UI: خطای بارگذاری دیگر «مخزنی پیدا نشد» یا «در حال بارگذاری» نشان نمی‌دهد؛ نام شاخه و مخزن در فارسی و عربی با رقم لاتین می‌ماند
+
+**حذف‌شده**
+
+- یکپارچه‌سازی قدیمی GitHub و Slack (کد وب، مدل‌ها و ۷ جدول)
+
+**خواستهٔ PO (فارسی ساده):** تیم باید بتونه از خود Projia گیت رو وصل کنه، مخزن پروژه رو انتخاب کنه و روی هر تسک ببینه کدش کجای کاره، بدون اینکه با API سروکله بزنه. یکپارچه‌سازی قدیمی هم حذف شد که دو تا مسیر موازی نداشته باشیم.
