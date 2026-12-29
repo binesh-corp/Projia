@@ -97,14 +97,16 @@ export const RuleList = observer(function RuleList(props: Props) {
                   <span>{t(`git_integration.triggers.${rule.trigger}`)}</span>
                   <span aria-hidden>·</span>
                   {rule.repository_id ? (
-                    <bdi>{repository?.full_name ?? t("git_integration.project.rules.repository_missing")}</bdi>
+                    <bdi data-latin-digits={repository ? true : undefined}>
+                      {repository?.full_name ?? t("git_integration.project.rules.repository_missing")}
+                    </bdi>
                   ) : (
                     <span>{t("git_integration.project.rules.any_repository")}</span>
                   )}
                   {targetBranch && (
                     <>
                       <span aria-hidden>·</span>
-                      <bdi>{targetBranch}</bdi>
+                      <bdi data-latin-digits>{targetBranch}</bdi>
                     </>
                   )}
                 </p>

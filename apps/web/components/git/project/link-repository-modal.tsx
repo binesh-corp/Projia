@@ -216,7 +216,13 @@ function LinkRepositoryForm(props: FormProps & { isSavingRef: RefObject<boolean>
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                 />
-                <ul className="max-h-48 overflow-y-auto rounded-md border border-subtle">
+                <ul
+                  className={cn(
+                    "max-h-48 overflow-y-auto rounded-md border border-subtle",
+                    // a failed load is not "no repositories found"; the error below says why
+                    listError && repositories.length === 0 && "hidden"
+                  )}
+                >
                   {repositories.map((repo) => {
                     const isLinked = linkedHere.has(repo.external_id);
                     const isSelected = selected?.external_id === repo.external_id;

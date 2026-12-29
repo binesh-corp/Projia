@@ -47,6 +47,8 @@ export function GitLinkRow({ link, onDelete }: Props) {
             className="truncate text-primary hover:underline"
             title={link.title || link.external_id}
             dir="auto"
+            // a branch name is an identifier, so it keeps Latin digits in Persian and Arabic
+            data-latin-digits={!link.title || link.title === link.branch_name ? true : undefined}
           >
             {link.title || link.branch_name || link.external_id}
           </a>
@@ -57,9 +59,14 @@ export function GitLinkRow({ link, onDelete }: Props) {
           )}
         </div>
         <div className="flex flex-wrap items-center gap-1.5 text-body-xs-regular text-tertiary">
-          <bdi>{link.repository_full_name}</bdi>
-          {link.branch_name && <span dir="ltr">{link.branch_name}</span>}
-          {link.target_branch && <span dir="ltr">→ {link.target_branch}</span>}
+          <bdi data-latin-digits>{link.repository_full_name}</bdi>
+          {(link.branch_name || link.target_branch) && (
+            // one left-to-right run, so the arrow points at the target in right-to-left pages too
+            <span dir="ltr" data-latin-digits>
+              {link.branch_name}
+              {link.target_branch && ` → ${link.target_branch}`}
+            </span>
+          )}
           {link.source === "manual" && <span>{t("git_integration.panel.manual")}</span>}
         </div>
       </div>

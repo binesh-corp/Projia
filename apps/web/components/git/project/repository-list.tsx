@@ -89,6 +89,7 @@ export function RepositoryList(props: Props) {
                     rel="noreferrer noopener"
                     className="truncate text-body-sm-medium text-primary hover:underline"
                     dir="ltr"
+                    data-latin-digits
                   >
                     {repository.full_name}
                   </a>

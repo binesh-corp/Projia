@@ -65,7 +65,8 @@ function CreatePullRequestForm(props: FormProps & { isSavingRef: RefObject<boole
   const source = selectedSource ?? linked?.branch_name ?? null;
   const canSubmit = !!source && source !== target && !!title.trim();
   const branchPlaceholder = t(
-    branches ? "git_integration.panel.select_branch" : "git_integration.project.link.loading"
+    // after a failed load the error below is shown, so the field must not keep saying it is loading
+    branches || branchesError ? "git_integration.panel.select_branch" : "git_integration.project.link.loading"
   );
 
   return (
