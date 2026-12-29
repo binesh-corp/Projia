@@ -4,8 +4,6 @@
 
 """Unit tests for provider bug fixes: GitHub App token recursion, rate-limit detection and branch URLs."""
 
-import time
-
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -121,3 +119,33 @@ def test_branch_url_per_provider():
         "https://gitea.example/o/r/src/branch/feature/P-1%20x"
     )
     assert GitHubProvider(FakeConnection("github")).branch_url("", name) == ""
+
+
+def test_transport_error_becomes_provider_error_without_url(monkeypatch):
+    import requests
+
+    from plane.utils.git.base import ProviderError
+
+    def unreachable(method, url, **kwargs):
+        raise requests.ConnectionError(f"failed to reach {url}")
+
+    monkeypatch.setattr("plane.utils.git.base.pinned_fetch", unreachable)
+    provider = GitHubProvider(FakeConnection("github"))
+    with pytest.raises(ProviderError) as info:
+        provider.request("GET", "/repos/acme/app?token=secret")
+    assert "ConnectionError" in str(info.value)
+    assert "token=secret" not in str(info.value)
+    assert "api.github.com" not in str(info.value)
+
+
+def test_rejected_url_becomes_provider_error(monkeypatch):
+    from plane.utils.git.base import ProviderError
+
+    def blocked(method, url, **kwargs):
+        raise ValueError(f"host resolves to a blocked address: {url}")
+
+    monkeypatch.setattr("plane.utils.git.base.pinned_fetch", blocked)
+    provider = GitHubProvider(FakeConnection("github"))
+    with pytest.raises(ProviderError) as info:
+        provider.request("GET", "/user")
+    assert "not allowed" in str(info.value)

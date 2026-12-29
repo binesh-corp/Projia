@@ -291,3 +291,82 @@ def test_create_branch_rejects_work_item_outside_project(session_client, workspa
     )
     assert response.status_code == status.HTTP_400_BAD_REQUEST
     assert github["create_branch"] == []
+
+
+@pytest.mark.django_db
+def test_unlink_last_project_succeeds_when_provider_is_unreachable(
+    session_client, workspace, create_user, feature_on, monkeypatch
+):
+    import requests
+
+    connection, repository, mapping, work_item, project = _setup(workspace, create_user)
+    repository.webhook_id = "555"
+    repository.save(update_fields=["webhook_id"])
+
+    def unreachable(method, url, **kwargs):
+        raise requests.ConnectionError("connection refused")
+
+    # Real delete_webhook runs here, so the transport error travels through BaseGitProvider.request.
+    monkeypatch.setattr("plane.utils.git.base.pinned_fetch", unreachable)
+    removed = session_client.delete(f"{_repos_url(workspace, project)}{mapping.id}/")
+    assert removed.status_code == status.HTTP_204_NO_CONTENT
+    assert not GitRepository.objects.filter(id=repository.id).exists()
+
+
+@pytest.mark.django_db
+def test_create_pull_request_links_work_item_without_identifier(
+    session_client, workspace, create_user, feature_on, github, monkeypatch
+):
+    connection, repository, mapping, work_item, project = _setup(workspace, create_user)
+
+    def create_pull_request(self, repo, source_branch, target_branch, title, body="", draft=False):
+        return {
+            "external_id": "77",
+            "number": 9,
+            "title": title,
+            "body": body,
+            "state": "open",
+            "is_draft": draft,
+            "source_branch": source_branch,
+            "target_branch": target_branch,
+            "url": "https://github.com/acme/app/pull/9",
+        }
+
+    monkeypatch.setattr(GitHubProvider, "create_pull_request", create_pull_request)
+    response = session_client.post(
+        f"/api/workspaces/{workspace.slug}/projects/{project.id}/git/pull-requests/",
+        {
+            "repository_id": str(repository.id),
+            "source_branch": "login-hotfix",
+            "target_branch": "main",
+            "title": "Login hotfix",
+            "work_item_id": str(work_item.id),
+        },
+        format="json",
+    )
+    assert response.status_code == status.HTTP_201_CREATED, response.data
+    assert GitWorkItemLink.objects.filter(work_item=work_item, kind="pull_request", external_id="77").exists()
+
+
+@pytest.mark.django_db
+def test_create_pull_request_rejects_work_item_outside_project(
+    session_client, workspace, create_user, feature_on, github, monkeypatch
+):
+    connection, repository, mapping, work_item, project = _setup(workspace, create_user)
+    other = _project(workspace, create_user, "Q")
+    other_item = _work_item(other, workspace, 3)
+    calls = []
+    monkeypatch.setattr(GitHubProvider, "create_pull_request", lambda *a, **k: calls.append(a) or {})
+
+    response = session_client.post(
+        f"/api/workspaces/{workspace.slug}/projects/{project.id}/git/pull-requests/",
+        {
+            "repository_id": str(repository.id),
+            "source_branch": "login-hotfix",
+            "title": "Login hotfix",
+            "work_item_id": str(other_item.id),
+        },
+        format="json",
+    )
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert calls == []

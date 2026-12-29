@@ -12,6 +12,9 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote, urlencode
 
+# Third party imports
+import requests
+
 # Django imports
 from django.conf import settings
 
@@ -165,19 +168,25 @@ class BaseGitProvider:
         allowed_hosts = list(getattr(settings, "GIT_ALLOWED_HOSTS", []) or []) + list(
             getattr(settings, "WEBHOOK_ALLOWED_HOSTS", []) or []
         )
-        response = pinned_fetch(
-            method.upper(),
-            url,
-            headers=request_headers,
-            timeout=20,
-            json=json,
-            allowed_hosts=allowed_hosts,
-        )
+        try:
+            response = pinned_fetch(
+                method.upper(),
+                url,
+                headers=request_headers,
+                timeout=20,
+                json=json,
+                allowed_hosts=allowed_hosts,
+            )
+        except requests.RequestException as exc:
+            # Transport failure (timeout, refused, DNS). Keep the URL and query out of the message.
+            raise ProviderError(f"Provider unreachable ({type(exc).__name__})") from None
+        except ValueError:
+            # The URL was rejected by the SSRF guard or is malformed. Do not echo the host either.
+            raise ProviderError("Provider URL is not allowed") from None
         status_code = response.status_code
         retry_after = header(response.headers, "Retry-After")
         rate_limited = status_code == 429 or (
-            status_code == 403
-            and (header(response.headers, "X-RateLimit-Remaining") == "0" or bool(retry_after))
+            status_code == 403 and (header(response.headers, "X-RateLimit-Remaining") == "0" or bool(retry_after))
         )
         if rate_limited:
             try:
