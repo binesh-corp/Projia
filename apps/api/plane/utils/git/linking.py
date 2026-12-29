@@ -63,8 +63,13 @@ def link_work_items(
     target_branch: str = "",
     source: str = "auto",
     metadata: dict = None,
+    work_item: Issue = None,
 ) -> List[GitWorkItemLink]:
     """Create or refresh links between work items and a git object.
+
+    ``work_item`` is an explicit target (for example the task a branch was created
+    from); it is linked even when its identifier is missing from the texts, as long
+    as its project is mapped to the repository.
 
     Idempotent: the unique constraint on (work_item, repository, kind,
     external_id) keeps repeated webhook deliveries from duplicating links.
@@ -80,31 +85,46 @@ def link_work_items(
         ).select_related("project")
     )
     identifiers = {mapping.project.identifier: mapping.project for mapping in mappings}
+    mapped_project_ids = {mapping.project_id for mapping in mappings}
     refs = extract_work_item_refs(texts, identifiers.keys())
-    if not refs:
-        return []
 
-    links = []
+    targets = []
     for identifier, number in refs:
         project = identifiers.get(identifier)
         if project is None:
             continue
-        work_item = Issue.objects.filter(
+        found = Issue.objects.filter(
             workspace_id=workspace_id,
             project=project,
             sequence_id=number,
             deleted_at__isnull=True,
         ).first()
-        if work_item is None:
+        if found is not None:
+            targets.append(found)
+    if (
+        work_item is not None
+        and work_item.workspace_id == workspace_id
+        and work_item.project_id in mapped_project_ids
+        and work_item.deleted_at is None
+    ):
+        targets.append(work_item)
+    if not targets:
+        return []
+
+    links = []
+    linked_ids = set()
+    for target in targets:
+        if target.id in linked_ids:
             continue
+        linked_ids.add(target.id)
         link, created = GitWorkItemLink.objects.update_or_create(
-            work_item=work_item,
+            work_item=target,
             repository=repository,
             kind=kind,
             external_id=external_id,
             defaults={
                 "workspace_id": workspace_id,
-                "project": project,
+                "project_id": target.project_id,
                 "title": title or "",
                 "url": url or "",
                 "state": state or "",

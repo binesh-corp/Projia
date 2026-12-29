@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 
 # Django imports
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
@@ -52,6 +53,7 @@ from plane.db.models import (
     Project,
     State,
     Workspace,
+    WorkspaceMember,
 )
 from plane.utils.git import get_provider
 from plane.utils.git.base import ProviderAuthError, ProviderError, ProviderRateLimited
@@ -310,6 +312,12 @@ class GitProjectRepositoryEndpoint(BaseAPIView):
         project = Project.objects.filter(id=project_id, workspace__slug=slug, deleted_at__isnull=True).first()
         if project is None:
             return Response({"error": "Project not found"}, status=status.HTTP_404_NOT_FOUND)
+        # Linking a repository is a workspace admin decision, not just a project admin one.
+        is_workspace_admin = WorkspaceMember.objects.filter(
+            workspace=project.workspace, member=request.user, role=ROLE.ADMIN.value, is_active=True
+        ).exists()
+        if not is_workspace_admin:
+            return Response({"error": "Only workspace admins can link repositories"}, status=status.HTTP_403_FORBIDDEN)
         data = request.data or {}
         connection = GitConnection.objects.filter(
             workspace=project.workspace, pk=data.get("connection_id"), status__in=("active", "error")
@@ -350,7 +358,8 @@ class GitProjectRepositoryEndpoint(BaseAPIView):
             mapping.save(update_fields=["is_active", "updated_at"])
 
         webhook_error = None
-        if data.get("install_webhook") and provider.supports("webhooks_auto_install"):
+        # One webhook per repository: a second project linking it reuses the installed one.
+        if data.get("install_webhook") and not repository.webhook_id and provider.supports("webhooks_auto_install"):
             try:
                 webhook_url = request.build_absolute_uri(f"/api/git/webhooks/{connection.provider}/{connection.id}/")
                 hook = provider.register_webhook(
@@ -398,11 +407,20 @@ class GitProjectRepositoryEndpoint(BaseAPIView):
             return Response({"error": "Mapping not found"}, status=status.HTTP_404_NOT_FOUND)
         repository = mapping.repository
         workspace_id = mapping.workspace_id
+        last_project = not GitProjectMapping.objects.filter(repository=repository).exclude(id=mapping.id).exists()
+        if last_project and repository.webhook_id:
+            # Best effort: the remote may already be gone, and the local unlink must still succeed.
+            try:
+                get_provider(repository.connection).delete_webhook(repository_full(repository), repository.webhook_id)
+            except ProviderError as exc:
+                logger.warning("could not remove git webhook for %s: %s", repository.full_name, exc)
         with transaction.atomic():
-            mapping.delete()
-            if not GitProjectMapping.objects.filter(repository=repository).exists():
-                GitWorkItemLink.objects.filter(repository=repository).delete()
-                repository.delete()
+            # Hard deletes: soft-deleted rows would still occupy the unique constraints on relink.
+            GitWorkItemLink.all_objects.filter(repository=repository, project_id=project_id).delete()
+            mapping.delete(soft=False)
+            if last_project:
+                GitWorkItemLink.all_objects.filter(repository=repository).delete()
+                repository.delete(soft=False)
             _audit(workspace_id, "repository.unmapped", "git_repository", repository.id, request.user, None)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -426,6 +444,18 @@ def _get_mapping(slug, project_id, mapping_id=None, repository_id=None):
     if repository_id:
         return queryset.filter(repository_id=repository_id).first()
     return None
+
+
+def _work_item_in_project(slug, project_id, raw_id):
+    """Return the live work item of this project for an optional request id, or None."""
+    if not raw_id:
+        return None
+    try:
+        return Issue.objects.filter(
+            id=raw_id, project_id=project_id, workspace__slug=slug, deleted_at__isnull=True
+        ).first()
+    except (ValueError, ValidationError):
+        return None
 
 
 class GitRepositorySyncEndpoint(BaseAPIView):
@@ -597,7 +627,8 @@ class GitWorkItemLinkDeleteEndpoint(BaseAPIView):
         workspace_id = link.workspace_id
         connection = link.repository.connection if link.repository else None
         with transaction.atomic():
-            link.delete()
+            # Hard delete so the same manual URL can be linked again.
+            link.delete(soft=False)
             _audit(workspace_id, "link.deleted", "git_work_item_link", link_id, request.user, connection)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -624,6 +655,9 @@ class GitCreateBranchEndpoint(BaseAPIView):
         name = (data.get("name") or "").strip()
         if not BRANCH_NAME_RE.match(name):
             return Response({"error": "Invalid branch name"}, status=status.HTTP_400_BAD_REQUEST)
+        work_item = _work_item_in_project(slug, project_id, data.get("work_item_id"))
+        if data.get("work_item_id") and work_item is None:
+            return Response({"error": "work_item_id must belong to this project"}, status=status.HTTP_400_BAD_REQUEST)
         ref = (data.get("from_branch") or repository.default_branch or "main").strip()
         try:
             provider.create_branch(repository_full(repository), name, ref)
@@ -644,6 +678,7 @@ class GitCreateBranchEndpoint(BaseAPIView):
             state="open",
             texts=[name],
             branch_name=name,
+            work_item=work_item,
         )
         _audit(
             repository.workspace_id,
@@ -686,6 +721,9 @@ class GitCreatePullRequestEndpoint(BaseAPIView):
         title = (data.get("title") or "").strip()
         if not source or not title:
             return Response({"error": "source_branch and title are required"}, status=status.HTTP_400_BAD_REQUEST)
+        work_item = _work_item_in_project(slug, project_id, data.get("work_item_id"))
+        if data.get("work_item_id") and work_item is None:
+            return Response({"error": "work_item_id must belong to this project"}, status=status.HTTP_400_BAD_REQUEST)
         try:
             created = provider.create_pull_request(
                 repository_full(repository),
@@ -710,6 +748,7 @@ class GitCreatePullRequestEndpoint(BaseAPIView):
             branch_name=pr.source_branch,
             target_branch=pr.target_branch,
             metadata={"number": pr.number},
+            work_item=work_item,
         )
         _audit(
             repository.workspace_id,

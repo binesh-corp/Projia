@@ -184,7 +184,8 @@ def _handle_push(event: GitEvent, repository, provider, payload: dict):
     branch_name = data.get("branch") or ""
     if branch_name:
         if data.get("deleted"):
-            GitBranch.objects.filter(repository=repository, name=branch_name).delete()
+            # Hard delete: a soft-deleted row would block re-creating the branch (unique repository+name).
+            GitBranch.objects.filter(repository=repository, name=branch_name).delete(soft=False)
             GitWorkItemLink.objects.filter(repository=repository, kind="branch", external_id=branch_name).update(
                 state="deleted"
             )
