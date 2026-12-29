@@ -24,6 +24,7 @@ from plane.bgtasks.issue_activities_task import issue_activity
 from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import GitAuditLog, GitAutomationRule, Issue, State
 from plane.utils.issue_blocking import blocked_from_group
+from plane.utils.state_rollup import open_children_rejection_for_issue
 
 TRIGGERS = (
     "pull_request.opened",
@@ -133,21 +134,27 @@ def apply_rules(event, links, data: dict) -> None:
 
 
 def _move_work_item(event, rule: GitAutomationRule, link, state: State) -> None:
+    # issue_objects leaves out archived, draft and triage work items, as the manual move does.
     work_item = (
-        Issue.objects.select_related("project", "workspace")
+        Issue.issue_objects.select_related("project", "workspace")
         .filter(id=link.work_item_id, deleted_at__isnull=True)
         .first()
     )
     if work_item is None or work_item.state_id == state.id:
         return
 
+    reason = None
     if str(work_item.id) in blocked_from_group([work_item.id], state.group, work_item.workspace):
+        reason = "blocked"
+    elif open_children_rejection_for_issue(work_item, state) is not None:
+        reason = "open_children"
+    if reason:
         audit(
             event,
             "automation.blocked",
             target_type="work_item",
             target_id=work_item.id,
-            metadata={"rule_id": str(rule.id), "to_state_id": str(state.id)},
+            metadata={"rule_id": str(rule.id), "to_state_id": str(state.id), "reason": reason},
         )
         return
 
@@ -168,9 +175,14 @@ def _move_work_item(event, rule: GitAutomationRule, link, state: State) -> None:
     requested_data = {"state_id": str(state.id)}
 
     with transaction.atomic():
-        # Issue.save keeps completed_at in step with the group of the new state.
+        # Only the fields this move owns are written. A full save would reset created_by,
+        # because no request user is set in Celery. Issue.save keeps completed_at in step.
         work_item.state = state
-        work_item.save()
+        work_item.updated_by_id = actor_id
+        work_item.save(
+            update_fields=["state", "completed_at", "updated_at", "updated_by"],
+            disable_auto_set_user=True,
+        )
         audit(
             event,
             "automation.set_state",

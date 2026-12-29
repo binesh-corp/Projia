@@ -248,6 +248,8 @@ def _handle_pull_request(event: GitEvent, repository, provider, payload: dict):
     if not data:
         return None, []
     pr = upsert_pull_request(repository, data)
+    # Rules judge the state we stored, which a late snapshot cannot downgrade.
+    data = {**data, "state": pr.state}
     return data, _link_pull_request(event, repository, pr)
 
 

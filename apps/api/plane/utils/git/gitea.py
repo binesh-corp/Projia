@@ -22,11 +22,12 @@ from .base import (
 )
 
 MAX_DIFF_CHARS = 200_000
+# Header value -> the review type Gitea stores on the payload (docs.gitea.com/usage/webhooks).
 GITEA_REVIEW_HEADER_STATES = {
-    "pull_request_approved": "approved",
-    "pull_request_review_approved": "approved",
-    "pull_request_rejected": "rejected",
-    "pull_request_review_rejected": "rejected",
+    "pull_request_approved": "pull_request_review_approved",
+    "pull_request_review_approved": "pull_request_review_approved",
+    "pull_request_rejected": "pull_request_review_rejected",
+    "pull_request_review_rejected": "pull_request_review_rejected",
 }
 
 PIPELINE_STATUS_MAP = {
@@ -42,6 +43,11 @@ PIPELINE_STATUS_MAP = {
     "pending": "pending",
     "blocked": "pending",
 }
+
+
+def _run_result(run: dict) -> str:
+    """A finished run carries its result in ``conclusion`` (status "completed"); otherwise ``status`` says it."""
+    return (run.get("conclusion") or run.get("status") or "").lower()
 
 
 class GiteaProvider(BaseGitProvider):
@@ -180,6 +186,9 @@ class GiteaProvider(BaseGitProvider):
             "comment": "commented",
             "reject": "changes_requested",
             "rejected": "changes_requested",
+            "pull_request_review_approved": "approved",
+            "pull_request_review_rejected": "changes_requested",
+            "pull_request_review_comment": "commented",
         }
         return {
             "pr_number": pr.get("number"),
@@ -199,7 +208,7 @@ class GiteaProvider(BaseGitProvider):
         return {
             "external_id": str(run.get("id", "")),
             "name": run.get("name") or run.get("title") or "",
-            "status": PIPELINE_STATUS_MAP.get((run.get("status") or "").lower(), "pending"),
+            "status": PIPELINE_STATUS_MAP.get(_run_result(run), "pending"),
             "sha": run.get("head_sha") or "",
             "ref": run.get("head_branch") or "",
             "url": run.get("html_url") or "",
@@ -379,7 +388,7 @@ class GiteaProvider(BaseGitProvider):
                 {
                     "external_id": str(run.get("id", "")),
                     "name": run.get("name") or run.get("title") or "",
-                    "status": PIPELINE_STATUS_MAP.get((run.get("status") or "").lower(), "pending"),
+                    "status": PIPELINE_STATUS_MAP.get(_run_result(run), "pending"),
                     "sha": run.get("head_sha") or "",
                     "ref": run.get("head_branch") or "",
                     "url": run.get("html_url") or "",

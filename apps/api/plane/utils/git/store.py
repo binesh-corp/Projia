@@ -50,9 +50,18 @@ def upsert_pull_request(repository, data: dict) -> GitPullRequest:
     # has_conflicts is derived from mergeable; without a mergeable answer the stored flag stays.
     if data.get("mergeable") is not None:
         values["has_conflicts"] = bool(data.get("has_conflicts"))
+    external_id = str(data.get("external_id"))
+    # A merged PR stays merged: a late or retried "opened" snapshot must not downgrade it.
+    stored_state = (
+        GitPullRequest.objects.filter(repository=repository, external_id=external_id)
+        .values_list("state", flat=True)
+        .first()
+    )
+    if stored_state == "merged":
+        values["state"] = "merged"
     pr, _ = GitPullRequest.objects.update_or_create(
         repository=repository,
-        external_id=str(data.get("external_id")),
+        external_id=external_id,
         defaults=values,
     )
     return pr

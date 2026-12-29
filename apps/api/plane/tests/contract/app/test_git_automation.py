@@ -9,6 +9,7 @@ import hmac
 import json
 
 import pytest
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APIClient
 
@@ -16,7 +17,10 @@ from plane.bgtasks.git_event_task import handle_git_event
 from plane.db.models import (
     GitAuditLog,
     GitAutomationRule,
+    GitConnection,
     GitEvent,
+    GitProjectMapping,
+    GitPullRequest,
     Issue,
     IssueRelation,
     State,
@@ -68,7 +72,8 @@ def offline_github(monkeypatch):
     def offline(self, repo, number):
         raise ProviderError("offline")
 
-    monkeypatch.setattr(GitHubProvider, "get_pull_request", offline)
+    for provider in (GitHubProvider, GiteaProvider, GitLabProvider):
+        monkeypatch.setattr(provider, "get_pull_request", offline)
 
 
 @pytest.fixture
@@ -301,13 +306,182 @@ def test_late_opened_event_does_not_reopen_merged_pr(workspace, create_user, no_
     _deliver(client, connection, "pull_request", _pr_payload(merged=True), "merged-first")
     target = _state(project, workspace, "Reopened", StateGroup.STARTED)
     _rule(project, workspace, repository, "pull_request.opened", target)
-    late = _pr_payload(merged=True)
-    late["action"] = "opened"
-
-    _deliver(client, connection, "pull_request", late, "late-opened")
+    # A genuine open snapshot (state open, merged false), delivered late, while the provider fetch fails.
+    _deliver(client, connection, "pull_request", _pr_action("opened"), "late-opened")
 
     work_item.refresh_from_db()
     assert work_item.state_id != target.id
+    assert GitPullRequest.objects.get(external_id="99").state == "merged"
+
+
+@pytest.mark.django_db
+def test_state_move_keeps_work_item_creator(workspace, create_user, activity_calls):
+    connection, repository, mapping, work_item, project = _setup(workspace, create_user)
+    Issue.objects.filter(id=work_item.id).update(created_by=create_user)
+    done = _state(project, workspace, "Done", StateGroup.COMPLETED)
+    _rule(project, workspace, repository, "pull_request.merged", done)
+    event = GitEvent.objects.create(
+        workspace=workspace,
+        connection=connection,
+        repository=repository,
+        provider="github",
+        delivery_id="creator-kept",
+        event_type="pull_request.merged",
+        payload=_pr_payload(merged=True),
+    )
+
+    handle_git_event(event)
+
+    work_item.refresh_from_db()
+    assert work_item.state_id == done.id
+    assert work_item.created_by_id == create_user.id
+    assert work_item.updated_by_id == create_user.id
+
+
+@pytest.mark.django_db
+def test_open_sub_items_block_a_completed_move(workspace, create_user, activity_calls):
+    connection, repository, mapping, work_item, project = _setup(workspace, create_user)
+    State.objects.create(
+        name="Backlog", group=StateGroup.BACKLOG, color="#000000", project=project, workspace=workspace, default=True
+    )
+    started = _state(project, workspace, "In Progress", StateGroup.STARTED)
+    Issue.objects.create(project=project, workspace=workspace, name="Open child", parent=work_item, state=started)
+    done = _state(project, workspace, "Done", StateGroup.COMPLETED)
+    # Creating the child rolls the parent up to its state, so compare with what is stored now.
+    work_item.refresh_from_db()
+    original_state_id = work_item.state_id
+    _rule(project, workspace, repository, "pull_request.merged", done)
+    event = GitEvent.objects.create(
+        workspace=workspace,
+        connection=connection,
+        repository=repository,
+        provider="github",
+        delivery_id="open-children",
+        event_type="pull_request.merged",
+        payload=_pr_payload(merged=True),
+    )
+
+    handle_git_event(event)
+
+    work_item.refresh_from_db()
+    assert work_item.state_id == original_state_id
+    blocked = GitAuditLog.objects.get(action="automation.blocked")
+    assert blocked.metadata["reason"] == "open_children"
+
+
+@pytest.mark.django_db
+def test_archived_work_item_is_not_moved(workspace, create_user, activity_calls):
+    connection, repository, mapping, work_item, project = _setup(workspace, create_user)
+    Issue.objects.filter(id=work_item.id).update(archived_at=timezone.now())
+    original_state_id = work_item.state_id
+    started = _state(project, workspace, "In Progress", StateGroup.STARTED)
+    _rule(project, workspace, repository, "pull_request.merged", started)
+    event = GitEvent.objects.create(
+        workspace=workspace,
+        connection=connection,
+        repository=repository,
+        provider="github",
+        delivery_id="archived",
+        event_type="pull_request.merged",
+        payload=_pr_payload(merged=True),
+    )
+
+    handle_git_event(event)
+
+    work_item.refresh_from_db()
+    assert work_item.state_id == original_state_id
+    assert activity_calls["issue"] == []
+
+
+def _signed_gitea_post(client, connection, header, payload, delivery):
+    body = json.dumps(payload).encode()
+    signature = hmac.new(b"hook-secret", body, hashlib.sha256).hexdigest()
+    response = client.post(
+        _webhook_url(connection),
+        data=body,
+        content_type="application/json",
+        HTTP_X_GITEA_SIGNATURE=signature,
+        HTTP_X_GITEA_EVENT=header,
+        HTTP_X_GITEA_DELIVERY=delivery,
+    )
+    assert response.status_code == status.HTTP_202_ACCEPTED, response.content
+    return GitEvent.objects.get(connection=connection, delivery_id=delivery)
+
+
+def _gitea_review(review_type):
+    return {
+        "action": "reviewed",
+        "repository": {"id": 42, "full_name": "acme/app"},
+        "pull_request": _pr_action("opened")["pull_request"],
+        "review": {"id": 12, "type": review_type, "content": "", "user": {"login": "rev"}},
+    }
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "header,review_type,trigger",
+    [
+        # Real Gitea payloads carry the long review type.
+        ("pull_request_review_approved", "pull_request_review_approved", "review.approved"),
+        ("pull_request_review_rejected", "pull_request_review_rejected", "review.changes_requested"),
+        # The header alone names the review when the payload type is missing.
+        ("pull_request_approved", "", "review.approved"),
+    ],
+)
+def test_gitea_review_through_the_receiver_fires_review_rules(
+    header, review_type, trigger, workspace, create_user, no_queue, activity_calls
+):
+    connection, repository, mapping, work_item, project = _setup(workspace, create_user)
+    GitConnection.objects.filter(id=connection.id).update(provider="gitea", base_url="https://code.example.com")
+    connection.refresh_from_db()
+    client = APIClient()
+    _signed_gitea_post(client, connection, "pull_request", _pr_action("opened"), "gitea-open")
+    handle_git_event(GitEvent.objects.get(connection=connection, delivery_id="gitea-open"))
+    target = _state(project, workspace, "Reviewed", StateGroup.STARTED)
+    _rule(project, workspace, repository, trigger, target)
+
+    event = _signed_gitea_post(client, connection, header, _gitea_review(review_type), f"gitea-{header}")
+    handle_git_event(event)
+
+    work_item.refresh_from_db()
+    assert work_item.state_id == target.id
+
+
+@pytest.mark.parametrize(
+    "run,expected",
+    [
+        ({"status": "completed", "conclusion": "failure"}, "failed"),
+        ({"status": "completed", "conclusion": "success"}, "success"),
+        ({"status": "success"}, "success"),
+        ({"status": "running"}, "running"),
+    ],
+)
+def test_gitea_run_result_is_read_from_conclusion_first(run, expected, monkeypatch):
+    provider = GiteaProvider(FakeConnection("gitea", base_url="https://code.example.com"))
+    full = {"id": 9, "name": "CI", "head_sha": "a" * 40, "head_branch": "main", "html_url": "", **run}
+
+    assert provider.extract_pipeline({"workflow_run": full})["status"] == expected
+
+    monkeypatch.setattr(GiteaProvider, "request", lambda self, *a, **kw: {"workflow_runs": [full]})
+    listed = provider.list_pipelines({"full_name": "acme/app"})
+    assert listed[0]["status"] == expected
+
+
+@pytest.mark.django_db
+def test_disabling_a_rule_skips_reference_checks(session_client, workspace, create_user, feature_on):
+    connection, repository, mapping, work_item, project = _setup(workspace, create_user)
+    target = _state(project, workspace, "Done", StateGroup.COMPLETED)
+    rule = _rule(project, workspace, repository, "pull_request.merged", target)
+    # The repository was unlinked and the target state deleted after the rule was saved.
+    GitProjectMapping.objects.filter(project=project, repository=repository).update(is_active=False)
+    State.objects.filter(id=target.id).delete()
+
+    url = f"/api/workspaces/{workspace.slug}/projects/{project.id}/git/automation-rules/{rule.id}/"
+    response = session_client.patch(url, {"is_enabled": False}, format="json")
+
+    assert response.status_code == status.HTTP_200_OK, response.data
+    rule.refresh_from_db()
+    assert rule.is_enabled is False
 
 
 @pytest.mark.django_db

@@ -858,6 +858,10 @@ def _validate_rule(project, data, current=None):
     """Validate the rule as it will be stored: a PATCH is checked against the values the rule already has."""
     from plane.utils.git.automation import TRIGGERS
 
+    # Turning a rule off must work even when its repository was unlinked or its state deleted.
+    if current is not None and data == {"is_enabled": False}:
+        return None
+
     merged = {}
     if current is not None:
         merged = {
@@ -949,7 +953,8 @@ class GitWebhookReceiverView(APIView):
                 "repo_full_name": normalized.repo_full_name[:512],
                 "event_type": normalized.type[:100],
                 "action": normalized.action[:100],
-                "payload": payload,
+                # The normalized data, so header-derived facts (for example a Gitea review type) are kept.
+                "payload": normalized.data,
             },
         )
         if repository and event.repository_id is None:
