@@ -30,6 +30,7 @@ MAX_DIFF_CHARS = 200_000
 class GitHubProvider(BaseGitProvider):
     provider = "github"
     default_host = "https://api.github.com"
+    SYNC_PR_STATES = ("open", "all_closed")
     CAPABILITIES = {
         "branches": True,
         "commits": True,
@@ -70,15 +71,18 @@ class GitHubProvider(BaseGitProvider):
     def _installation_token(self) -> str:
         private_key = self.connection.get_app_private_key()
         if not (self.connection.app_id and private_key and self.connection.installation_id):
-            raise ProviderAuthError("GitHub App credentials are incomplete")
+            raise ProviderAuthError("GitHub App credentials are incomplete", status_code=401)
         if self.connection.get_access_token() and not self.connection.token_expired:
             return self.connection.get_access_token()
         now = int(time.time())
-        assertion = jwt.encode(
-            {"iat": now - 60, "exp": now + 540, "iss": self.connection.app_id},
-            private_key,
-            algorithm="RS256",
-        )
+        try:
+            assertion = jwt.encode(
+                {"iat": now - 60, "exp": now + 540, "iss": self.connection.app_id},
+                private_key,
+                algorithm="RS256",
+            )
+        except (ValueError, TypeError, jwt.PyJWTError):
+            raise ProviderAuthError("GitHub App private key is not valid", status_code=401) from None
         response = self.request(
             "POST",
             f"/app/installations/{self.connection.installation_id}/access_tokens",
@@ -87,7 +91,7 @@ class GitHubProvider(BaseGitProvider):
         )
         token = response.get("token", "")
         if not token:
-            raise ProviderAuthError("GitHub App installation token was not returned")
+            raise ProviderAuthError("GitHub App installation token was not returned", status_code=401)
         self.connection.set_access_token(token)
         self.connection.token_expires_at = parse_iso(response.get("expires_at"))
         if self.connection.pk:
@@ -293,6 +297,9 @@ class GitHubProvider(BaseGitProvider):
     def get_repository(self, repo):
         return self._normalize_repo(self.request("GET", f"/repos/{repo['full_name']}"))
 
+    def get_repository_by_id(self, external_id):
+        return self._normalize_repo(self.request("GET", f"/repositories/{self.q(external_id)}"))
+
     def list_branches(self, repo, page=1, per_page=100):
         items = self.request("GET", f"/repos/{repo['full_name']}/branches", params={"page": page, "per_page": per_page})
         return [
@@ -356,7 +363,7 @@ class GitHubProvider(BaseGitProvider):
         items = self.request(
             "GET",
             f"/repos/{repo['full_name']}/pulls",
-            params={"state": "closed" if state in ("closed", "merged") else "open", "page": page, "per_page": per_page},
+            params={"state": "open" if state == "open" else "closed", "page": page, "per_page": per_page},
         )
         result = [self._normalize_pr(item, repo) for item in items]
         if state == "merged":

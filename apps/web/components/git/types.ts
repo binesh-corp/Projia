@@ -50,6 +50,8 @@ export type TGitRepository = {
   webhook_id: string;
   capabilities: Record<string, boolean | string>;
   last_synced_at: string | null;
+  /** Why the last sync of this repository failed; empty when it did not. */
+  sync_error: string;
   created_at: string;
   updated_at: string;
 };

@@ -94,6 +94,7 @@
         "app_id": "معرّف التطبيق",
         "installation_id": "معرّف التثبيت",
         "private_key": "المفتاح الخاص",
+        "secret_url_changed_hint": "أدخل السر مرة أخرى: لا يُرسل السر المحفوظ أبداً إلى عنوان خادم جديد.",
         "secret_keep_hint": "اتركه فارغاً للإبقاء على القيمة الحالية.",
         "save": "حفظ التغييرات",
         "save_failed": "تعذّر حفظ الاتصال."
@@ -120,6 +121,7 @@
         "webhook_on": "تم تثبيت الـ Webhook",
         "webhook_off": "لا يوجد Webhook تلقائي",
         "last_synced": "آخر مزامنة {date}",
+        "last_sync_failed": "فشلت المزامنة الأخيرة:",
         "never_synced": "لم تتم المزامنة بعد",
         "sync": "مزامنة الآن",
         "sync_queued": "بدأت المزامنة.",

@@ -53,6 +53,9 @@ def _run_result(run: dict) -> str:
 class GiteaProvider(BaseGitProvider):
     provider = "gitea"
     default_host = "https://gitea.com"
+    # Gitea serves at most 50 items per page by default (MAX_RESPONSE_ITEMS).
+    PAGE_SIZE = 50
+    SYNC_PR_STATES = ("open", "all_closed")
     BRANCH_TREE_PATH = "/src/branch/"
     CAPABILITIES = {
         "branches": True,
@@ -279,6 +282,9 @@ class GiteaProvider(BaseGitProvider):
     def get_repository(self, repo):
         return self._normalize_repo(self.request("GET", f"/repos/{repo['full_name']}"))
 
+    def get_repository_by_id(self, external_id):
+        return self._normalize_repo(self.request("GET", f"/repositories/{self.q(external_id)}"))
+
     def list_branches(self, repo, page=1, per_page=100):
         items = self.request("GET", f"/repos/{repo['full_name']}/branches", params={"page": page, "limit": per_page})
         return [
@@ -339,7 +345,7 @@ class GiteaProvider(BaseGitProvider):
         return self._normalize_pr(item, repo)
 
     def list_pull_requests(self, repo, state="open", page=1, per_page=50):
-        api_state = "closed" if state in ("closed", "merged") else "open"
+        api_state = "open" if state == "open" else "closed"
         items = self.request(
             "GET", f"/repos/{repo['full_name']}/pulls", params={"state": api_state, "page": page, "limit": per_page}
         )

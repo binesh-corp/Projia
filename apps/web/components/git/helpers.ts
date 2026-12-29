@@ -67,8 +67,13 @@ const GIT_STATES = new Set([
 
 export const isKnownGitState = (state: string): boolean => GIT_STATES.has(state);
 
-/** Branch names may hold shell characters, and the command is meant to be pasted into a shell. */
-export const gitCheckoutCommand = (branch: string): string => {
+/**
+ * Branch names may hold shell characters, and the command is meant to be pasted into a shell.
+ * Null when no quoting makes it safe: git would read a leading "-" as an option, and control
+ * characters act on the terminal itself.
+ */
+export const gitCheckoutCommand = (branch: string): string | null => {
+  if (branch.startsWith("-") || /\p{Cc}/u.test(branch)) return null;
   const argument = /^[\w./-]+$/.test(branch) ? branch : `'${branch.replace(/'/g, "'\\''")}'`;
   return `git fetch origin && git checkout ${argument}`;
 };

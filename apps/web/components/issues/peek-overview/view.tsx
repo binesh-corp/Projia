@@ -248,6 +248,7 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
                     />
 
                     <GitDevelopmentPanel
+                      key={issueId}
                       workspaceSlug={workspaceSlug}
                       projectId={projectId}
                       issueId={issueId}
@@ -297,6 +298,7 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
                         </div>
 
                         <GitDevelopmentPanel
+                          key={issueId}
                           workspaceSlug={workspaceSlug}
                           projectId={projectId}
                           issueId={issueId}

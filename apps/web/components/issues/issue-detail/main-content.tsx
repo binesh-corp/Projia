@@ -223,6 +223,7 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
         )}
 
         <GitDevelopmentPanel
+          key={issueId}
           workspaceSlug={workspaceSlug}
           projectId={projectId}
           issueId={issueId}

@@ -94,6 +94,7 @@
         "app_id": "ID aplikasi",
         "installation_id": "ID instalasi",
         "private_key": "Kunci privat",
+        "secret_url_changed_hint": "Masukkan kembali rahasianya: yang tersimpan tidak pernah dikirim ke URL server baru.",
         "secret_keep_hint": "Kosongkan untuk mempertahankan nilai saat ini.",
         "save": "Simpan perubahan",
         "save_failed": "Gagal menyimpan koneksi."
@@ -120,6 +121,7 @@
         "webhook_on": "Webhook terpasang",
         "webhook_off": "Tanpa webhook otomatis",
         "last_synced": "Terakhir disinkronkan {date}",
+        "last_sync_failed": "Sinkronisasi terakhir gagal:",
         "never_synced": "Belum disinkronkan",
         "sync": "Sinkronkan sekarang",
         "sync_queued": "Sinkronisasi dimulai.",

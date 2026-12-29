@@ -94,6 +94,7 @@
         "app_id": "ID do aplicativo",
         "installation_id": "ID da instalação",
         "private_key": "Chave privada",
+        "secret_url_changed_hint": "Informe o segredo novamente: o salvo nunca é enviado para uma nova URL de servidor.",
         "secret_keep_hint": "Deixe em branco para manter o valor atual.",
         "save": "Salvar alterações",
         "save_failed": "Não foi possível salvar a conexão."
@@ -120,6 +121,7 @@
         "webhook_on": "Webhook instalado",
         "webhook_off": "Sem webhook automático",
         "last_synced": "Última sincronização {date}",
+        "last_sync_failed": "A última sincronização falhou:",
         "never_synced": "Ainda não sincronizado",
         "sync": "Sincronizar agora",
         "sync_queued": "Sincronização iniciada.",

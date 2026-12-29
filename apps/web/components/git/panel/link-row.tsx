@@ -22,6 +22,8 @@ type Props = {
 export function GitLinkRow({ link, onDelete }: Props) {
   // hooks
   const { t } = useTranslation();
+  // derived values
+  const checkoutCommand = gitCheckoutCommand(link.branch_name);
 
   const copy = async (text: string) => {
     try {
@@ -80,13 +82,15 @@ export function GitLinkRow({ link, onDelete }: Props) {
               label={t("git_integration.panel.copy_branch")}
               onClick={() => void copy(link.branch_name)}
             />
-            <Button
-              variant="ghost"
-              size="sm"
-              stretch="auto"
-              label={t("git_integration.panel.copy_command")}
-              onClick={() => void copy(gitCheckoutCommand(link.branch_name))}
-            />
+            {checkoutCommand && (
+              <Button
+                variant="ghost"
+                size="sm"
+                stretch="auto"
+                label={t("git_integration.panel.copy_command")}
+                onClick={() => void copy(checkoutCommand)}
+              />
+            )}
           </>
         )}
         {onDelete && (

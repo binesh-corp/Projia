@@ -108,6 +108,10 @@ class BaseGitProvider:
     CAPABILITIES: Dict[str, bool] = {}
     WEBHOOK_EVENTS: List[str] = []
     BRANCH_TREE_PATH: str = "/tree/"
+    # Largest page the provider serves; a shorter page is the last one.
+    PAGE_SIZE: int = 100
+    # What a full sync asks ``list_pull_requests`` for. No adapter may filter these pages afterwards.
+    SYNC_PR_STATES = ("open", "closed", "merged")
 
     def __init__(self, connection):
         self.connection = connection
@@ -205,14 +209,23 @@ class BaseGitProvider:
             raise ProviderNotFound("Provider resource not found", status_code=status_code)
         if status_code >= 400:
             raise ProviderError(f"Provider request failed ({status_code})", status_code=status_code)
+        if status_code >= 300:
+            # Redirects are never followed (SSRF guard), so the call did not happen.
+            raise ProviderError(
+                f"Provider answered with a redirect ({status_code}). Check the server URL and repository name.",
+                status_code=status_code,
+            )
         if raw:
             return response
         content_type = header(response.headers, "Content-Type", "application/json")
         if status_code == 204 or not response.content:
             return {}
         if "json" in content_type:
-            return response.json()
-        return response.text
+            try:
+                return response.json()
+            except ValueError:
+                pass
+        raise ProviderError("Provider returned an invalid response. Check the server URL.")
 
     # -- shared helpers -------------------------------------------------
     @staticmethod
@@ -252,6 +265,10 @@ class BaseGitProvider:
 
     def get_repository(self, repo: dict) -> Dict[str, Any]:
         raise NotImplementedError
+
+    def get_repository_by_id(self, external_id: str) -> Dict[str, Any]:
+        """Find a repository by the id that survives renames."""
+        raise ProviderError("Lookup by id is not supported by this provider")
 
     def list_branches(self, repo: dict, page: int = 1, per_page: int = 100) -> List[Dict[str, Any]]:
         raise NotImplementedError

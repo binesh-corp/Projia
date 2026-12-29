@@ -94,6 +94,7 @@
         "app_id": "App-ID",
         "installation_id": "Installatie-ID",
         "private_key": "Privésleutel",
+        "secret_url_changed_hint": "Voer het geheim opnieuw in: het opgeslagen geheim wordt nooit naar een nieuwe server-URL gestuurd.",
         "secret_keep_hint": "Laat leeg om de huidige waarde te behouden.",
         "save": "Wijzigingen opslaan",
         "save_failed": "De verbinding kon niet worden opgeslagen."
@@ -120,6 +121,7 @@
         "webhook_on": "Webhook geïnstalleerd",
         "webhook_off": "Geen automatische webhook",
         "last_synced": "Laatst gesynchroniseerd {date}",
+        "last_sync_failed": "De laatste synchronisatie is mislukt:",
         "never_synced": "Nog niet gesynchroniseerd",
         "sync": "Nu synchroniseren",
         "sync_queued": "Synchronisatie gestart.",

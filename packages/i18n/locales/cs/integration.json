@@ -94,6 +94,7 @@
         "app_id": "ID aplikace",
         "installation_id": "ID instalace",
         "private_key": "Soukromý klíč",
+        "secret_url_changed_hint": "Zadejte tajný údaj znovu: uložený se na novou URL serveru nikdy neodesílá.",
         "secret_keep_hint": "Ponechte prázdné, chcete-li zachovat současnou hodnotu.",
         "save": "Uložit změny",
         "save_failed": "Připojení se nepodařilo uložit."
@@ -120,6 +121,7 @@
         "webhook_on": "Webhook nainstalován",
         "webhook_off": "Bez automatického webhooku",
         "last_synced": "Poslední synchronizace {date}",
+        "last_sync_failed": "Poslední synchronizace se nezdařila:",
         "never_synced": "Zatím nesynchronizováno",
         "sync": "Synchronizovat",
         "sync_queued": "Synchronizace zahájena.",

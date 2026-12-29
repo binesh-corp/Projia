@@ -75,6 +75,7 @@ class GitConnectionSerializer(serializers.ModelSerializer):
 class GitRepositorySerializer(serializers.ModelSerializer):
     provider = serializers.CharField(source="connection.provider", read_only=True)
     connection_name = serializers.CharField(source="connection.name", read_only=True)
+    sync_error = serializers.SerializerMethodField()
 
     class Meta:
         model = GitRepository
@@ -93,10 +94,14 @@ class GitRepositorySerializer(serializers.ModelSerializer):
             "webhook_id",
             "capabilities",
             "last_synced_at",
+            "sync_error",
             "created_at",
             "updated_at",
         )
         read_only_fields = fields
+
+    def get_sync_error(self, obj):
+        return (obj.metadata or {}).get("sync_error", "")
 
 
 class GitProjectMappingSerializer(serializers.ModelSerializer):

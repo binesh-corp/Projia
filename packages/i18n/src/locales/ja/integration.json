@@ -94,6 +94,7 @@
         "app_id": "アプリ ID",
         "installation_id": "インストール ID",
         "private_key": "秘密鍵",
+        "secret_url_changed_hint": "シークレットをもう一度入力してください。保存済みの値が新しいサーバー URL に送信されることはありません。",
         "secret_keep_hint": "現在の値を保持する場合は空欄にします。",
         "save": "変更を保存",
         "save_failed": "接続を保存できませんでした。"
@@ -120,6 +121,7 @@
         "webhook_on": "Webhook 設定済み",
         "webhook_off": "自動 Webhook なし",
         "last_synced": "最終同期 {date}",
+        "last_sync_failed": "前回の同期に失敗しました：",
         "never_synced": "未同期",
         "sync": "今すぐ同期",
         "sync_queued": "同期を開始しました。",

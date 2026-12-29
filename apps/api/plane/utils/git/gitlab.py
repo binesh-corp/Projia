@@ -251,7 +251,9 @@ class GitLabProvider(BaseGitProvider):
 
     # -- reads ----------------------------------------------------------
     def _project_id(self, repo) -> str:
-        return str(repo.get("external_id") or repo.get("id"))
+        project_id = repo.get("external_id") or repo.get("id")
+        # A repository typed by hand has no id yet; the API also takes the URL-encoded path.
+        return str(project_id) if project_id else self.q(repo.get("full_name") or "")
 
     def verify_credentials(self):
         user = self.request("GET", "/user")

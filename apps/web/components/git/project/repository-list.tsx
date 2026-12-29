@@ -107,6 +107,11 @@ export function RepositoryList(props: Props) {
                       })
                     : t("git_integration.project.repositories.never_synced")}
                 </p>
+                {repository.sync_error && (
+                  <p className="text-caption-sm-regular break-words text-danger-primary">
+                    {t("git_integration.project.repositories.last_sync_failed")} <bdi>{repository.sync_error}</bdi>
+                  </p>
+                )}
               </div>
               <div className="flex shrink-0 flex-wrap items-center gap-2">
                 <Button

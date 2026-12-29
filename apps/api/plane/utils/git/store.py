@@ -13,7 +13,8 @@ these helpers. Provider payloads often omit statistics (``None`` means
 from django.utils import timezone
 
 # Module imports
-from plane.db.models import GitPipeline, GitPullRequest
+from plane.billing.services.entitlements import GIT_INTEGRATION_FLAG_CODE, feature_gate_rejection
+from plane.db.models import GitPipeline, GitPullRequest, GitRepository
 
 # Statistics a provider may omit; ``None`` keeps the stored value.
 OPTIONAL_PR_FIELDS = (
@@ -28,11 +29,26 @@ OPTIONAL_PR_FIELDS = (
 OPTIONAL_PIPELINE_FIELDS = ("started_at", "finished_at")
 
 
+def git_enabled(workspace) -> bool:
+    """Whether automation may run: ``has_feature``, and like the API gate, a missing flag row allows."""
+    return feature_gate_rejection(workspace, GIT_INTEGRATION_FLAG_CODE) is None
+
+
+def repository_dict(repository: GitRepository) -> dict:
+    """Shape a stored GitRepository as the dict adapters expect."""
+    return {
+        "external_id": repository.external_id,
+        "full_name": repository.full_name,
+        "default_branch": repository.default_branch,
+        "url": repository.url,
+    }
+
+
 def upsert_pull_request(repository, data: dict) -> GitPullRequest:
     """Create or update a pull request. The only writer of ``GitPullRequest``."""
     values = {
         "number": data.get("number") or 0,
-        "title": data.get("title") or "",
+        "title": (data.get("title") or "")[:512],
         "body": data.get("body") or "",
         "state": data.get("state") or "open",
         "is_draft": bool(data.get("is_draft")),
@@ -70,7 +86,7 @@ def upsert_pull_request(repository, data: dict) -> GitPullRequest:
 def upsert_pipeline(repository, data: dict) -> GitPipeline:
     """Create or update a pipeline. Never clears its pull request link or timestamps."""
     values = {
-        "name": data.get("name") or "",
+        "name": (data.get("name") or "")[:255],
         "status": data.get("status") or "pending",
         "sha": data.get("sha") or "",
         "ref": data.get("ref") or "",

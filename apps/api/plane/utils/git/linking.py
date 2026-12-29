@@ -76,6 +76,7 @@ def link_work_items(
     """
     if not external_id:
         return []
+    title = (title or "")[:512]
     mappings = list(
         GitProjectMapping.objects.filter(
             workspace_id=workspace_id,
@@ -125,7 +126,7 @@ def link_work_items(
             defaults={
                 "workspace_id": workspace_id,
                 "project_id": target.project_id,
-                "title": title or "",
+                "title": title,
                 "url": url or "",
                 "state": state or "",
                 "branch_name": branch_name or "",

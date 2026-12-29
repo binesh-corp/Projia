@@ -60,9 +60,15 @@ function ConnectionForm(props: FormProps & { isSavingRef: RefObject<boolean> }) 
   // derived values
   const isEdit = !!connection;
   const isApp = provider === "github" && authType === "github_app";
-  const keepHint = isEdit ? t("git_integration.connections.form.secret_keep_hint") : undefined;
-  const hasCredentials =
-    isEdit || (isApp ? !!appId.trim() && !!installationId.trim() && !!privateKey.trim() : !!token.trim());
+  // the stored secret belongs to the old server, so the API wants it again for a new one
+  const isUrlChanged = !!connection && baseUrl.trim().replace(/\/+$/, "") !== connection.base_url;
+  const needsSecret = !isEdit || isUrlChanged;
+  const secretHint = isEdit
+    ? t(`git_integration.connections.form.${isUrlChanged ? "secret_url_changed_hint" : "secret_keep_hint"}`)
+    : undefined;
+  const hasSecret = isApp ? !!privateKey.trim() : !!token.trim();
+  const hasIds = isEdit || !isApp || (!!appId.trim() && !!installationId.trim());
+  const hasCredentials = hasIds && (!needsSecret || hasSecret);
   const canSubmit = !!name.trim() && hasCredentials;
 
   const save = async (): Promise<TGitConnection | null> => {
@@ -199,8 +205,8 @@ function ConnectionForm(props: FormProps & { isSavingRef: RefObject<boolean> }) 
                   autoComplete="off"
                   spellCheck={false}
                   label={t("git_integration.connections.form.private_key")}
-                  required={!isEdit}
-                  hint={keepHint}
+                  required={needsSecret}
+                  hint={secretHint}
                   value={privateKey}
                   onChange={(event) => setPrivateKey(event.target.value)}
                 />
@@ -214,8 +220,8 @@ function ConnectionForm(props: FormProps & { isSavingRef: RefObject<boolean> }) 
                 autoComplete="new-password"
                 dir="ltr"
                 label={t("git_integration.connections.form.token")}
-                required={!isEdit}
-                hint={keepHint}
+                required={needsSecret}
+                hint={secretHint}
                 value={token}
                 onChange={(event) => setToken(event.target.value)}
               />

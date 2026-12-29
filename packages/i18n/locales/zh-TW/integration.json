@@ -94,6 +94,7 @@
         "app_id": "應用程式 ID",
         "installation_id": "安裝 ID",
         "private_key": "私密金鑰",
+        "secret_url_changed_hint": "請重新輸入密鑰：已儲存的密鑰絕不會傳送到新的伺服器 URL。",
         "secret_keep_hint": "留空則保留目前的值。",
         "save": "儲存變更",
         "save_failed": "無法儲存連線。"
@@ -120,6 +121,7 @@
         "webhook_on": "已安裝 Webhook",
         "webhook_off": "無自動 Webhook",
         "last_synced": "上次同步 {date}",
+        "last_sync_failed": "上次同步失敗：",
         "never_synced": "尚未同步",
         "sync": "立即同步",
         "sync_queued": "已開始同步。",

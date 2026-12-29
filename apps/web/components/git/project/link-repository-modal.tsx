@@ -214,7 +214,14 @@ function LinkRepositoryForm(props: FormProps & { isSavingRef: RefObject<boolean>
                   label={t("git_integration.project.link.repository")}
                   placeholder={t("git_integration.project.link.search")}
                   value={search}
-                  onChange={(event) => setSearch(event.target.value)}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    // a pick that the new search may no longer show must not be linked unseen
+                    setSelected(null);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") event.preventDefault();
+                  }}
                 />
                 <ul
                   className={cn(

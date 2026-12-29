@@ -39,9 +39,9 @@ from plane.db.models import (
 from plane.utils.git import get_provider
 from plane.utils.git.automation import apply_rules
 from plane.utils.git.automation import audit as _audit
-from plane.utils.git.base import ProviderRateLimited
+from plane.utils.git.base import ProviderError, ProviderRateLimited
 from plane.utils.git.linking import link_work_items
-from plane.utils.git.store import upsert_pipeline, upsert_pull_request
+from plane.utils.git.store import git_enabled, repository_dict, upsert_pipeline, upsert_pull_request
 
 logger = logging.getLogger("plane.git")
 
@@ -211,7 +211,7 @@ def _handle_push(event: GitEvent, repository, provider, payload: dict):
             sha=sha,
             defaults={
                 "message": commit.get("message") or "",
-                "title": commit.get("title") or "",
+                "title": (commit.get("title") or "")[:512],
                 "author_name": commit.get("author_name") or "",
                 "author_email": commit.get("author_email") or "",
                 "url": commit.get("url") or "",
@@ -240,10 +240,10 @@ def _handle_pull_request(event: GitEvent, repository, provider, payload: dict):
     if data and data.get("number"):
         # Fetch the authoritative object; skip only when the API says it is gone.
         try:
-            fetched = provider.get_pull_request(repository, data["number"])
+            fetched = provider.get_pull_request(repository_dict(repository), data["number"])
             if fetched.get("external_id"):
                 data = fetched
-        except Exception as exc:  # noqa: BLE001 - payload data is a valid fallback
+        except ProviderError as exc:  # the payload is a valid fallback when the API cannot answer
             logger.info("git PR fetch failed, using webhook payload: %s", exc)
     if not data:
         return None, []
@@ -331,7 +331,8 @@ def handle_git_event(event: GitEvent) -> float | None:
             event.save(update_fields=["status", "error", "processed_at", "updated_at"])
             return None
 
-        apply_rules(event, links, data or {})
+        if git_enabled(event.workspace):
+            apply_rules(event, links, data or {})
         event.status = "processed"
         event.processed_at = timezone.now()
         event.next_retry_at = None

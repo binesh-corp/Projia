@@ -103,6 +103,10 @@ GIT_PIPELINE_STATUS_CHOICES = (
 )
 
 
+# Encoded branch names and self-hosted paths do not fit the URLField default of 200.
+URL_MAX_LENGTH = 2000
+
+
 def generate_webhook_secret() -> str:
     return secrets.token_hex(32)
 
@@ -114,7 +118,7 @@ class GitConnection(BaseModel):
     provider = models.CharField(max_length=16, choices=GIT_PROVIDER_CHOICES, db_index=True)
     name = models.CharField(max_length=255)
     # Empty means the provider default host (github.com, gitlab.com, ...).
-    base_url = models.URLField(blank=True, default="")
+    base_url = models.URLField(max_length=URL_MAX_LENGTH, blank=True, default="")
     auth_type = models.CharField(max_length=16, choices=GIT_AUTH_TYPE_CHOICES, default=GIT_AUTH_TOKEN)
     access_token = models.TextField(blank=True, default="")
     refresh_token = models.TextField(blank=True, default="")
@@ -180,8 +184,8 @@ class GitRepository(BaseModel):
     external_id = models.CharField(max_length=64)
     name = models.CharField(max_length=255)
     full_name = models.CharField(max_length=512)
-    url = models.URLField(blank=True, default="")
-    clone_url = models.URLField(blank=True, default="")
+    url = models.URLField(max_length=URL_MAX_LENGTH, blank=True, default="")
+    clone_url = models.URLField(max_length=URL_MAX_LENGTH, blank=True, default="")
     default_branch = models.CharField(max_length=255, blank=True, default="")
     is_private = models.BooleanField(default=True)
     webhook_id = models.CharField(max_length=64, blank=True, default="")
@@ -233,7 +237,7 @@ class GitWebhook(BaseModel):
         GitRepository, on_delete=models.CASCADE, null=True, blank=True, related_name="webhooks"
     )
     external_id = models.CharField(max_length=64, blank=True, default="")
-    url = models.URLField()
+    url = models.URLField(max_length=URL_MAX_LENGTH)
     events = models.JSONField(default=list)
     is_active = models.BooleanField(default=True)
     last_delivery_at = models.DateTimeField(null=True, blank=True)
@@ -290,7 +294,7 @@ class GitBranch(BaseModel):
     name = models.CharField(max_length=255)
     head_sha = models.CharField(max_length=64, blank=True, default="")
     is_default = models.BooleanField(default=False)
-    url = models.URLField(blank=True, default="")
+    url = models.URLField(max_length=URL_MAX_LENGTH, blank=True, default="")
     metadata = models.JSONField(default=dict)
 
     class Meta:
@@ -309,7 +313,7 @@ class GitCommit(BaseModel):
     title = models.CharField(max_length=512, blank=True, default="")
     author_name = models.CharField(max_length=255, blank=True, default="")
     author_email = models.EmailField(blank=True, default="")
-    url = models.URLField(blank=True, default="")
+    url = models.URLField(max_length=URL_MAX_LENGTH, blank=True, default="")
     committed_at = models.DateTimeField(null=True, blank=True)
     metadata = models.JSONField(default=dict)
 
@@ -335,7 +339,7 @@ class GitPullRequest(BaseModel):
     target_branch = models.CharField(max_length=255, blank=True, default="")
     author_name = models.CharField(max_length=255, blank=True, default="")
     author_username = models.CharField(max_length=255, blank=True, default="")
-    url = models.URLField(blank=True, default="")
+    url = models.URLField(max_length=URL_MAX_LENGTH, blank=True, default="")
     additions = models.PositiveIntegerField(null=True, blank=True)
     deletions = models.PositiveIntegerField(null=True, blank=True)
     changed_files = models.PositiveIntegerField(null=True, blank=True)
@@ -369,7 +373,7 @@ class GitReview(BaseModel):
     reviewer_username = models.CharField(max_length=255, blank=True, default="")
     state = models.CharField(max_length=24, default="commented")
     body = models.TextField(blank=True, default="")
-    url = models.URLField(blank=True, default="")
+    url = models.URLField(max_length=URL_MAX_LENGTH, blank=True, default="")
     submitted_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
@@ -390,7 +394,7 @@ class GitPipeline(BaseModel):
     status = models.CharField(max_length=24, choices=GIT_PIPELINE_STATUS_CHOICES, default="pending", db_index=True)
     sha = models.CharField(max_length=64, blank=True, default="")
     ref = models.CharField(max_length=512, blank=True, default="")
-    url = models.URLField(blank=True, default="")
+    url = models.URLField(max_length=URL_MAX_LENGTH, blank=True, default="")
     started_at = models.DateTimeField(null=True, blank=True)
     finished_at = models.DateTimeField(null=True, blank=True)
     metadata = models.JSONField(default=dict)
@@ -419,7 +423,7 @@ class GitWorkItemLink(BaseModel):
     kind = models.CharField(max_length=16, choices=GIT_LINK_KIND_CHOICES)
     external_id = models.CharField(max_length=255, blank=True, default="")
     title = models.CharField(max_length=512, blank=True, default="")
-    url = models.URLField(blank=True, default="")
+    url = models.URLField(max_length=URL_MAX_LENGTH, blank=True, default="")
     state = models.CharField(max_length=32, blank=True, default="")
     branch_name = models.CharField(max_length=255, blank=True, default="")
     target_branch = models.CharField(max_length=255, blank=True, default="")

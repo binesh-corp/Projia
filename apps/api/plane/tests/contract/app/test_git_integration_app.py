@@ -267,7 +267,7 @@ def test_missed_event_dead_letter_and_replay_processing(workspace, create_user, 
     )
 
     def boom(self, repo, number):
-        raise RuntimeError("unexpected failure")
+        raise ProviderError("unexpected failure")
 
     monkeypatch.setattr("plane.utils.git.github.GitHubProvider.get_pull_request", boom)
     # The payload fallback should still succeed after a fetch failure, so processing works.

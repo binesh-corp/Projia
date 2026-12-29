@@ -94,6 +94,7 @@
         "app_id": "App-ID",
         "installation_id": "Installations-ID",
         "private_key": "Privater Schlüssel",
+        "secret_url_changed_hint": "Geben Sie das Geheimnis erneut ein: Das gespeicherte wird nie an eine neue Server-URL gesendet.",
         "secret_keep_hint": "Leer lassen, um den aktuellen Wert beizubehalten.",
         "save": "Änderungen speichern",
         "save_failed": "Verbindung konnte nicht gespeichert werden."
@@ -120,6 +121,7 @@
         "webhook_on": "Webhook installiert",
         "webhook_off": "Kein automatischer Webhook",
         "last_synced": "Zuletzt synchronisiert {date}",
+        "last_sync_failed": "Die letzte Synchronisierung ist fehlgeschlagen:",
         "never_synced": "Noch nicht synchronisiert",
         "sync": "Jetzt synchronisieren",
         "sync_queued": "Synchronisierung gestartet.",

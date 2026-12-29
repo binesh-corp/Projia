@@ -149,3 +149,17 @@ def test_rejected_url_becomes_provider_error(monkeypatch):
     with pytest.raises(ProviderError) as info:
         provider.request("GET", "/user")
     assert "not allowed" in str(info.value)
+
+
+def test_gitlab_repository_typed_by_name_is_addressed_by_encoded_path(monkeypatch):
+    urls = []
+
+    def fake_fetch(method, url, **kwargs):
+        urls.append(url)
+        return FakeResponse(200, {"id": 7, "path_with_namespace": "group/app"})
+
+    monkeypatch.setattr("plane.utils.git.base.pinned_fetch", fake_fetch)
+    provider = GitLabProvider(FakeConnection("gitlab"))
+    repo = provider.get_repository({"external_id": "", "full_name": "group/app"})
+    assert urls == ["https://gitlab.com/api/v4/projects/group%2Fapp"]
+    assert repo["external_id"] == "7"

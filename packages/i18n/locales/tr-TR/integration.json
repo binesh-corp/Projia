@@ -94,6 +94,7 @@
         "app_id": "Uygulama ID'si",
         "installation_id": "Kurulum ID'si",
         "private_key": "Özel anahtar",
+        "secret_url_changed_hint": "Gizli bilgiyi yeniden girin: kayıtlı olan yeni bir sunucu URL'sine asla gönderilmez.",
         "secret_keep_hint": "Mevcut değeri korumak için boş bırakın.",
         "save": "Değişiklikleri kaydet",
         "save_failed": "Bağlantı kaydedilemedi."
@@ -120,6 +121,7 @@
         "webhook_on": "Webhook kurulu",
         "webhook_off": "Otomatik webhook yok",
         "last_synced": "Son eşitleme {date}",
+        "last_sync_failed": "Son eşitleme başarısız oldu:",
         "never_synced": "Henüz eşitlenmedi",
         "sync": "Şimdi eşitle",
         "sync_queued": "Eşitleme başlatıldı.",

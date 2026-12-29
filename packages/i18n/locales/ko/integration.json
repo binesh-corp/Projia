@@ -94,6 +94,7 @@
         "app_id": "앱 ID",
         "installation_id": "설치 ID",
         "private_key": "개인 키",
+        "secret_url_changed_hint": "시크릿을 다시 입력하십시오. 저장된 값은 새 서버 URL로 전송되지 않습니다.",
         "secret_keep_hint": "현재 값을 유지하려면 비워 두십시오.",
         "save": "변경 사항 저장",
         "save_failed": "연결을 저장할 수 없습니다."
@@ -120,6 +121,7 @@
         "webhook_on": "Webhook 설치됨",
         "webhook_off": "자동 Webhook 없음",
         "last_synced": "마지막 동기화 {date}",
+        "last_sync_failed": "마지막 동기화에 실패했습니다:",
         "never_synced": "아직 동기화되지 않음",
         "sync": "지금 동기화",
         "sync_queued": "동기화를 시작했습니다.",

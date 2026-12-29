@@ -25,6 +25,8 @@ class FakeProvider:
     """Stands in for a provider adapter; returns list shapes with None statistics."""
 
     capabilities = {"pipelines": True}
+    PAGE_SIZE = 100
+    SYNC_PR_STATES = ("open", "closed", "merged")
 
     def __init__(self, pulls=(), pipelines=(), auth_error=None, pipeline_error=None):
         self.pulls = list(pulls)
@@ -141,7 +143,9 @@ def test_sweep_requeues_old_received_and_stuck_processing(workspace, create_user
     exhausted = _event(workspace, connection, repository, "s-4", "processing", timedelta(minutes=20), attempts=5)
 
     enqueued = []
-    monkeypatch.setattr("plane.bgtasks.git_event_task.enqueue_git_event", lambda event_id: enqueued.append(str(event_id)))
+    monkeypatch.setattr(
+        "plane.bgtasks.git_event_task.enqueue_git_event", lambda event_id: enqueued.append(str(event_id))
+    )
 
     assert retry_stale_git_events() == 2
     assert sorted(enqueued) == sorted([str(old_received.id), str(stuck.id)])
@@ -194,7 +198,7 @@ def test_replay_allows_stuck_processing(session_client, workspace, create_user, 
 @pytest.mark.django_db
 def test_sync_auth_failure_marks_connection_error(workspace, create_user, monkeypatch):
     connection, repository, *_ = _setup(workspace, create_user)
-    fake = FakeProvider(auth_error=ProviderAuthError("token revoked"))
+    fake = FakeProvider(auth_error=ProviderAuthError("token revoked", status_code=401))
     monkeypatch.setattr("plane.bgtasks.git_sync_task.get_provider", lambda conn: fake)
 
     # A revoked token must not raise a retry; the result is shown on the connection.

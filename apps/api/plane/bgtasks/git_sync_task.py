@@ -34,29 +34,23 @@ from plane.db.models import (
     GitSyncCheckpoint,
 )
 from plane.utils.git import get_provider
-from plane.utils.git.base import ProviderAuthError, ProviderError, ProviderNotFound, ProviderRateLimited
+from plane.utils.git.base import ProviderAuthError, ProviderError, ProviderRateLimited
 from plane.utils.git.linking import link_work_items
-from plane.utils.git.store import upsert_pipeline, upsert_pull_request
+from plane.utils.git.store import git_enabled, repository_dict, upsert_pipeline, upsert_pull_request
 
 logger = logging.getLogger("plane.git")
 
 SYNC_PAGE_LIMIT = 10
+PR_PAGE_SIZE = 50
+# A renamed or moved repository answers its old name with one of these.
+MOVED_STATUSES = (301, 302, 307, 308, 404)
 SWEEP_BATCH = 500
-
-
-def _repository_dict(repository: GitRepository) -> dict:
-    return {
-        "external_id": repository.external_id,
-        "full_name": repository.full_name,
-        "default_branch": repository.default_branch,
-        "url": repository.url,
-    }
 
 
 def _sync_branches(repository, provider):
     count = 0
     for page in range(1, SYNC_PAGE_LIMIT + 1):
-        branches = provider.list_branches(_repository_dict(repository), page=page)
+        branches = provider.list_branches(repository_dict(repository), page=page, per_page=provider.PAGE_SIZE)
         if not branches:
             break
         with transaction.atomic():
@@ -82,16 +76,18 @@ def _sync_branches(repository, provider):
                     branch_name=branch_obj.name,
                 )
                 count += 1
-        if len(branches) < 100:
+        if len(branches) < provider.PAGE_SIZE:
             break
     return count
 
 
 def _sync_pull_requests(repository, provider):
     count = 0
-    for state in ("open", "closed", "merged"):
+    for state in provider.SYNC_PR_STATES:
         for page in range(1, SYNC_PAGE_LIMIT + 1):
-            pulls = provider.list_pull_requests(_repository_dict(repository), state=state, page=page)
+            pulls = provider.list_pull_requests(
+                repository_dict(repository), state=state, page=page, per_page=PR_PAGE_SIZE
+            )
             if not pulls:
                 break
             with transaction.atomic():
@@ -121,7 +117,7 @@ def _sync_pull_requests(repository, provider):
                         metadata={"number": pr.number, "is_draft": pr.is_draft},
                     )
                     count += 1
-            if len(pulls) < 50:
+            if len(pulls) < PR_PAGE_SIZE:
                 break
     return count
 
@@ -130,7 +126,7 @@ def _sync_pipelines(repository, provider):
     if not provider.supports("pipelines"):
         return 0
     try:
-        pipelines = provider.list_pipelines(_repository_dict(repository), page=1, per_page=20)
+        pipelines = provider.list_pipelines(repository_dict(repository), page=1, per_page=20)
     except ProviderError as exc:
         # 401 means the token itself is dead and must reach the connection. A 403 only means this
         # token cannot read pipelines (no Actions permission, CI disabled); branches and PRs still work.
@@ -164,6 +160,27 @@ def _mark_connection_error(connection, message: str) -> None:
     connection.save(update_fields=["status", "last_error", "updated_at"])
 
 
+def _record_sync_error(repository, message: str) -> None:
+    """Keep the reason a sync failed on the repository it failed for."""
+    repository.metadata = {**(repository.metadata or {}), "sync_error": message[:2000]}
+    repository.save(update_fields=["metadata", "updated_at"])
+
+
+def _refresh_renamed(repository) -> bool:
+    """Look the repository up by its id and store the new name. True when the name changed."""
+    try:
+        remote = get_provider(repository.connection).get_repository_by_id(repository.external_id)
+    except ProviderError:
+        return False
+    if remote["external_id"] != repository.external_id or remote["full_name"] in ("", repository.full_name):
+        return False
+    fields = ["name", "full_name", "url", "clone_url", "default_branch"]
+    for field in fields:
+        setattr(repository, field, remote[field])
+    repository.save(update_fields=[*fields, "updated_at"])
+    return True
+
+
 def run_repository_sync(repository: GitRepository) -> dict:
     provider = get_provider(repository.connection)
     checkpoint, _ = GitSyncCheckpoint.objects.get_or_create(repository=repository, key="full_sync")
@@ -181,7 +198,8 @@ def run_repository_sync(repository: GitRepository) -> dict:
         checkpoint.save(update_fields=["cursor", "last_synced_at", "metadata", "updated_at"])
         repository.last_synced_at = now
         repository.capabilities = provider.capabilities
-        repository.save(update_fields=["last_synced_at", "capabilities", "updated_at"])
+        repository.metadata = {k: v for k, v in (repository.metadata or {}).items() if k != "sync_error"}
+        repository.save(update_fields=["last_synced_at", "capabilities", "metadata", "updated_at"])
         connection = repository.connection
         if connection.status == "error":
             # A successful sync proves the credentials work again.
@@ -197,16 +215,26 @@ def sync_git_repository(self, repository_id: str):
     if repository is None:
         return
     try:
-        return run_repository_sync(repository)
+        try:
+            return run_repository_sync(repository)
+        except ProviderError as exc:
+            if exc.status_code not in MOVED_STATUSES or not _refresh_renamed(repository):
+                raise
+            return run_repository_sync(repository)
     except ProviderAuthError as exc:
-        # Retrying cannot fix a revoked or expired token; the connection shows the error instead.
+        # Retrying cannot fix refused credentials. A 401 means the token is dead for every repository;
+        # a 403 only means it may not read this one.
         logger.warning("git sync auth failed for %s: %s", repository.full_name, exc)
-        _mark_connection_error(repository.connection, str(exc))
+        if exc.status_code == 401:
+            _mark_connection_error(repository.connection, str(exc))
+        else:
+            _record_sync_error(repository, str(exc))
         return None
     except ProviderRateLimited as exc:
         raise self.retry(exc=exc, countdown=exc.retry_after or 60)
-    except (ProviderError, ProviderNotFound) as exc:
+    except ProviderError as exc:
         logger.warning("git sync failed for %s: %s", repository.full_name, exc)
+        _record_sync_error(repository, str(exc))
         raise self.retry(exc=exc, countdown=120)
 
 
@@ -221,7 +249,13 @@ def reconcile_git_repositories():
     cutoff = timezone.now() - timedelta(minutes=30)
     queued = 0
     queryset = GitProjectMapping.objects.filter(is_active=True).values_list("repository_id", flat=True).distinct()
-    for repository in GitRepository.objects.filter(id__in=list(queryset), connection__status="active"):
+    repositories = GitRepository.objects.filter(id__in=list(queryset), connection__status="active")
+    enabled = {}
+    for repository in repositories.select_related("workspace"):
+        if repository.workspace_id not in enabled:
+            enabled[repository.workspace_id] = git_enabled(repository.workspace)
+        if not enabled[repository.workspace_id]:
+            continue
         if repository.last_synced_at and repository.last_synced_at > cutoff:
             continue
         try:
@@ -267,12 +301,16 @@ def _stale_events(now):
 
 def _sweep_one(event_id, now) -> bool:
     """Dead-letter or requeue one still-stale row. Returns True only when this call requeued it."""
-    dead = _stale_events(now).filter(pk=event_id, status="processing", attempts__gte=MAX_ATTEMPTS).update(
-        status="dead",
-        error="Processing stalled after the maximum number of attempts",
-        processed_at=now,
-        next_retry_at=None,
-        updated_at=now,
+    dead = (
+        _stale_events(now)
+        .filter(pk=event_id, status="processing", attempts__gte=MAX_ATTEMPTS)
+        .update(
+            status="dead",
+            error="Processing stalled after the maximum number of attempts",
+            processed_at=now,
+            next_retry_at=None,
+            updated_at=now,
+        )
     )
     if dead:
         event = GitEvent.objects.get(pk=event_id)

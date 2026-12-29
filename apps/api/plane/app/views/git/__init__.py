@@ -55,10 +55,11 @@ from plane.db.models import (
     Workspace,
     WorkspaceMember,
 )
+from plane.db.models.integration.git import generate_webhook_secret
 from plane.utils.git import get_provider
 from plane.utils.git.base import ProviderAuthError, ProviderError, ProviderRateLimited
 from plane.utils.git.linking import link_work_items
-from plane.utils.git.store import upsert_pull_request
+from plane.utils.git.store import git_enabled, repository_dict as repository_full, upsert_pull_request
 from plane.utils.ip_address import validate_url
 from plane.utils.git.github import GitHubProvider
 from plane.utils.git.gitlab import GitLabProvider
@@ -178,10 +179,7 @@ class GitConnectionEndpoint(BaseAPIView):
             connection.set_refresh_token(data["refresh_token"])
         if data.get("app_private_key"):
             connection.set_app_private_key(data["app_private_key"])
-        secret = (
-            data.get("webhook_secret") or hashlib.sha256(f"{workspace.id}:{name}:{timezone.now()}".encode()).hexdigest()
-        )
-        connection.set_webhook_secret(secret)
+        connection.set_webhook_secret(data.get("webhook_secret") or generate_webhook_secret())
         connection.save()
         _audit(
             workspace.id,
@@ -210,6 +208,15 @@ class GitConnectionEndpoint(BaseAPIView):
             host_error = _validate_host(base_url)
             if host_error:
                 return Response({"error": host_error}, status=status.HTTP_400_BAD_REQUEST)
+            if base_url != connection.base_url:
+                # The stored secrets belong to the old server and must never be sent to the new one.
+                is_app = connection.auth_type == "github_app"
+                required = "app_private_key" if is_app else "access_token"
+                if not data.get(required):
+                    return Response(
+                        {"error": f"{required} is required when base_url changes"}, status=status.HTTP_400_BAD_REQUEST
+                    )
+                connection.set_refresh_token("")
             connection.base_url = base_url
         if data.get("access_token"):
             connection.set_access_token(data["access_token"])
@@ -219,10 +226,12 @@ class GitConnectionEndpoint(BaseAPIView):
             connection.set_refresh_token(data["refresh_token"])
         if data.get("app_private_key"):
             connection.set_app_private_key(data["app_private_key"])
+            if connection.auth_type == "github_app":
+                # Drop the cached installation token; the next call asks for a new one.
+                connection.set_access_token("")
+                connection.token_expires_at = None
         if data.get("rotate_webhook_secret"):
-            connection.set_webhook_secret(
-                data.get("webhook_secret") or hashlib.sha256(f"{connection.id}:{timezone.now()}".encode()).hexdigest()
-            )
+            connection.set_webhook_secret(data.get("webhook_secret") or generate_webhook_secret())
         if "status" in data and data["status"] in ("active", "error", "revoked"):
             connection.status = data["status"]
         connection.save()
@@ -300,7 +309,7 @@ class GitRemoteRepositoriesEndpoint(BaseAPIView):
 class GitProjectRepositoryEndpoint(BaseAPIView):
     feature_flag = GIT_FEATURE_FLAG
 
-    @allow_permission(allowed_roles=[ROLE.MEMBER], level="PROJECT")
+    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER], level="PROJECT")
     def get(self, request, slug, project_id):
         mappings = GitProjectMapping.objects.filter(
             project_id=project_id, workspace__slug=slug, is_active=True
@@ -425,16 +434,6 @@ class GitProjectRepositoryEndpoint(BaseAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-def repository_full(repository):
-    """Shape a stored GitRepository as the dict adapters expect."""
-    return {
-        "external_id": repository.external_id,
-        "full_name": repository.full_name,
-        "default_branch": repository.default_branch,
-        "url": repository.url,
-    }
-
-
 def _get_mapping(slug, project_id, mapping_id=None, repository_id=None):
     queryset = GitProjectMapping.objects.filter(
         project_id=project_id, workspace__slug=slug, is_active=True
@@ -485,7 +484,7 @@ class GitRepositorySyncEndpoint(BaseAPIView):
 class GitRepositoryBranchesEndpoint(BaseAPIView):
     feature_flag = GIT_FEATURE_FLAG
 
-    @allow_permission(allowed_roles=[ROLE.MEMBER], level="PROJECT")
+    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER], level="PROJECT")
     def get(self, request, slug, project_id, mapping_id):
         mapping = _get_mapping(slug, project_id, mapping_id=mapping_id)
         if mapping is None:
@@ -501,7 +500,7 @@ class GitRepositoryBranchesEndpoint(BaseAPIView):
 class GitRepositoryPullRequestsEndpoint(BaseAPIView):
     feature_flag = GIT_FEATURE_FLAG
 
-    @allow_permission(allowed_roles=[ROLE.MEMBER], level="PROJECT")
+    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER], level="PROJECT")
     def get(self, request, slug, project_id, mapping_id, number=None):
         mapping = _get_mapping(slug, project_id, mapping_id=mapping_id)
         if mapping is None:
@@ -527,7 +526,7 @@ class GitWorkItemDevelopmentEndpoint(BaseAPIView):
 
     feature_flag = GIT_FEATURE_FLAG
 
-    @allow_permission(allowed_roles=[ROLE.MEMBER], level="PROJECT")
+    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER], level="PROJECT")
     def get(self, request, slug, project_id, work_item_id):
         work_item = Issue.objects.filter(
             id=work_item_id, project_id=project_id, workspace__slug=slug, deleted_at__isnull=True
@@ -571,7 +570,7 @@ class GitWorkItemDevelopmentEndpoint(BaseAPIView):
             }
         )
 
-    @allow_permission(allowed_roles=[ROLE.MEMBER], level="PROJECT")
+    @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER], level="PROJECT")
     def post(self, request, slug, project_id, work_item_id):
         work_item = Issue.objects.filter(
             id=work_item_id, project_id=project_id, workspace__slug=slug, deleted_at__isnull=True
@@ -848,7 +847,7 @@ class GitAutomationRuleEndpoint(BaseAPIView):
 
     @allow_permission(allowed_roles=[ROLE.ADMIN], level="PROJECT")
     def delete(self, request, slug, project_id, pk):
-        deleted, _ = GitAutomationRule.objects.filter(id=pk, project_id=project_id, workspace__slug=slug).delete()
+        deleted = GitAutomationRule.objects.filter(id=pk, project_id=project_id, workspace__slug=slug).delete()
         if not deleted:
             return Response({"error": "Rule not found"}, status=status.HTTP_404_NOT_FOUND)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -937,6 +936,9 @@ class GitWebhookReceiverView(APIView):
             valid = False
         if not valid:
             return Response({"error": "Invalid signature"}, status=status.HTTP_401_UNAUTHORIZED)
+        # A 2xx keeps the provider from retrying or disabling the hook while the feature is off.
+        if not git_enabled(connection.workspace):
+            return Response({"status": "ignored"}, status=status.HTTP_200_OK)
 
         normalized = adapter.parse_event(request.headers, payload, raw_body)
         repository = GitRepository.objects.filter(

@@ -94,6 +94,7 @@
         "app_id": "ID-ul aplicației",
         "installation_id": "ID-ul instalării",
         "private_key": "Cheie privată",
+        "secret_url_changed_hint": "Introduceți din nou secretul: cel salvat nu este trimis niciodată la un URL de server nou.",
         "secret_keep_hint": "Lăsați gol pentru a păstra valoarea actuală.",
         "save": "Salvați modificările",
         "save_failed": "Conexiunea nu a putut fi salvată."
@@ -120,6 +121,7 @@
         "webhook_on": "Webhook instalat",
         "webhook_off": "Fără webhook automat",
         "last_synced": "Ultima sincronizare {date}",
+        "last_sync_failed": "Ultima sincronizare a eșuat:",
         "never_synced": "Încă nesincronizat",
         "sync": "Sincronizează acum",
         "sync_queued": "Sincronizarea a început.",

@@ -94,6 +94,7 @@
         "app_id": "ID ứng dụng",
         "installation_id": "ID cài đặt",
         "private_key": "Khóa riêng tư",
+        "secret_url_changed_hint": "Hãy nhập lại mã bí mật: mã đã lưu không bao giờ được gửi đến URL máy chủ mới.",
         "secret_keep_hint": "Để trống để giữ giá trị hiện tại.",
         "save": "Lưu thay đổi",
         "save_failed": "Không thể lưu kết nối."
@@ -120,6 +121,7 @@
         "webhook_on": "Đã cài webhook",
         "webhook_off": "Không có webhook tự động",
         "last_synced": "Đồng bộ lần cuối {date}",
+        "last_sync_failed": "Lần đồng bộ gần nhất không thành công:",
         "never_synced": "Chưa đồng bộ",
         "sync": "Đồng bộ ngay",
         "sync_queued": "Đã bắt đầu đồng bộ.",

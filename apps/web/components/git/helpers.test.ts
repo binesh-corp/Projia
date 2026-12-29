@@ -49,6 +49,12 @@ describe("gitCheckoutCommand", () => {
     expect(gitCheckoutCommand("feat/P-1_fix.v2")).toBe("git fetch origin && git checkout feat/P-1_fix.v2");
     expect(gitCheckoutCommand("a;rm$(x)'b")).toBe("git fetch origin && git checkout 'a;rm$(x)'\\''b'");
   });
+
+  it("gives no command for a name git or the terminal would act on", () => {
+    expect(gitCheckoutCommand("--upload-pack=x")).toBeNull();
+    expect(gitCheckoutCommand("a\nrm -rf ~")).toBeNull();
+    expect(gitCheckoutCommand("a\u001b[2J")).toBeNull();
+  });
 });
 
 describe("isKnownGitState", () => {

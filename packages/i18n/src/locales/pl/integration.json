@@ -94,6 +94,7 @@
         "app_id": "ID aplikacji",
         "installation_id": "ID instalacji",
         "private_key": "Klucz prywatny",
+        "secret_url_changed_hint": "Wpisz sekret ponownie: zapisany nigdy nie jest wysyłany pod nowy adres URL serwera.",
         "secret_keep_hint": "Pozostaw puste, aby zachować obecną wartość.",
         "save": "Zapisz zmiany",
         "save_failed": "Nie udało się zapisać połączenia."
@@ -120,6 +121,7 @@
         "webhook_on": "Webhook zainstalowany",
         "webhook_off": "Brak automatycznego webhooka",
         "last_synced": "Ostatnia synchronizacja {date}",
+        "last_sync_failed": "Ostatnia synchronizacja nie powiodła się:",
         "never_synced": "Jeszcze nie zsynchronizowano",
         "sync": "Synchronizuj teraz",
         "sync_queued": "Rozpoczęto synchronizację.",
