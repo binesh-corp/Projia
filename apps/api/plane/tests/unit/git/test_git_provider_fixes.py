@@ -79,7 +79,8 @@ def test_github_app_installation_token_does_not_recurse(monkeypatch):
     connection = FakeConnection("github", auth_type="github_app", token="", app_key=_rsa_pem())
     provider = GitHubProvider(connection)
 
-    assert provider.verify_credentials()["login"] == "a"
+    assert provider.verify_credentials() == {"login": "", "name": "GitHub App", "url": ""}
+    assert calls[1]["url"].startswith("https://api.github.com/installation/repositories?")
     assert calls[0]["url"].endswith("/app/installations/678/access_tokens")
     assert calls[0]["headers"]["Authorization"].startswith("Bearer ey")
     assert calls[1]["headers"]["Authorization"] == "Bearer inst-1"

@@ -36,7 +36,7 @@ from plane.app.serializers.git import (
     ManualGitLinkSerializer,
 )
 from plane.app.views.base import BaseAPIView
-from plane.bgtasks.git_event_task import enqueue_git_event
+from plane.bgtasks.git_event_task import STALE_PROCESSING, enqueue_git_event
 from plane.bgtasks.git_sync_task import sync_git_repository
 from plane.db.models import (
     GitAuditLog,
@@ -56,6 +56,7 @@ from plane.db.models import (
 from plane.utils.git import get_provider
 from plane.utils.git.base import ProviderAuthError, ProviderError, ProviderRateLimited
 from plane.utils.git.linking import link_work_items
+from plane.utils.git.store import upsert_pull_request
 from plane.utils.ip_address import validate_url
 from plane.utils.git.github import GitHubProvider
 from plane.utils.git.gitlab import GitLabProvider
@@ -602,9 +603,7 @@ class GitWorkItemLinkDeleteEndpoint(BaseAPIView):
 
 
 def _upsert_pr_from_data(repository, data):
-    from plane.bgtasks.git_event_task import _upsert_pull_request
-
-    return _upsert_pull_request(repository, get_provider(repository.connection), data)
+    return upsert_pull_request(repository, data)
 
 
 class GitCreateBranchEndpoint(BaseAPIView):
@@ -754,7 +753,7 @@ class GitEventReplayEndpoint(BaseAPIView):
         event = GitEvent.objects.filter(workspace__slug=slug, pk=pk).first()
         if event is None:
             return Response({"error": "Event not found"}, status=status.HTTP_404_NOT_FOUND)
-        if event.status == "processing":
+        if event.status == "processing" and event.updated_at > timezone.now() - STALE_PROCESSING:
             return Response({"error": "Event is already processing"}, status=status.HTTP_409_CONFLICT)
         event.status = "received"
         event.attempts = 0

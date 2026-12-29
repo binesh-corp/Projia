@@ -19,6 +19,7 @@ from datetime import timedelta
 
 # Django imports
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 
 # Third party imports
@@ -42,11 +43,15 @@ from plane.db.models import (
 from plane.utils.git import get_provider
 from plane.utils.git.base import ProviderRateLimited
 from plane.utils.git.linking import link_work_items
+from plane.utils.git.store import upsert_pipeline, upsert_pull_request
 
 logger = logging.getLogger("plane.git")
 
 MAX_ATTEMPTS = 5
 BASE_RETRY_SECONDS = 30
+# A row left "received" this long was never picked up; one left "processing" this long lost its worker.
+STALE_RECEIVED = timedelta(minutes=5)
+STALE_PROCESSING = timedelta(minutes=15)
 
 
 def backoff_seconds(attempt: int) -> int:
@@ -89,36 +94,6 @@ def _audit(event: GitEvent, action: str, target_type: str = "", target_id: str =
     )
 
 
-def _upsert_pull_request(repository, provider, data: dict) -> GitPullRequest:
-    defaults = {
-        "number": data.get("number") or 0,
-        "title": data.get("title") or "",
-        "body": data.get("body") or "",
-        "state": data.get("state") or "open",
-        "is_draft": bool(data.get("is_draft")),
-        "source_branch": data.get("source_branch") or "",
-        "target_branch": data.get("target_branch") or "",
-        "author_name": data.get("author_name") or "",
-        "author_username": data.get("author_username") or "",
-        "url": data.get("url") or "",
-        "additions": data.get("additions"),
-        "deletions": data.get("deletions"),
-        "changed_files": data.get("changed_files"),
-        "commits_count": data.get("commits_count"),
-        "mergeable": data.get("mergeable"),
-        "has_conflicts": bool(data.get("has_conflicts")),
-        "merged_at": data.get("merged_at"),
-        "closed_at": data.get("closed_at"),
-        "last_synced_at": timezone.now(),
-    }
-    pr, _ = GitPullRequest.objects.update_or_create(
-        repository=repository,
-        external_id=str(data.get("external_id")),
-        defaults=defaults,
-    )
-    return pr
-
-
 def _link_pull_request(event: GitEvent, repository, pr: GitPullRequest):
     return link_work_items(
         workspace_id=event.workspace_id,
@@ -133,27 +108,6 @@ def _link_pull_request(event: GitEvent, repository, pr: GitPullRequest):
         target_branch=pr.target_branch,
         metadata={"number": pr.number, "is_draft": pr.is_draft},
     )
-
-
-def _upsert_pipeline(event: GitEvent, repository, provider, data: dict) -> GitPipeline:
-    pull_request = None
-    if data.get("pr_number"):
-        pull_request = GitPullRequest.objects.filter(repository=repository, number=data["pr_number"]).first()
-    pipeline, _ = GitPipeline.objects.update_or_create(
-        repository=repository,
-        external_id=str(data.get("external_id")),
-        defaults={
-            "pull_request": pull_request,
-            "name": data.get("name") or "",
-            "status": data.get("status") or "pending",
-            "sha": data.get("sha") or "",
-            "ref": data.get("ref") or "",
-            "url": data.get("url") or "",
-            "started_at": data.get("started_at"),
-            "finished_at": data.get("finished_at"),
-        },
-    )
-    return pipeline
 
 
 def _link_pipeline(event: GitEvent, repository, pipeline: GitPipeline):
@@ -305,7 +259,7 @@ def _handle_pull_request(event: GitEvent, repository, provider, payload: dict):
             logger.info("git PR fetch failed, using webhook payload: %s", exc)
     if not data:
         return []
-    pr = _upsert_pull_request(repository, provider, data)
+    pr = upsert_pull_request(repository, data)
     return _link_pull_request(event, repository, pr)
 
 
@@ -335,7 +289,7 @@ def _handle_pipeline(event: GitEvent, repository, provider, payload: dict):
     data = provider.extract_pipeline(payload)
     if not data:
         return []
-    pipeline = _upsert_pipeline(event, repository, provider, data)
+    pipeline = upsert_pipeline(repository, data)
     return _link_pipeline(event, repository, pipeline)
 
 
@@ -403,15 +357,24 @@ def _apply_automation_rules(event: GitEvent, links):
                 )
 
 
+def _claim(event: GitEvent) -> bool:
+    """Take ownership of a row in one UPDATE. Only one worker can win a given attempt."""
+    claimed = GitEvent.objects.filter(pk=event.pk, status__in=("received", "failed")).update(
+        status="processing",
+        attempts=F("attempts") + 1,
+        error="",
+        updated_at=timezone.now(),
+    )
+    if not claimed:
+        return False
+    event.refresh_from_db(fields=["status", "attempts", "error", "updated_at"])
+    return True
+
+
 def handle_git_event(event: GitEvent) -> float | None:
     """Process one inbox row. Returns the retry delay in seconds, or None when done."""
-    if event.status in ("processed", "skipped", "dead"):
+    if not _claim(event):
         return None
-
-    event.status = "processing"
-    event.attempts = (event.attempts or 0) + 1
-    event.error = ""
-    event.save(update_fields=["status", "attempts", "error", "updated_at"])
 
     try:
         repository = _mapped_repository(event)

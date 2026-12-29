@@ -260,6 +260,10 @@ class GitHubProvider(BaseGitProvider):
 
     # -- reads ----------------------------------------------------------
     def verify_credentials(self):
+        if self.connection.auth_type == "github_app":
+            # Installation tokens act for the app, not a user, so GET /user is forbidden for them.
+            self.request("GET", "/installation/repositories", params={"per_page": 1})
+            return {"login": "", "name": "GitHub App", "url": ""}
         user = self.request("GET", "/user")
         return {"login": user.get("login", ""), "name": user.get("name", ""), "url": user.get("html_url", "")}
 

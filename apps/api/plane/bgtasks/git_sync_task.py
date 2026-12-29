@@ -5,8 +5,9 @@
 """Initial / incremental sync and periodic reconciliation via provider APIs.
 
 Used for the initial backfill and for catching webhooks that were missed.
-The checkpoint moves only after the data it covers was committed, so a worker
-crash re-processes safely (upserts and links are idempotent).
+Provider HTTP calls run outside any database transaction; each page of rows is
+written in its own short transaction (upserts and links are idempotent), and
+the checkpoint moves last, so a worker crash re-processes safely.
 """
 
 # Python imports
@@ -15,28 +16,31 @@ from datetime import timedelta
 
 # Django imports
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 # Third party imports
 from celery import shared_task
 
 # Module imports
+from plane.bgtasks.git_event_task import MAX_ATTEMPTS, STALE_PROCESSING, STALE_RECEIVED
 from plane.db.models import (
     GitBranch,
     GitEvent,
-    GitPipeline,
     GitProjectMapping,
     GitPullRequest,
     GitRepository,
     GitSyncCheckpoint,
 )
 from plane.utils.git import get_provider
-from plane.utils.git.base import ProviderError, ProviderNotFound, ProviderRateLimited
+from plane.utils.git.base import ProviderAuthError, ProviderError, ProviderNotFound, ProviderRateLimited
 from plane.utils.git.linking import link_work_items
+from plane.utils.git.store import upsert_pipeline, upsert_pull_request
 
 logger = logging.getLogger("plane.git")
 
 SYNC_PAGE_LIMIT = 10
+SWEEP_BATCH = 500
 
 
 def _repository_dict(repository: GitRepository) -> dict:
@@ -54,28 +58,29 @@ def _sync_branches(repository, provider):
         branches = provider.list_branches(_repository_dict(repository), page=page)
         if not branches:
             break
-        for branch in branches:
-            branch_obj, _ = GitBranch.objects.update_or_create(
-                repository=repository,
-                name=branch["name"],
-                defaults={
-                    "head_sha": branch.get("head_sha") or "",
-                    "is_default": bool(branch.get("is_default")),
-                    "url": branch.get("url") or "",
-                },
-            )
-            link_work_items(
-                workspace_id=repository.workspace_id,
-                repository=repository,
-                kind="branch",
-                external_id=branch_obj.name,
-                title=branch_obj.name,
-                url=branch_obj.url,
-                state="open",
-                texts=[branch_obj.name],
-                branch_name=branch_obj.name,
-            )
-            count += 1
+        with transaction.atomic():
+            for branch in branches:
+                branch_obj, _ = GitBranch.objects.update_or_create(
+                    repository=repository,
+                    name=branch["name"],
+                    defaults={
+                        "head_sha": branch.get("head_sha") or "",
+                        "is_default": bool(branch.get("is_default")),
+                        "url": branch.get("url") or "",
+                    },
+                )
+                link_work_items(
+                    workspace_id=repository.workspace_id,
+                    repository=repository,
+                    kind="branch",
+                    external_id=branch_obj.name,
+                    title=branch_obj.name,
+                    url=branch_obj.url,
+                    state="open",
+                    texts=[branch_obj.name],
+                    branch_name=branch_obj.name,
+                )
+                count += 1
         if len(branches) < 100:
             break
     return count
@@ -88,55 +93,33 @@ def _sync_pull_requests(repository, provider):
             pulls = provider.list_pull_requests(_repository_dict(repository), state=state, page=page)
             if not pulls:
                 break
-            for data in pulls:
-                existing = GitPullRequest.objects.filter(
-                    repository=repository, external_id=str(data.get("external_id"))
-                ).first()
-                # Old webhook or sync data must not overwrite a newer authoritative state.
-                if (
-                    existing
-                    and existing.last_synced_at
-                    and existing.last_synced_at > timezone.now() - timedelta(seconds=1)
-                ):
-                    continue
-                values = {
-                    "number": data.get("number") or 0,
-                    "title": data.get("title") or "",
-                    "body": data.get("body") or "",
-                    "state": data.get("state") or "open",
-                    "is_draft": bool(data.get("is_draft")),
-                    "source_branch": data.get("source_branch") or "",
-                    "target_branch": data.get("target_branch") or "",
-                    "author_name": data.get("author_name") or "",
-                    "author_username": data.get("author_username") or "",
-                    "url": data.get("url") or "",
-                    "additions": data.get("additions"),
-                    "deletions": data.get("deletions"),
-                    "changed_files": data.get("changed_files"),
-                    "commits_count": data.get("commits_count"),
-                    "mergeable": data.get("mergeable"),
-                    "has_conflicts": bool(data.get("has_conflicts")),
-                    "merged_at": data.get("merged_at"),
-                    "closed_at": data.get("closed_at"),
-                    "last_synced_at": timezone.now(),
-                }
-                pr, _ = GitPullRequest.objects.update_or_create(
-                    repository=repository, external_id=str(data.get("external_id")), defaults=values
-                )
-                link_work_items(
-                    workspace_id=repository.workspace_id,
-                    repository=repository,
-                    kind="pull_request",
-                    external_id=pr.external_id,
-                    title=pr.title,
-                    url=pr.url,
-                    state=pr.state,
-                    texts=[pr.title, pr.body, pr.source_branch],
-                    branch_name=pr.source_branch,
-                    target_branch=pr.target_branch,
-                    metadata={"number": pr.number, "is_draft": pr.is_draft},
-                )
-                count += 1
+            with transaction.atomic():
+                for data in pulls:
+                    existing = GitPullRequest.objects.filter(
+                        repository=repository, external_id=str(data.get("external_id"))
+                    ).first()
+                    # Old webhook or sync data must not overwrite a newer authoritative state.
+                    if (
+                        existing
+                        and existing.last_synced_at
+                        and existing.last_synced_at > timezone.now() - timedelta(seconds=1)
+                    ):
+                        continue
+                    pr = upsert_pull_request(repository, data)
+                    link_work_items(
+                        workspace_id=repository.workspace_id,
+                        repository=repository,
+                        kind="pull_request",
+                        external_id=pr.external_id,
+                        title=pr.title,
+                        url=pr.url,
+                        state=pr.state,
+                        texts=[pr.title, pr.body, pr.source_branch],
+                        branch_name=pr.source_branch,
+                        target_branch=pr.target_branch,
+                        metadata={"number": pr.number, "is_draft": pr.is_draft},
+                    )
+                    count += 1
             if len(pulls) < 50:
                 break
     return count
@@ -148,39 +131,34 @@ def _sync_pipelines(repository, provider):
     try:
         pipelines = provider.list_pipelines(_repository_dict(repository), page=1, per_page=20)
     except ProviderError as exc:
+        if isinstance(exc, ProviderAuthError):
+            raise
         logger.info("git pipeline sync skipped: %s", exc)
         return 0
     count = 0
-    for data in pipelines:
-        pr = None
-        sha = data.get("sha") or ""
-        pipeline, _ = GitPipeline.objects.update_or_create(
-            repository=repository,
-            external_id=str(data.get("external_id")),
-            defaults={
-                "pull_request": pr,
-                "name": data.get("name") or "",
-                "status": data.get("status") or "pending",
-                "sha": sha,
-                "ref": data.get("ref") or "",
-                "url": data.get("url") or "",
-                "started_at": data.get("started_at"),
-                "finished_at": data.get("finished_at"),
-            },
-        )
-        link_work_items(
-            workspace_id=repository.workspace_id,
-            repository=repository,
-            kind="pipeline",
-            external_id=pipeline.external_id,
-            title=pipeline.name,
-            url=pipeline.url,
-            state=pipeline.status,
-            texts=[pipeline.name, pipeline.ref],
-            branch_name=pipeline.ref,
-        )
-        count += 1
+    with transaction.atomic():
+        for data in pipelines:
+            pipeline = upsert_pipeline(repository, data)
+            link_work_items(
+                workspace_id=repository.workspace_id,
+                repository=repository,
+                kind="pipeline",
+                external_id=pipeline.external_id,
+                title=pipeline.name,
+                url=pipeline.url,
+                state=pipeline.status,
+                texts=[pipeline.name, pipeline.ref],
+                branch_name=pipeline.ref,
+            )
+            count += 1
     return count
+
+
+def _mark_connection_error(connection, message: str) -> None:
+    """Surface a rejected token on the connection instead of failing silently."""
+    connection.status = "error"
+    connection.last_error = (message or "Provider rejected the credentials")[:2000]
+    connection.save(update_fields=["status", "last_error", "updated_at"])
 
 
 def run_repository_sync(repository: GitRepository) -> dict:
@@ -188,10 +166,11 @@ def run_repository_sync(repository: GitRepository) -> dict:
     checkpoint, _ = GitSyncCheckpoint.objects.get_or_create(repository=repository, key="full_sync")
     stats = {"branches": 0, "pull_requests": 0, "pipelines": 0}
 
+    stats["branches"] = _sync_branches(repository, provider)
+    stats["pull_requests"] = _sync_pull_requests(repository, provider)
+    stats["pipelines"] = _sync_pipelines(repository, provider)
+
     with transaction.atomic():
-        stats["branches"] = _sync_branches(repository, provider)
-        stats["pull_requests"] = _sync_pull_requests(repository, provider)
-        stats["pipelines"] = _sync_pipelines(repository, provider)
         now = timezone.now()
         checkpoint.cursor = now.isoformat()
         checkpoint.last_synced_at = now
@@ -200,6 +179,12 @@ def run_repository_sync(repository: GitRepository) -> dict:
         repository.last_synced_at = now
         repository.capabilities = provider.capabilities
         repository.save(update_fields=["last_synced_at", "capabilities", "updated_at"])
+        connection = repository.connection
+        if connection.status == "error":
+            # A successful sync proves the credentials work again.
+            connection.status = "active"
+            connection.last_error = ""
+            connection.save(update_fields=["status", "last_error", "updated_at"])
     return stats
 
 
@@ -210,6 +195,11 @@ def sync_git_repository(self, repository_id: str):
         return
     try:
         return run_repository_sync(repository)
+    except ProviderAuthError as exc:
+        # Retrying cannot fix a revoked or expired token; the connection shows the error instead.
+        logger.warning("git sync auth failed for %s: %s", repository.full_name, exc)
+        _mark_connection_error(repository.connection, str(exc))
+        return None
     except ProviderRateLimited as exc:
         raise self.retry(exc=exc, countdown=exc.retry_after or 60)
     except (ProviderError, ProviderNotFound) as exc:
@@ -240,13 +230,43 @@ def reconcile_git_repositories():
 
 
 @shared_task
-def retry_stale_git_events():
-    """Re-enqueue failed events whose next_retry_at has passed; used by the periodic sweep."""
+def retry_stale_git_events() -> int:
+    """Periodic sweep that re-enqueues events nobody is working on.
+
+    - ``received`` older than STALE_RECEIVED: the enqueue was lost.
+    - ``processing`` older than STALE_PROCESSING: the worker died. At MAX_ATTEMPTS it becomes ``dead``.
+    - ``failed`` whose retry time has passed.
+
+    Every re-enqueued row is set back to ``received``; the claim in handle_git_event
+    makes a duplicate enqueue harmless. Returns the number enqueued.
+    """
     from plane.bgtasks.git_event_task import enqueue_git_event
 
-    due = GitEvent.objects.filter(status="failed", next_retry_at__lte=timezone.now()).values_list("id", flat=True)[:500]
-    count = 0
-    for event_id in due:
+    now = timezone.now()
+    due = GitEvent.objects.filter(
+        Q(status="received", updated_at__lt=now - STALE_RECEIVED)
+        | Q(status="processing", updated_at__lt=now - STALE_PROCESSING)
+        | Q(status="failed", next_retry_at__lte=now)
+    ).values_list("id", "status", "attempts")[:SWEEP_BATCH]
+
+    dead_ids = []
+    requeue_ids = []
+    for event_id, status, attempts in due:
+        if status == "processing" and attempts >= MAX_ATTEMPTS:
+            dead_ids.append(event_id)
+        else:
+            requeue_ids.append(event_id)
+
+    if dead_ids:
+        GitEvent.objects.filter(id__in=dead_ids).update(
+            status="dead",
+            error="Processing stalled after the maximum number of attempts",
+            processed_at=now,
+            next_retry_at=None,
+            updated_at=now,
+        )
+    if requeue_ids:
+        GitEvent.objects.filter(id__in=requeue_ids).update(status="received", next_retry_at=None, updated_at=now)
+    for event_id in requeue_ids:
         enqueue_git_event(event_id)
-        count += 1
-    return count
+    return len(requeue_ids)
