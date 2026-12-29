@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useState } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import {
@@ -75,10 +76,19 @@ type Props = {
 export function WebhookSecretModal(props: Props) {
   const { connection, onClose } = props;
   const { t } = useTranslation();
+  // the last connection stays on screen until the dialog has animated out
+  const [shown, setShown] = useState(connection);
+  if (connection && connection !== shown) setShown(connection);
 
   return (
     // closes only by its button, so the secret is not lost by accident
-    <Dialog open={!!connection} disablePointerDismissal>
+    <Dialog
+      open={!!connection}
+      disablePointerDismissal
+      onOpenChangeComplete={(open) => {
+        if (!open) setShown(null);
+      }}
+    >
       <DialogContent size="md">
         <DialogMain>
           <DialogHeader>
@@ -89,11 +99,8 @@ export function WebhookSecretModal(props: Props) {
           </DialogHeader>
           <DialogBody>
             <div className="space-y-4">
-              <CopyField label={t("git_integration.connections.secret.url")} value={connection?.webhook_url ?? ""} />
-              <CopyField
-                label={t("git_integration.connections.secret.secret")}
-                value={connection?.webhook_secret ?? ""}
-              />
+              <CopyField label={t("git_integration.connections.secret.url")} value={shown?.webhook_url ?? ""} />
+              <CopyField label={t("git_integration.connections.secret.secret")} value={shown?.webhook_secret ?? ""} />
             </div>
           </DialogBody>
         </DialogMain>

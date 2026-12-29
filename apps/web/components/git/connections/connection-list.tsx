@@ -172,7 +172,9 @@ export function ConnectionList(props: Props) {
         handleSubmit={handleConfirm}
         isSubmitting={isSubmitting}
         variant={confirm?.type === "rotate" ? "warning" : "danger"}
-        title={t(`git_integration.connections.${confirm?.type ?? "disconnect"}.title`)}
+        title={t(`git_integration.connections.${confirm?.type ?? "disconnect"}.title`, {
+          name: confirm?.connection.name ?? "",
+        })}
         content={t(`git_integration.connections.${confirm?.type ?? "disconnect"}.confirm`, {
           name: confirm?.connection.name ?? "",
         })}

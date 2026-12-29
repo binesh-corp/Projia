@@ -4,8 +4,8 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
-import type { FormEvent } from "react";
+import { useRef, useState } from "react";
+import type { FormEvent, RefObject } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import {
@@ -42,8 +42,8 @@ type FormProps = {
 };
 
 /** Mounted only while the dialog is open, so typed secrets are dropped on close. */
-function ConnectionForm(props: FormProps) {
-  const { workspaceSlug, connection, onClose, onSaved } = props;
+function ConnectionForm(props: FormProps & { isSavingRef: RefObject<boolean> }) {
+  const { workspaceSlug, connection, onClose, onSaved, isSavingRef } = props;
   // states
   const [provider, setProvider] = useState<TGitProvider>(connection?.provider ?? "github");
   const [authType, setAuthType] = useState<TGitAuthType>(connection?.auth_type ?? "token");
@@ -95,11 +95,14 @@ function ConnectionForm(props: FormProps) {
     if (!canSubmit || isSubmitting) return;
     setError("");
     setIsSubmitting(true);
+    isSavingRef.current = true;
     try {
       const saved = await save();
+      isSavingRef.current = false;
       if (saved) onSaved(saved);
       onClose();
     } catch (rejection) {
+      isSavingRef.current = false;
       setError(gitErrorMessage(rejection, t("git_integration.connections.form.save_failed")));
       setIsSubmitting(false);
     }
@@ -226,7 +229,14 @@ function ConnectionForm(props: FormProps) {
         </DialogBody>
       </DialogMain>
       <DialogActions>
-        <Button variant="secondary" size="md" stretch="auto" label={t("cancel")} onClick={onClose} />
+        <Button
+          variant="secondary"
+          size="md"
+          stretch="auto"
+          label={t("cancel")}
+          disabled={isSubmitting}
+          onClick={onClose}
+        />
         <Button
           variant="primary"
           size="md"
@@ -245,17 +255,19 @@ type Props = FormProps & { isOpen: boolean };
 
 export function ConnectionFormModal(props: Props) {
   const { isOpen, ...formProps } = props;
+  // closing while saving would drop the answer, and with it a new webhook secret
+  const isSavingRef = useRef(false);
 
   return (
     <Dialog
       open={isOpen}
       disablePointerDismissal
       onOpenChange={(open) => {
-        if (!open) formProps.onClose();
+        if (!open && !isSavingRef.current) formProps.onClose();
       }}
     >
       <DialogContent size="md">
-        <ConnectionForm {...formProps} />
+        <ConnectionForm {...formProps} isSavingRef={isSavingRef} />
       </DialogContent>
     </Dialog>
   );
