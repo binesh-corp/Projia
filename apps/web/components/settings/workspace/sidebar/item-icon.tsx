@@ -10,6 +10,7 @@ import {
   BillingsOutline,
   BuildingOutline,
   ExportOutline,
+  GitBranchOutline,
   MembersOutline,
   ShieldOutline,
   WebhooksOutline,
@@ -26,6 +27,7 @@ export const WORKSPACE_SETTINGS_ICONS: Record<TWorkspaceSettingsTabs, IconGlyph 
   "billing-and-plans": BillingsOutline,
   "ai-usage": AiStarFourOutline,
   webhooks: WebhooksOutline,
+  git: GitBranchOutline,
   // no workflow icon yet; reuse the shield until one is designed
   workflow: ShieldOutline,
 };

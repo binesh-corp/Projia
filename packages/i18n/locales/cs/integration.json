@@ -44,6 +44,68 @@
       "branch": {
         "created": "Větev vytvořena"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "Připojte GitHub, GitLab nebo Gitea k tomuto pracovnímu prostoru.",
+      "add": "Přidat připojení",
+      "empty_title": "Zatím žádná připojení Git",
+      "empty_description": "Přidejte připojení a propojte repozitáře se svými projekty.",
+      "load_failed": "Připojení se nepodařilo načíst.",
+      "last_error": "Poslední chyba",
+      "status": {
+        "active": "Aktivní",
+        "error": "Chyba",
+        "revoked": "Zrušeno"
+      },
+      "actions": {
+        "verify": "Ověřit",
+        "edit": "Upravit",
+        "rotate": "Obměnit tajný klíč",
+        "disconnect": "Odpojit"
+      },
+      "verify": {
+        "success": "Připojení bylo ověřeno.",
+        "failed": "Připojení se nepodařilo ověřit."
+      },
+      "rotate": {
+        "title": "Obměnit tajný klíč webhooku?",
+        "confirm": "Webhooky připojení „{name}“ budou odmítány, dokud u poskytovatele nenastavíte nový tajný klíč.",
+        "failed": "Tajný klíč se nepodařilo obměnit."
+      },
+      "disconnect": {
+        "title": "Odpojit „{name}“?",
+        "confirm": "Repozitáře, propojení a události připojení „{name}“ budou smazány. Tuto akci nelze vrátit zpět.",
+        "done": "Připojení bylo odebráno.",
+        "failed": "Odpojení se nezdařilo."
+      },
+      "form": {
+        "add_title": "Přidat připojení Git",
+        "edit_title": "Upravit připojení Git",
+        "provider": "Poskytovatel",
+        "name": "Název",
+        "base_url": "URL serveru",
+        "base_url_hint": "Ponechte prázdné pro použití cloudové služby.",
+        "auth_type": "Ověřování",
+        "auth_token": "Přístupový token",
+        "auth_app": "GitHub App",
+        "token": "Přístupový token",
+        "app_id": "ID aplikace",
+        "installation_id": "ID instalace",
+        "private_key": "Soukromý klíč",
+        "secret_keep_hint": "Ponechte prázdné, chcete-li zachovat současnou hodnotu.",
+        "save": "Uložit změny",
+        "save_failed": "Připojení se nepodařilo uložit."
+      },
+      "secret": {
+        "title": "Údaje webhooku",
+        "description": "Zkopírujte tajný klíč nyní. Znovu se nezobrazí.",
+        "url": "URL webhooku",
+        "secret": "Tajný klíč webhooku",
+        "copy": "Kopírovat",
+        "copied": "Zkopírováno do schránky.",
+        "copy_failed": "Kopírování do schránky se nezdařilo."
+      }
     }
   }
 }

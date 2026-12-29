@@ -13,13 +13,15 @@ import { BILLING_WORKSPACE_FEATURE_FLAGS, BillingService } from "@plane/services
  * system default; a flag the server does not list is not gated. False until the answer is in.
  */
 export const useWorkspaceFeatureFlag = (workspaceSlug: string | undefined) => {
-  const { data } = useSWR(workspaceSlug ? BILLING_WORKSPACE_FEATURE_FLAGS(workspaceSlug) : null, () =>
+  const { data, error } = useSWR(workspaceSlug ? BILLING_WORKSPACE_FEATURE_FLAGS(workspaceSlug) : null, () =>
     BillingService.workspaceFeatureFlags(workspaceSlug as string)
   );
 
-  return (code: string) => {
+  const isFeatureOpen = (code: string) => {
     if (!data) return false;
     const flag = data.results.find((row) => row.code === code);
     return !flag || (flag.has_access && flag.is_enabled);
   };
+  // lets a page tell "switched off" from "not answered yet"
+  return Object.assign(isFeatureOpen, { isLoading: !data && !error });
 };

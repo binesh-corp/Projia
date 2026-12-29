@@ -44,6 +44,68 @@
       "branch": {
         "created": "Branch erstellt"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "Verbinden Sie GitHub, GitLab oder Gitea mit diesem Arbeitsbereich.",
+      "add": "Verbindung hinzufügen",
+      "empty_title": "Noch keine Git-Verbindungen",
+      "empty_description": "Fügen Sie eine Verbindung hinzu, um Repositorys mit Ihren Projekten zu verknüpfen.",
+      "load_failed": "Verbindungen konnten nicht geladen werden.",
+      "last_error": "Letzter Fehler",
+      "status": {
+        "active": "Aktiv",
+        "error": "Fehler",
+        "revoked": "Widerrufen"
+      },
+      "actions": {
+        "verify": "Prüfen",
+        "edit": "Bearbeiten",
+        "rotate": "Geheimnis erneuern",
+        "disconnect": "Trennen"
+      },
+      "verify": {
+        "success": "Verbindung geprüft.",
+        "failed": "Verbindung konnte nicht geprüft werden."
+      },
+      "rotate": {
+        "title": "Webhook-Geheimnis erneuern?",
+        "confirm": "Webhooks von „{name}“ werden abgelehnt, bis Sie das neue Geheimnis beim Anbieter eintragen.",
+        "failed": "Geheimnis konnte nicht erneuert werden."
+      },
+      "disconnect": {
+        "title": "„{name}“ trennen?",
+        "confirm": "Repositorys, Verknüpfungen und Ereignisse von „{name}“ werden gelöscht. Dies kann nicht rückgängig gemacht werden.",
+        "done": "Verbindung entfernt.",
+        "failed": "Trennen fehlgeschlagen."
+      },
+      "form": {
+        "add_title": "Git-Verbindung hinzufügen",
+        "edit_title": "Git-Verbindung bearbeiten",
+        "provider": "Anbieter",
+        "name": "Name",
+        "base_url": "Server-URL",
+        "base_url_hint": "Leer lassen, um den Cloud-Dienst zu verwenden.",
+        "auth_type": "Authentifizierung",
+        "auth_token": "Zugriffstoken",
+        "auth_app": "GitHub App",
+        "token": "Zugriffstoken",
+        "app_id": "App-ID",
+        "installation_id": "Installations-ID",
+        "private_key": "Privater Schlüssel",
+        "secret_keep_hint": "Leer lassen, um den aktuellen Wert beizubehalten.",
+        "save": "Änderungen speichern",
+        "save_failed": "Verbindung konnte nicht gespeichert werden."
+      },
+      "secret": {
+        "title": "Webhook-Details",
+        "description": "Kopieren Sie das Geheimnis jetzt. Es wird nicht erneut angezeigt.",
+        "url": "Webhook-URL",
+        "secret": "Webhook-Geheimnis",
+        "copy": "Kopieren",
+        "copied": "In die Zwischenablage kopiert.",
+        "copy_failed": "Kopieren in die Zwischenablage fehlgeschlagen."
+      }
     }
   }
 }

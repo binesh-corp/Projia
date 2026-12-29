@@ -44,6 +44,68 @@
       "branch": {
         "created": "Utworzono gałąź"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "Połącz GitHub, GitLab lub Gitea z tym obszarem roboczym.",
+      "add": "Dodaj połączenie",
+      "empty_title": "Brak połączeń Git",
+      "empty_description": "Dodaj połączenie, aby powiązać repozytoria z projektami.",
+      "load_failed": "Nie udało się wczytać połączeń.",
+      "last_error": "Ostatni błąd",
+      "status": {
+        "active": "Aktywne",
+        "error": "Błąd",
+        "revoked": "Unieważnione"
+      },
+      "actions": {
+        "verify": "Zweryfikuj",
+        "edit": "Edytuj",
+        "rotate": "Zmień sekret",
+        "disconnect": "Rozłącz"
+      },
+      "verify": {
+        "success": "Połączenie zweryfikowane.",
+        "failed": "Nie udało się zweryfikować połączenia."
+      },
+      "rotate": {
+        "title": "Zmienić sekret webhooka?",
+        "confirm": "Webhooki połączenia „{name}” będą odrzucane, dopóki nowy sekret nie zostanie ustawiony u dostawcy.",
+        "failed": "Nie udało się zmienić sekretu."
+      },
+      "disconnect": {
+        "title": "Rozłączyć „{name}”?",
+        "confirm": "Repozytoria, powiązania i zdarzenia połączenia „{name}” zostaną usunięte. Tej operacji nie można cofnąć.",
+        "done": "Połączenie usunięte.",
+        "failed": "Nie udało się rozłączyć."
+      },
+      "form": {
+        "add_title": "Dodaj połączenie Git",
+        "edit_title": "Edytuj połączenie Git",
+        "provider": "Dostawca",
+        "name": "Nazwa",
+        "base_url": "Adres URL serwera",
+        "base_url_hint": "Pozostaw puste, aby korzystać z usługi w chmurze.",
+        "auth_type": "Uwierzytelnianie",
+        "auth_token": "Token dostępu",
+        "auth_app": "GitHub App",
+        "token": "Token dostępu",
+        "app_id": "ID aplikacji",
+        "installation_id": "ID instalacji",
+        "private_key": "Klucz prywatny",
+        "secret_keep_hint": "Pozostaw puste, aby zachować obecną wartość.",
+        "save": "Zapisz zmiany",
+        "save_failed": "Nie udało się zapisać połączenia."
+      },
+      "secret": {
+        "title": "Dane webhooka",
+        "description": "Skopiuj sekret teraz. Nie zostanie wyświetlony ponownie.",
+        "url": "Adres URL webhooka",
+        "secret": "Sekret webhooka",
+        "copy": "Kopiuj",
+        "copied": "Skopiowano do schowka.",
+        "copy_failed": "Nie udało się skopiować do schowka."
+      }
     }
   }
 }

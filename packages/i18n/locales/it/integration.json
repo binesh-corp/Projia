@@ -44,6 +44,68 @@
       "branch": {
         "created": "Branch creato"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "Colleghi GitHub, GitLab o Gitea a questo spazio di lavoro.",
+      "add": "Aggiungi connessione",
+      "empty_title": "Nessuna connessione Git",
+      "empty_description": "Aggiunga una connessione per collegare i repository ai Suoi progetti.",
+      "load_failed": "Impossibile caricare le connessioni.",
+      "last_error": "Ultimo errore",
+      "status": {
+        "active": "Attiva",
+        "error": "Errore",
+        "revoked": "Revocata"
+      },
+      "actions": {
+        "verify": "Verifica",
+        "edit": "Modifica",
+        "rotate": "Rigenera segreto",
+        "disconnect": "Disconnetti"
+      },
+      "verify": {
+        "success": "Connessione verificata.",
+        "failed": "Impossibile verificare la connessione."
+      },
+      "rotate": {
+        "title": "Rigenerare il segreto del webhook?",
+        "confirm": "I webhook di «{name}» verranno rifiutati finché non imposterà il nuovo segreto presso il provider.",
+        "failed": "Impossibile rigenerare il segreto."
+      },
+      "disconnect": {
+        "title": "Disconnettere «{name}»?",
+        "confirm": "I repository, i collegamenti e gli eventi di «{name}» verranno eliminati. L’operazione non può essere annullata.",
+        "done": "Connessione rimossa.",
+        "failed": "Impossibile disconnettere."
+      },
+      "form": {
+        "add_title": "Aggiungi connessione Git",
+        "edit_title": "Modifica connessione Git",
+        "provider": "Provider",
+        "name": "Nome",
+        "base_url": "URL del server",
+        "base_url_hint": "Lasci vuoto per usare il servizio cloud.",
+        "auth_type": "Autenticazione",
+        "auth_token": "Token di accesso",
+        "auth_app": "GitHub App",
+        "token": "Token di accesso",
+        "app_id": "ID app",
+        "installation_id": "ID installazione",
+        "private_key": "Chiave privata",
+        "secret_keep_hint": "Lasci vuoto per mantenere il valore attuale.",
+        "save": "Salva modifiche",
+        "save_failed": "Impossibile salvare la connessione."
+      },
+      "secret": {
+        "title": "Dettagli webhook",
+        "description": "Copi il segreto adesso. Non verrà più mostrato.",
+        "url": "URL del webhook",
+        "secret": "Segreto del webhook",
+        "copy": "Copia",
+        "copied": "Copiato negli appunti.",
+        "copy_failed": "Impossibile copiare negli appunti."
+      }
     }
   }
 }

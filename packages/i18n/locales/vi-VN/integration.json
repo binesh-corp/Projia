@@ -44,6 +44,68 @@
       "branch": {
         "created": "Nhánh được tạo"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "Kết nối GitHub, GitLab hoặc Gitea với không gian làm việc này.",
+      "add": "Thêm kết nối",
+      "empty_title": "Chưa có kết nối Git nào",
+      "empty_description": "Thêm kết nối để liên kết kho mã với các dự án của bạn.",
+      "load_failed": "Không thể tải các kết nối.",
+      "last_error": "Lỗi gần nhất",
+      "status": {
+        "active": "Đang hoạt động",
+        "error": "Lỗi",
+        "revoked": "Đã thu hồi"
+      },
+      "actions": {
+        "verify": "Xác minh",
+        "edit": "Chỉnh sửa",
+        "rotate": "Đổi khóa bí mật",
+        "disconnect": "Ngắt kết nối"
+      },
+      "verify": {
+        "success": "Đã xác minh kết nối.",
+        "failed": "Không thể xác minh kết nối."
+      },
+      "rotate": {
+        "title": "Đổi khóa bí mật webhook?",
+        "confirm": "Webhook của \"{name}\" sẽ bị từ chối cho đến khi bạn đặt khóa bí mật mới ở nhà cung cấp.",
+        "failed": "Không thể đổi khóa bí mật."
+      },
+      "disconnect": {
+        "title": "Ngắt kết nối \"{name}\"?",
+        "confirm": "Kho mã, liên kết và sự kiện của \"{name}\" sẽ bị xóa. Không thể hoàn tác thao tác này.",
+        "done": "Đã xóa kết nối.",
+        "failed": "Không thể ngắt kết nối."
+      },
+      "form": {
+        "add_title": "Thêm kết nối Git",
+        "edit_title": "Chỉnh sửa kết nối Git",
+        "provider": "Nhà cung cấp",
+        "name": "Tên",
+        "base_url": "URL máy chủ",
+        "base_url_hint": "Để trống để dùng dịch vụ đám mây.",
+        "auth_type": "Xác thực",
+        "auth_token": "Token truy cập",
+        "auth_app": "GitHub App",
+        "token": "Token truy cập",
+        "app_id": "ID ứng dụng",
+        "installation_id": "ID cài đặt",
+        "private_key": "Khóa riêng tư",
+        "secret_keep_hint": "Để trống để giữ giá trị hiện tại.",
+        "save": "Lưu thay đổi",
+        "save_failed": "Không thể lưu kết nối."
+      },
+      "secret": {
+        "title": "Thông tin webhook",
+        "description": "Hãy sao chép khóa bí mật ngay. Khóa sẽ không hiển thị lại.",
+        "url": "URL webhook",
+        "secret": "Khóa bí mật webhook",
+        "copy": "Sao chép",
+        "copied": "Đã sao chép vào bộ nhớ tạm.",
+        "copy_failed": "Không thể sao chép vào bộ nhớ tạm."
+      }
     }
   }
 }

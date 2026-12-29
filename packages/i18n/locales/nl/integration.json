@@ -44,6 +44,68 @@
       "branch": {
         "created": "Branch aangemaakt"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "Verbind GitHub, GitLab of Gitea met deze werkruimte.",
+      "add": "Verbinding toevoegen",
+      "empty_title": "Nog geen Git-verbindingen",
+      "empty_description": "Voeg een verbinding toe om repository’s aan uw projecten te koppelen.",
+      "load_failed": "De verbindingen konden niet worden geladen.",
+      "last_error": "Laatste fout",
+      "status": {
+        "active": "Actief",
+        "error": "Fout",
+        "revoked": "Ingetrokken"
+      },
+      "actions": {
+        "verify": "Controleren",
+        "edit": "Bewerken",
+        "rotate": "Geheim vernieuwen",
+        "disconnect": "Verbinding verbreken"
+      },
+      "verify": {
+        "success": "Verbinding gecontroleerd.",
+        "failed": "De verbinding kon niet worden gecontroleerd."
+      },
+      "rotate": {
+        "title": "Webhookgeheim vernieuwen?",
+        "confirm": "Webhooks van ‘{name}’ worden geweigerd totdat u het nieuwe geheim bij de provider instelt.",
+        "failed": "Het geheim kon niet worden vernieuwd."
+      },
+      "disconnect": {
+        "title": "Verbinding ‘{name}’ verbreken?",
+        "confirm": "De repository’s, koppelingen en gebeurtenissen van ‘{name}’ worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "done": "Verbinding verwijderd.",
+        "failed": "De verbinding kon niet worden verbroken."
+      },
+      "form": {
+        "add_title": "Git-verbinding toevoegen",
+        "edit_title": "Git-verbinding bewerken",
+        "provider": "Provider",
+        "name": "Naam",
+        "base_url": "Server-URL",
+        "base_url_hint": "Laat leeg om de clouddienst te gebruiken.",
+        "auth_type": "Authenticatie",
+        "auth_token": "Toegangstoken",
+        "auth_app": "GitHub App",
+        "token": "Toegangstoken",
+        "app_id": "App-ID",
+        "installation_id": "Installatie-ID",
+        "private_key": "Privésleutel",
+        "secret_keep_hint": "Laat leeg om de huidige waarde te behouden.",
+        "save": "Wijzigingen opslaan",
+        "save_failed": "De verbinding kon niet worden opgeslagen."
+      },
+      "secret": {
+        "title": "Webhookgegevens",
+        "description": "Kopieer het geheim nu. Het wordt niet opnieuw getoond.",
+        "url": "Webhook-URL",
+        "secret": "Webhookgeheim",
+        "copy": "Kopiëren",
+        "copied": "Gekopieerd naar het klembord.",
+        "copy_failed": "Kopiëren naar het klembord is mislukt."
+      }
     }
   }
 }

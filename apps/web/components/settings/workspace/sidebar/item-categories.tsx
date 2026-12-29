@@ -24,6 +24,7 @@ import { SettingsSidebarSectionHeading } from "@/components/settings/sidebar/sec
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import { useEffectiveCapabilities } from "@/hooks/use-effective-capabilities";
+import { useWorkspaceFeatureFlag } from "@/hooks/use-workspace-feature-flag";
 // local imports
 import { WORKSPACE_SETTINGS_ICONS } from "./item-icon";
 
@@ -34,6 +35,7 @@ export const WorkspaceSettingsSidebarItemCategories = observer(function Workspac
   // store hooks
   const { allowPermissions } = useUserPermissions();
   const { accessAnswer } = useEffectiveCapabilities(workspaceSlug);
+  const isFeatureOpen = useWorkspaceFeatureFlag(workspaceSlug);
   // translation
   const { t } = useTranslation();
 
@@ -41,12 +43,14 @@ export const WorkspaceSettingsSidebarItemCategories = observer(function Workspac
     <div className="mt-1.5 flex flex-col divide-y divide-subtle px-3 pb-2">
       {WORKSPACE_SETTINGS_CATEGORIES.map((category) => {
         const categoryItems = GROUPED_WORKSPACE_SETTINGS[category];
-        const accessibleItems = categoryItems.filter((item) =>
-          isWorkspaceSettingOpen(
-            accessAnswer,
-            item.key,
-            allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, workspaceSlug)
-          )
+        const accessibleItems = categoryItems.filter(
+          (item) =>
+            (item.key !== "git" || isFeatureOpen("git_integration")) &&
+            isWorkspaceSettingOpen(
+              accessAnswer,
+              item.key,
+              allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, workspaceSlug)
+            )
         );
 
         if (accessibleItems.length === 0) return null;

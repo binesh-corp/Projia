@@ -44,6 +44,68 @@
       "branch": {
         "created": "分支已创建"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "将 GitHub、GitLab 或 Gitea 连接到此工作区。",
+      "add": "添加连接",
+      "empty_title": "暂无 Git 连接",
+      "empty_description": "添加连接，以便将代码仓库关联到您的项目。",
+      "load_failed": "无法加载连接。",
+      "last_error": "最近一次错误",
+      "status": {
+        "active": "正常",
+        "error": "错误",
+        "revoked": "已撤销"
+      },
+      "actions": {
+        "verify": "验证",
+        "edit": "编辑",
+        "rotate": "更换密钥",
+        "disconnect": "断开连接"
+      },
+      "verify": {
+        "success": "连接已验证。",
+        "failed": "无法验证连接。"
+      },
+      "rotate": {
+        "title": "要更换 Webhook 密钥吗？",
+        "confirm": "在提供商处设置新密钥之前，“{name}”的 Webhook 将被拒绝。",
+        "failed": "无法更换密钥。"
+      },
+      "disconnect": {
+        "title": "要断开“{name}”吗？",
+        "confirm": "“{name}”的代码仓库、关联和事件将被删除。此操作无法撤销。",
+        "done": "连接已移除。",
+        "failed": "无法断开连接。"
+      },
+      "form": {
+        "add_title": "添加 Git 连接",
+        "edit_title": "编辑 Git 连接",
+        "provider": "提供商",
+        "name": "名称",
+        "base_url": "服务器 URL",
+        "base_url_hint": "留空则使用云服务。",
+        "auth_type": "身份验证",
+        "auth_token": "访问令牌",
+        "auth_app": "GitHub App",
+        "token": "访问令牌",
+        "app_id": "应用 ID",
+        "installation_id": "安装 ID",
+        "private_key": "私钥",
+        "secret_keep_hint": "留空则保留当前值。",
+        "save": "保存更改",
+        "save_failed": "无法保存连接。"
+      },
+      "secret": {
+        "title": "Webhook 详情",
+        "description": "请立即复制密钥。它不会再次显示。",
+        "url": "Webhook URL",
+        "secret": "Webhook 密钥",
+        "copy": "复制",
+        "copied": "已复制到剪贴板。",
+        "copy_failed": "无法复制到剪贴板。"
+      }
     }
   }
 }

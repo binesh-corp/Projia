@@ -44,6 +44,68 @@
       "branch": {
         "created": "Vetva vytvorená"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "Pripojte GitHub, GitLab alebo Gitea k tomuto pracovnému priestoru.",
+      "add": "Pridať pripojenie",
+      "empty_title": "Zatiaľ žiadne pripojenia Git",
+      "empty_description": "Pridajte pripojenie a prepojte repozitáre so svojimi projektmi.",
+      "load_failed": "Pripojenia sa nepodarilo načítať.",
+      "last_error": "Posledná chyba",
+      "status": {
+        "active": "Aktívne",
+        "error": "Chyba",
+        "revoked": "Zrušené"
+      },
+      "actions": {
+        "verify": "Overiť",
+        "edit": "Upraviť",
+        "rotate": "Zmeniť tajný kľúč",
+        "disconnect": "Odpojiť"
+      },
+      "verify": {
+        "success": "Pripojenie bolo overené.",
+        "failed": "Pripojenie sa nepodarilo overiť."
+      },
+      "rotate": {
+        "title": "Zmeniť tajný kľúč webhooku?",
+        "confirm": "Webhooky pripojenia „{name}“ budú odmietané, kým u poskytovateľa nenastavíte nový tajný kľúč.",
+        "failed": "Tajný kľúč sa nepodarilo zmeniť."
+      },
+      "disconnect": {
+        "title": "Odpojiť „{name}“?",
+        "confirm": "Repozitáre, prepojenia a udalosti pripojenia „{name}“ sa odstránia. Túto akciu nemožno vrátiť späť.",
+        "done": "Pripojenie bolo odstránené.",
+        "failed": "Odpojenie zlyhalo."
+      },
+      "form": {
+        "add_title": "Pridať pripojenie Git",
+        "edit_title": "Upraviť pripojenie Git",
+        "provider": "Poskytovateľ",
+        "name": "Názov",
+        "base_url": "URL servera",
+        "base_url_hint": "Ponechajte prázdne na použitie cloudovej služby.",
+        "auth_type": "Overovanie",
+        "auth_token": "Prístupový token",
+        "auth_app": "GitHub App",
+        "token": "Prístupový token",
+        "app_id": "ID aplikácie",
+        "installation_id": "ID inštalácie",
+        "private_key": "Súkromný kľúč",
+        "secret_keep_hint": "Ponechajte prázdne, ak chcete zachovať súčasnú hodnotu.",
+        "save": "Uložiť zmeny",
+        "save_failed": "Pripojenie sa nepodarilo uložiť."
+      },
+      "secret": {
+        "title": "Údaje webhooku",
+        "description": "Skopírujte tajný kľúč teraz. Znova sa nezobrazí.",
+        "url": "URL webhooku",
+        "secret": "Tajný kľúč webhooku",
+        "copy": "Kopírovať",
+        "copied": "Skopírované do schránky.",
+        "copy_failed": "Kopírovanie do schránky zlyhalo."
+      }
     }
   }
 }

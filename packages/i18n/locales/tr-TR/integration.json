@@ -44,6 +44,68 @@
       "branch": {
         "created": "Dal oluşturuldu"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "GitHub, GitLab veya Gitea'yı bu çalışma alanına bağlayın.",
+      "add": "Bağlantı ekle",
+      "empty_title": "Henüz Git bağlantısı yok",
+      "empty_description": "Depoları projelerinize bağlamak için bir bağlantı ekleyin.",
+      "load_failed": "Bağlantılar yüklenemedi.",
+      "last_error": "Son hata",
+      "status": {
+        "active": "Etkin",
+        "error": "Hata",
+        "revoked": "İptal edildi"
+      },
+      "actions": {
+        "verify": "Doğrula",
+        "edit": "Düzenle",
+        "rotate": "Gizli anahtarı yenile",
+        "disconnect": "Bağlantıyı kes"
+      },
+      "verify": {
+        "success": "Bağlantı doğrulandı.",
+        "failed": "Bağlantı doğrulanamadı."
+      },
+      "rotate": {
+        "title": "Webhook gizli anahtarı yenilensin mi?",
+        "confirm": "Yeni gizli anahtarı sağlayıcıda tanımlayana kadar \"{name}\" webhook'ları reddedilir.",
+        "failed": "Gizli anahtar yenilenemedi."
+      },
+      "disconnect": {
+        "title": "\"{name}\" bağlantısı kesilsin mi?",
+        "confirm": "\"{name}\" bağlantısının depoları, ilişkileri ve olayları silinecek. Bu işlem geri alınamaz.",
+        "done": "Bağlantı kaldırıldı.",
+        "failed": "Bağlantı kesilemedi."
+      },
+      "form": {
+        "add_title": "Git bağlantısı ekle",
+        "edit_title": "Git bağlantısını düzenle",
+        "provider": "Sağlayıcı",
+        "name": "Ad",
+        "base_url": "Sunucu URL'si",
+        "base_url_hint": "Bulut hizmetini kullanmak için boş bırakın.",
+        "auth_type": "Kimlik doğrulama",
+        "auth_token": "Erişim belirteci",
+        "auth_app": "GitHub App",
+        "token": "Erişim belirteci",
+        "app_id": "Uygulama ID'si",
+        "installation_id": "Kurulum ID'si",
+        "private_key": "Özel anahtar",
+        "secret_keep_hint": "Mevcut değeri korumak için boş bırakın.",
+        "save": "Değişiklikleri kaydet",
+        "save_failed": "Bağlantı kaydedilemedi."
+      },
+      "secret": {
+        "title": "Webhook bilgileri",
+        "description": "Gizli anahtarı şimdi kopyalayın. Tekrar gösterilmeyecek.",
+        "url": "Webhook URL'si",
+        "secret": "Webhook gizli anahtarı",
+        "copy": "Kopyala",
+        "copied": "Panoya kopyalandı.",
+        "copy_failed": "Panoya kopyalanamadı."
+      }
     }
   }
 }

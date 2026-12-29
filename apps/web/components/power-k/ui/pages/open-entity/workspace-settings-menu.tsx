@@ -16,6 +16,7 @@ import { WORKSPACE_SETTINGS_ICONS } from "@/components/settings/workspace/sideba
 import { useUserPermissions } from "@/hooks/store/user";
 import { isWorkspaceSettingOpen } from "@/helpers/settings-access";
 import { useEffectiveCapabilities } from "@/hooks/use-effective-capabilities";
+import { useWorkspaceFeatureFlag } from "@/hooks/use-workspace-feature-flag";
 
 type Props = {
   context: TPowerKContext;
@@ -29,10 +30,12 @@ export const PowerKOpenWorkspaceSettingsMenu = observer(function PowerKOpenWorks
   // store hooks
   const { allowPermissions } = useUserPermissions();
   const { accessAnswer } = useEffectiveCapabilities(context.params.workspaceSlug?.toString());
+  const isFeatureOpen = useWorkspaceFeatureFlag(context.params.workspaceSlug?.toString());
   // derived values
   const settingsList = Object.values(WORKSPACE_SETTINGS).filter(
     (setting) =>
       context.params.workspaceSlug &&
+      (setting.key !== "git" || isFeatureOpen("git_integration")) &&
       isWorkspaceSettingOpen(
         accessAnswer,
         setting.key,

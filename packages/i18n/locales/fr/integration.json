@@ -44,6 +44,68 @@
       "branch": {
         "created": "Branche créée"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "Connectez GitHub, GitLab ou Gitea à cet espace de travail.",
+      "add": "Ajouter une connexion",
+      "empty_title": "Aucune connexion Git pour le moment",
+      "empty_description": "Ajoutez une connexion pour associer des dépôts à vos projets.",
+      "load_failed": "Impossible de charger les connexions.",
+      "last_error": "Dernière erreur",
+      "status": {
+        "active": "Active",
+        "error": "Erreur",
+        "revoked": "Révoquée"
+      },
+      "actions": {
+        "verify": "Vérifier",
+        "edit": "Modifier",
+        "rotate": "Renouveler le secret",
+        "disconnect": "Déconnecter"
+      },
+      "verify": {
+        "success": "Connexion vérifiée.",
+        "failed": "Impossible de vérifier la connexion."
+      },
+      "rotate": {
+        "title": "Renouveler le secret du webhook ?",
+        "confirm": "Les webhooks de « {name} » seront rejetés tant que vous n’aurez pas défini le nouveau secret chez le fournisseur.",
+        "failed": "Impossible de renouveler le secret."
+      },
+      "disconnect": {
+        "title": "Déconnecter « {name} » ?",
+        "confirm": "Les dépôts, liens et événements de « {name} » seront supprimés. Cette action est irréversible.",
+        "done": "Connexion supprimée.",
+        "failed": "Impossible de déconnecter."
+      },
+      "form": {
+        "add_title": "Ajouter une connexion Git",
+        "edit_title": "Modifier la connexion Git",
+        "provider": "Fournisseur",
+        "name": "Nom",
+        "base_url": "URL du serveur",
+        "base_url_hint": "Laissez vide pour utiliser le service cloud.",
+        "auth_type": "Authentification",
+        "auth_token": "Jeton d’accès",
+        "auth_app": "GitHub App",
+        "token": "Jeton d’accès",
+        "app_id": "ID de l’application",
+        "installation_id": "ID d’installation",
+        "private_key": "Clé privée",
+        "secret_keep_hint": "Laissez vide pour conserver la valeur actuelle.",
+        "save": "Enregistrer les modifications",
+        "save_failed": "Impossible d’enregistrer la connexion."
+      },
+      "secret": {
+        "title": "Informations du webhook",
+        "description": "Copiez le secret maintenant. Il ne sera plus affiché.",
+        "url": "URL du webhook",
+        "secret": "Secret du webhook",
+        "copy": "Copier",
+        "copied": "Copié dans le presse-papiers.",
+        "copy_failed": "Impossible de copier dans le presse-papiers."
+      }
     }
   }
 }

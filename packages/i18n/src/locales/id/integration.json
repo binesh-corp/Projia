@@ -44,6 +44,68 @@
       "branch": {
         "created": "Cabang dibuat"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "Hubungkan GitHub, GitLab, atau Gitea ke ruang kerja ini.",
+      "add": "Tambah koneksi",
+      "empty_title": "Belum ada koneksi Git",
+      "empty_description": "Tambahkan koneksi untuk menautkan repositori ke proyek Anda.",
+      "load_failed": "Gagal memuat koneksi.",
+      "last_error": "Kesalahan terakhir",
+      "status": {
+        "active": "Aktif",
+        "error": "Kesalahan",
+        "revoked": "Dicabut"
+      },
+      "actions": {
+        "verify": "Verifikasi",
+        "edit": "Edit",
+        "rotate": "Ganti rahasia",
+        "disconnect": "Putuskan"
+      },
+      "verify": {
+        "success": "Koneksi terverifikasi.",
+        "failed": "Gagal memverifikasi koneksi."
+      },
+      "rotate": {
+        "title": "Ganti rahasia webhook?",
+        "confirm": "Webhook dari \"{name}\" akan ditolak sampai Anda memasang rahasia baru di penyedia.",
+        "failed": "Gagal mengganti rahasia."
+      },
+      "disconnect": {
+        "title": "Putuskan \"{name}\"?",
+        "confirm": "Repositori, tautan, dan peristiwa milik \"{name}\" akan dihapus. Tindakan ini tidak dapat dibatalkan.",
+        "done": "Koneksi dihapus.",
+        "failed": "Gagal memutuskan koneksi."
+      },
+      "form": {
+        "add_title": "Tambah koneksi Git",
+        "edit_title": "Edit koneksi Git",
+        "provider": "Penyedia",
+        "name": "Nama",
+        "base_url": "URL server",
+        "base_url_hint": "Kosongkan untuk menggunakan layanan cloud.",
+        "auth_type": "Autentikasi",
+        "auth_token": "Token akses",
+        "auth_app": "GitHub App",
+        "token": "Token akses",
+        "app_id": "ID aplikasi",
+        "installation_id": "ID instalasi",
+        "private_key": "Kunci privat",
+        "secret_keep_hint": "Kosongkan untuk mempertahankan nilai saat ini.",
+        "save": "Simpan perubahan",
+        "save_failed": "Gagal menyimpan koneksi."
+      },
+      "secret": {
+        "title": "Detail webhook",
+        "description": "Salin rahasia sekarang. Rahasia tidak akan ditampilkan lagi.",
+        "url": "URL webhook",
+        "secret": "Rahasia webhook",
+        "copy": "Salin",
+        "copied": "Disalin ke papan klip.",
+        "copy_failed": "Gagal menyalin ke papan klip."
+      }
     }
   }
 }

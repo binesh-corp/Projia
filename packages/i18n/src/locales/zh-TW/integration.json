@@ -44,6 +44,68 @@
       "branch": {
         "created": "分支已建立"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "將 GitHub、GitLab 或 Gitea 連接到此工作區。",
+      "add": "新增連線",
+      "empty_title": "尚無 Git 連線",
+      "empty_description": "新增連線，以便將儲存庫連結到您的專案。",
+      "load_failed": "無法載入連線。",
+      "last_error": "最近一次錯誤",
+      "status": {
+        "active": "正常",
+        "error": "錯誤",
+        "revoked": "已撤銷"
+      },
+      "actions": {
+        "verify": "驗證",
+        "edit": "編輯",
+        "rotate": "更換密鑰",
+        "disconnect": "中斷連線"
+      },
+      "verify": {
+        "success": "連線已驗證。",
+        "failed": "無法驗證連線。"
+      },
+      "rotate": {
+        "title": "要更換 Webhook 密鑰嗎？",
+        "confirm": "在供應商端設定新密鑰之前，「{name}」的 Webhook 將被拒絕。",
+        "failed": "無法更換密鑰。"
+      },
+      "disconnect": {
+        "title": "要中斷「{name}」的連線嗎？",
+        "confirm": "「{name}」的儲存庫、連結和事件將被刪除。此操作無法復原。",
+        "done": "連線已移除。",
+        "failed": "無法中斷連線。"
+      },
+      "form": {
+        "add_title": "新增 Git 連線",
+        "edit_title": "編輯 Git 連線",
+        "provider": "供應商",
+        "name": "名稱",
+        "base_url": "伺服器 URL",
+        "base_url_hint": "留空則使用雲端服務。",
+        "auth_type": "驗證方式",
+        "auth_token": "存取權杖",
+        "auth_app": "GitHub App",
+        "token": "存取權杖",
+        "app_id": "應用程式 ID",
+        "installation_id": "安裝 ID",
+        "private_key": "私密金鑰",
+        "secret_keep_hint": "留空則保留目前的值。",
+        "save": "儲存變更",
+        "save_failed": "無法儲存連線。"
+      },
+      "secret": {
+        "title": "Webhook 詳細資料",
+        "description": "請立即複製密鑰。它不會再次顯示。",
+        "url": "Webhook URL",
+        "secret": "Webhook 密鑰",
+        "copy": "複製",
+        "copied": "已複製到剪貼簿。",
+        "copy_failed": "無法複製到剪貼簿。"
+      }
     }
   }
 }

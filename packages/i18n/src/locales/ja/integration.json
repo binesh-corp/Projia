@@ -44,6 +44,68 @@
       "branch": {
         "created": "ブランチが作成されたとき"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "GitHub、GitLab、Gitea をこのワークスペースに接続します。",
+      "add": "接続を追加",
+      "empty_title": "Git 接続はまだありません",
+      "empty_description": "接続を追加して、リポジトリをプロジェクトに紐付けます。",
+      "load_failed": "接続を読み込めませんでした。",
+      "last_error": "直近のエラー",
+      "status": {
+        "active": "有効",
+        "error": "エラー",
+        "revoked": "失効"
+      },
+      "actions": {
+        "verify": "検証",
+        "edit": "編集",
+        "rotate": "シークレットを再生成",
+        "disconnect": "接続解除"
+      },
+      "verify": {
+        "success": "接続を検証しました。",
+        "failed": "接続を検証できませんでした。"
+      },
+      "rotate": {
+        "title": "Webhook シークレットを再生成しますか？",
+        "confirm": "プロバイダーに新しいシークレットを設定するまで、「{name}」の Webhook は拒否されます。",
+        "failed": "シークレットを再生成できませんでした。"
+      },
+      "disconnect": {
+        "title": "「{name}」の接続を解除しますか？",
+        "confirm": "「{name}」のリポジトリ、リンク、イベントは削除されます。この操作は元に戻せません。",
+        "done": "接続を削除しました。",
+        "failed": "接続を解除できませんでした。"
+      },
+      "form": {
+        "add_title": "Git 接続を追加",
+        "edit_title": "Git 接続を編集",
+        "provider": "プロバイダー",
+        "name": "名前",
+        "base_url": "サーバー URL",
+        "base_url_hint": "クラウドサービスを使う場合は空欄にします。",
+        "auth_type": "認証方式",
+        "auth_token": "アクセストークン",
+        "auth_app": "GitHub App",
+        "token": "アクセストークン",
+        "app_id": "アプリ ID",
+        "installation_id": "インストール ID",
+        "private_key": "秘密鍵",
+        "secret_keep_hint": "現在の値を保持する場合は空欄にします。",
+        "save": "変更を保存",
+        "save_failed": "接続を保存できませんでした。"
+      },
+      "secret": {
+        "title": "Webhook の詳細",
+        "description": "シークレットは今すぐコピーしてください。再表示されません。",
+        "url": "Webhook URL",
+        "secret": "Webhook シークレット",
+        "copy": "コピー",
+        "copied": "クリップボードにコピーしました。",
+        "copy_failed": "クリップボードにコピーできませんでした。"
+      }
     }
   }
 }

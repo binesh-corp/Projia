@@ -44,6 +44,68 @@
       "branch": {
         "created": "Ramură creată"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "Conectați GitHub, GitLab sau Gitea la acest spațiu de lucru.",
+      "add": "Adăugați o conexiune",
+      "empty_title": "Nu există încă nicio conexiune Git",
+      "empty_description": "Adăugați o conexiune pentru a asocia depozite proiectelor dumneavoastră.",
+      "load_failed": "Conexiunile nu au putut fi încărcate.",
+      "last_error": "Ultima eroare",
+      "status": {
+        "active": "Activă",
+        "error": "Eroare",
+        "revoked": "Revocată"
+      },
+      "actions": {
+        "verify": "Verificați",
+        "edit": "Editați",
+        "rotate": "Schimbați secretul",
+        "disconnect": "Deconectați"
+      },
+      "verify": {
+        "success": "Conexiunea a fost verificată.",
+        "failed": "Conexiunea nu a putut fi verificată."
+      },
+      "rotate": {
+        "title": "Schimbați secretul webhookului?",
+        "confirm": "Webhookurile „{name}” vor fi respinse până când setați noul secret la furnizor.",
+        "failed": "Secretul nu a putut fi schimbat."
+      },
+      "disconnect": {
+        "title": "Deconectați „{name}”?",
+        "confirm": "Depozitele, legăturile și evenimentele „{name}” vor fi șterse. Acțiunea nu poate fi anulată.",
+        "done": "Conexiunea a fost eliminată.",
+        "failed": "Deconectarea nu a reușit."
+      },
+      "form": {
+        "add_title": "Adăugați o conexiune Git",
+        "edit_title": "Editați conexiunea Git",
+        "provider": "Furnizor",
+        "name": "Nume",
+        "base_url": "URL-ul serverului",
+        "base_url_hint": "Lăsați gol pentru a folosi serviciul cloud.",
+        "auth_type": "Autentificare",
+        "auth_token": "Token de acces",
+        "auth_app": "GitHub App",
+        "token": "Token de acces",
+        "app_id": "ID-ul aplicației",
+        "installation_id": "ID-ul instalării",
+        "private_key": "Cheie privată",
+        "secret_keep_hint": "Lăsați gol pentru a păstra valoarea actuală.",
+        "save": "Salvați modificările",
+        "save_failed": "Conexiunea nu a putut fi salvată."
+      },
+      "secret": {
+        "title": "Detaliile webhookului",
+        "description": "Copiați secretul acum. Nu va mai fi afișat.",
+        "url": "URL-ul webhookului",
+        "secret": "Secretul webhookului",
+        "copy": "Copiați",
+        "copied": "Copiat în clipboard.",
+        "copy_failed": "Copierea în clipboard nu a reușit."
+      }
     }
   }
 }

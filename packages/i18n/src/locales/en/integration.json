@@ -44,6 +44,68 @@
       "branch": {
         "created": "Branch created"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "Connect GitHub, GitLab or Gitea to this workspace.",
+      "add": "Add connection",
+      "empty_title": "No Git connections yet",
+      "empty_description": "Add a connection to link repositories to your projects.",
+      "load_failed": "Could not load the connections.",
+      "last_error": "Last error",
+      "status": {
+        "active": "Active",
+        "error": "Error",
+        "revoked": "Revoked"
+      },
+      "actions": {
+        "verify": "Verify",
+        "edit": "Edit",
+        "rotate": "Rotate secret",
+        "disconnect": "Disconnect"
+      },
+      "verify": {
+        "success": "Connection verified.",
+        "failed": "Could not verify the connection."
+      },
+      "rotate": {
+        "title": "Rotate webhook secret?",
+        "confirm": "Webhooks of “{name}” will be rejected until you set the new secret on the provider.",
+        "failed": "Could not rotate the secret."
+      },
+      "disconnect": {
+        "title": "Disconnect “{name}”?",
+        "confirm": "The repositories, links and events of “{name}” will be deleted. This cannot be undone.",
+        "done": "Connection removed.",
+        "failed": "Could not disconnect."
+      },
+      "form": {
+        "add_title": "Add Git connection",
+        "edit_title": "Edit Git connection",
+        "provider": "Provider",
+        "name": "Name",
+        "base_url": "Server URL",
+        "base_url_hint": "Leave empty to use the cloud service.",
+        "auth_type": "Authentication",
+        "auth_token": "Access token",
+        "auth_app": "GitHub App",
+        "token": "Access token",
+        "app_id": "App ID",
+        "installation_id": "Installation ID",
+        "private_key": "Private key",
+        "secret_keep_hint": "Leave empty to keep the current value.",
+        "save": "Save changes",
+        "save_failed": "Could not save the connection."
+      },
+      "secret": {
+        "title": "Webhook details",
+        "description": "Copy the secret now. It will not be shown again.",
+        "url": "Webhook URL",
+        "secret": "Webhook secret",
+        "copy": "Copy",
+        "copied": "Copied to clipboard.",
+        "copy_failed": "Could not copy to clipboard."
+      }
     }
   }
 }

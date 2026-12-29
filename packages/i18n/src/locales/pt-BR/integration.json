@@ -44,6 +44,68 @@
       "branch": {
         "created": "Branch criado"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "Conecte o GitHub, o GitLab ou o Gitea a este espaço de trabalho.",
+      "add": "Adicionar conexão",
+      "empty_title": "Ainda não há conexões Git",
+      "empty_description": "Adicione uma conexão para vincular repositórios aos seus projetos.",
+      "load_failed": "Não foi possível carregar as conexões.",
+      "last_error": "Último erro",
+      "status": {
+        "active": "Ativa",
+        "error": "Erro",
+        "revoked": "Revogada"
+      },
+      "actions": {
+        "verify": "Verificar",
+        "edit": "Editar",
+        "rotate": "Trocar segredo",
+        "disconnect": "Desconectar"
+      },
+      "verify": {
+        "success": "Conexão verificada.",
+        "failed": "Não foi possível verificar a conexão."
+      },
+      "rotate": {
+        "title": "Trocar o segredo do webhook?",
+        "confirm": "Os webhooks de \"{name}\" serão rejeitados até que você defina o novo segredo no provedor.",
+        "failed": "Não foi possível trocar o segredo."
+      },
+      "disconnect": {
+        "title": "Desconectar \"{name}\"?",
+        "confirm": "Os repositórios, vínculos e eventos de \"{name}\" serão excluídos. Essa ação não pode ser desfeita.",
+        "done": "Conexão removida.",
+        "failed": "Não foi possível desconectar."
+      },
+      "form": {
+        "add_title": "Adicionar conexão Git",
+        "edit_title": "Editar conexão Git",
+        "provider": "Provedor",
+        "name": "Nome",
+        "base_url": "URL do servidor",
+        "base_url_hint": "Deixe em branco para usar o serviço na nuvem.",
+        "auth_type": "Autenticação",
+        "auth_token": "Token de acesso",
+        "auth_app": "GitHub App",
+        "token": "Token de acesso",
+        "app_id": "ID do aplicativo",
+        "installation_id": "ID da instalação",
+        "private_key": "Chave privada",
+        "secret_keep_hint": "Deixe em branco para manter o valor atual.",
+        "save": "Salvar alterações",
+        "save_failed": "Não foi possível salvar a conexão."
+      },
+      "secret": {
+        "title": "Dados do webhook",
+        "description": "Copie o segredo agora. Ele não será exibido novamente.",
+        "url": "URL do webhook",
+        "secret": "Segredo do webhook",
+        "copy": "Copiar",
+        "copied": "Copiado para a área de transferência.",
+        "copy_failed": "Não foi possível copiar para a área de transferência."
+      }
     }
   }
 }

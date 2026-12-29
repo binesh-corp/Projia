@@ -44,6 +44,68 @@
       "branch": {
         "created": "أُنشئ فرع"
       }
+    },
+    "title": "Git",
+    "connections": {
+      "description": "اربط GitHub أو GitLab أو Gitea بمساحة العمل هذه.",
+      "add": "إضافة اتصال",
+      "empty_title": "لا توجد اتصالات Git بعد",
+      "empty_description": "أضف اتصالاً لربط المستودعات بمشاريعك.",
+      "load_failed": "تعذّر تحميل الاتصالات.",
+      "last_error": "آخر خطأ",
+      "status": {
+        "active": "نشط",
+        "error": "خطأ",
+        "revoked": "مُلغى"
+      },
+      "actions": {
+        "verify": "تحقّق",
+        "edit": "تعديل",
+        "rotate": "تدوير السر",
+        "disconnect": "قطع الاتصال"
+      },
+      "verify": {
+        "success": "تم التحقق من الاتصال.",
+        "failed": "تعذّر التحقق من الاتصال."
+      },
+      "rotate": {
+        "title": "هل تريد تدوير سر Webhook؟",
+        "confirm": "سيتم رفض طلبات Webhook الخاصة بـ «{name}» إلى أن تضبط السر الجديد لدى المزوّد.",
+        "failed": "تعذّر تدوير السر."
+      },
+      "disconnect": {
+        "title": "قطع الاتصال بـ «{name}»؟",
+        "confirm": "سيتم حذف المستودعات والروابط والأحداث الخاصة بـ «{name}». لا يمكن التراجع عن ذلك.",
+        "done": "تمت إزالة الاتصال.",
+        "failed": "تعذّر قطع الاتصال."
+      },
+      "form": {
+        "add_title": "إضافة اتصال Git",
+        "edit_title": "تعديل اتصال Git",
+        "provider": "المزوّد",
+        "name": "الاسم",
+        "base_url": "عنوان URL للخادم",
+        "base_url_hint": "اتركه فارغاً لاستخدام الخدمة السحابية.",
+        "auth_type": "المصادقة",
+        "auth_token": "رمز الوصول",
+        "auth_app": "GitHub App",
+        "token": "رمز الوصول",
+        "app_id": "معرّف التطبيق",
+        "installation_id": "معرّف التثبيت",
+        "private_key": "المفتاح الخاص",
+        "secret_keep_hint": "اتركه فارغاً للإبقاء على القيمة الحالية.",
+        "save": "حفظ التغييرات",
+        "save_failed": "تعذّر حفظ الاتصال."
+      },
+      "secret": {
+        "title": "تفاصيل Webhook",
+        "description": "انسخ السر الآن. لن يظهر مرة أخرى.",
+        "url": "عنوان URL لـ Webhook",
+        "secret": "سر Webhook",
+        "copy": "نسخ",
+        "copied": "تم النسخ إلى الحافظة.",
+        "copy_failed": "تعذّر النسخ إلى الحافظة."
+      }
     }
   }
 }

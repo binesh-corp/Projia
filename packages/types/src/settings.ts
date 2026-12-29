@@ -17,6 +17,7 @@ export type TWorkspaceSettingsTabs =
   | "billing-and-plans"
   | "ai-usage"
   | "export"
+  | "git"
   | "webhooks"
   | "workflow";
 export type TWorkspaceSettingsItem = {
