@@ -403,6 +403,11 @@ export const coreRoutes: RouteConfigEntry[] = [
               ":workspaceSlug/settings/projects/:projectId/features/time-tracking",
               "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/features/time-tracking/page.tsx"
             ),
+            // Project Git
+            route(
+              ":workspaceSlug/settings/projects/:projectId/git",
+              "./(all)/[workspaceSlug]/(settings)/settings/projects/[projectId]/git/page.tsx"
+            ),
             // Project States
             route(
               ":workspaceSlug/settings/projects/:projectId/states",

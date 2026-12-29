@@ -16,6 +16,7 @@ import { PROJECT_SETTINGS_ICONS } from "@/components/settings/project/sidebar/it
 import { useUserPermissions } from "@/hooks/store/user";
 import { isProjectSettingOpen } from "@/helpers/settings-access";
 import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
+import { useWorkspaceFeatureFlag } from "@/hooks/use-workspace-feature-flag";
 
 type Props = {
   context: TPowerKContext;
@@ -32,11 +33,13 @@ export const PowerKOpenProjectSettingsMenu = observer(function PowerKOpenProject
     context.params.workspaceSlug?.toString(),
     context.params.projectId?.toString()
   );
+  const isFeatureOpen = useWorkspaceFeatureFlag(context.params.workspaceSlug?.toString());
   // derived values
   const settingsList = Object.values(PROJECT_SETTINGS).filter(
     (setting) =>
       context.params.workspaceSlug &&
       context.params.projectId &&
+      (setting.key !== "git" || isFeatureOpen("git_integration")) &&
       isProjectSettingOpen(
         accessAnswer,
         setting.key,

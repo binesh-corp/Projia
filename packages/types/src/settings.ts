@@ -37,7 +37,8 @@ export type TProjectSettingsTabs =
   | "states"
   | "labels"
   | "estimates"
-  | "automations";
+  | "automations"
+  | "git";
 export type TProjectSettingsItem = {
   key: TProjectSettingsTabs;
   i18n_label: string;

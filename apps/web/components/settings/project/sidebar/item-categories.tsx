@@ -23,6 +23,7 @@ import { SettingsSidebarSectionHeading } from "@/components/settings/sidebar/sec
 // hooks
 import { useUserPermissions } from "@/hooks/store/user";
 import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
+import { useWorkspaceFeatureFlag } from "@/hooks/use-workspace-feature-flag";
 // local imports
 import { PROJECT_SETTINGS_ICONS } from "./item-icon";
 
@@ -40,6 +41,7 @@ export const ProjectSettingsSidebarItemCategories = observer(function ProjectSet
   // store hooks
   const { allowPermissions } = useUserPermissions();
   const { accessAnswer } = useProjectCapabilities(workspaceSlug?.toString(), projectId);
+  const isFeatureOpen = useWorkspaceFeatureFlag(workspaceSlug?.toString());
   // translation
   const { t } = useTranslation();
 
@@ -47,12 +49,14 @@ export const ProjectSettingsSidebarItemCategories = observer(function ProjectSet
     <div className="mt-1.5 flex flex-col divide-y divide-subtle px-3 pb-2">
       {PROJECT_SETTINGS_CATEGORIES.map((category) => {
         const categoryItems = GROUPED_PROJECT_SETTINGS[category];
-        const accessibleItems = categoryItems.filter((item) =>
-          isProjectSettingOpen(
-            accessAnswer,
-            item.key,
-            allowPermissions(item.access, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId)
-          )
+        const accessibleItems = categoryItems.filter(
+          (item) =>
+            (item.key !== "git" || isFeatureOpen("git_integration")) &&
+            isProjectSettingOpen(
+              accessAnswer,
+              item.key,
+              allowPermissions(item.access, EUserPermissionsLevel.PROJECT, workspaceSlug, projectId)
+            )
         );
 
         if (accessibleItems.length === 0) return null;

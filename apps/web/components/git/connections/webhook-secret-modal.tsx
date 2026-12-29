@@ -28,7 +28,7 @@ import { copyTextToClipboard } from "@plane/utils";
 // local imports
 import type { TGitConnection } from "../types";
 
-function CopyField({ label, value }: { label: string; value: string }) {
+export function CopyField({ label, value }: { label: string; value: string }) {
   const { t } = useTranslation();
   const copyLabel = `${t("git_integration.connections.secret.copy")}: ${label}`;
 
