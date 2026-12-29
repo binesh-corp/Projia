@@ -10,7 +10,8 @@ import { observer } from "mobx-react";
 import { Button } from "@makeplane/propel/components/button";
 // services
 import { GitService } from "@/services/git.service";
-import type { TGitDevelopmentPanel, TGitLink } from "@/services/git.service";
+// types
+import type { TGitDevelopmentPanel, TGitLink } from "@/components/git/types";
 
 const gitService = new GitService();
 
