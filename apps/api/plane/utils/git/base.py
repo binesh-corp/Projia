@@ -82,6 +82,11 @@ def header(headers, name: str, default: str = "") -> str:
     return default
 
 
+def is_zero_sha(value: Optional[str]) -> bool:
+    """A push whose ``before`` is all zeros creates the branch (40 chars for SHA-1, 64 for SHA-256)."""
+    return bool(value) and set(value) == {"0"}
+
+
 def parse_iso(value: Optional[str]) -> Optional[datetime]:
     if not value:
         return None

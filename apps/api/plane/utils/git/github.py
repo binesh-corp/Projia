@@ -20,6 +20,7 @@ from .base import (
     constant_time_equal,
     header,
     hmac_hex,
+    is_zero_sha,
     parse_iso,
 )
 
@@ -200,6 +201,7 @@ class GitHubProvider(BaseGitProvider):
         run = payload.get("workflow_run") or payload.get("check_run") or {}
         if not run:
             return None
+        source = "workflow_run" if payload.get("workflow_run") else "check_run"
         status = (run.get("conclusion") or run.get("status") or "pending").lower()
         mapping = {
             "success": "success",
@@ -223,6 +225,7 @@ class GitHubProvider(BaseGitProvider):
             "started_at": parse_iso(run.get("run_started_at") or run.get("started_at")),
             "finished_at": parse_iso(run.get("updated_at")),
             "pr_number": prs[0].get("number") if prs else None,
+            "source": source,
         }
 
     def extract_push(self, payload):
@@ -253,7 +256,7 @@ class GitHubProvider(BaseGitProvider):
             "before": payload.get("before") or "",
             "after": payload.get("after") or "",
             "deleted": payload.get("deleted", False),
-            "created": payload.get("created", False),
+            "created": bool(payload.get("created", False)) or is_zero_sha(payload.get("before")),
             "forced": payload.get("forced", False),
             "commits": commits,
         }

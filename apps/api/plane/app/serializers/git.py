@@ -217,6 +217,18 @@ class GitEventSerializer(serializers.ModelSerializer):
 
 
 class GitAutomationRuleSerializer(serializers.ModelSerializer):
+    # Written through the ``repository`` FK; null means "any repository of the project".
+    repository_id = serializers.PrimaryKeyRelatedField(
+        source="repository", queryset=GitRepository.objects.all(), required=False, allow_null=True
+    )
+
+    def validate_trigger(self, value):
+        from plane.utils.git.automation import TRIGGERS
+
+        if value not in TRIGGERS:
+            raise serializers.ValidationError(f"trigger must be one of: {', '.join(TRIGGERS)}")
+        return value
+
     class Meta:
         model = GitAutomationRule
         fields = (

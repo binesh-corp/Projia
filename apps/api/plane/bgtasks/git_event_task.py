@@ -18,7 +18,6 @@ import random
 from datetime import timedelta
 
 # Django imports
-from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
@@ -27,8 +26,6 @@ from celery import shared_task
 
 # Module imports
 from plane.db.models import (
-    GitAuditLog,
-    GitAutomationRule,
     GitBranch,
     GitCommit,
     GitEvent,
@@ -38,9 +35,10 @@ from plane.db.models import (
     GitReview,
     GitWorkItemLink,
     Issue,
-    State,
 )
 from plane.utils.git import get_provider
+from plane.utils.git.automation import apply_rules
+from plane.utils.git.automation import audit as _audit
 from plane.utils.git.base import ProviderRateLimited
 from plane.utils.git.linking import link_work_items
 from plane.utils.git.store import upsert_pipeline, upsert_pull_request
@@ -81,17 +79,6 @@ def _mapped_repository(event: GitEvent):
         event.repository = repository
         return repository
     return None
-
-
-def _audit(event: GitEvent, action: str, target_type: str = "", target_id: str = "", metadata: dict = None):
-    GitAuditLog.objects.create(
-        workspace_id=event.workspace_id,
-        connection_id=event.connection_id,
-        action=action,
-        target_type=target_type,
-        target_id=str(target_id or ""),
-        metadata=metadata or {},
-    )
 
 
 def _link_pull_request(event: GitEvent, repository, pr: GitPullRequest):
@@ -180,7 +167,7 @@ def _link_review(event: GitEvent, repository, pr: GitPullRequest, review: GitRev
 def _handle_push(event: GitEvent, repository, provider, payload: dict):
     data = provider.extract_push(payload)
     if not data:
-        return []
+        return None, []
     branch_name = data.get("branch") or ""
     if branch_name:
         if data.get("deleted"):
@@ -245,7 +232,7 @@ def _handle_push(event: GitEvent, repository, provider, payload: dict):
                 metadata={"author_name": commit.get("author_name") or ""},
             )
         )
-    return links
+    return data, links
 
 
 def _handle_pull_request(event: GitEvent, repository, provider, payload: dict):
@@ -259,18 +246,18 @@ def _handle_pull_request(event: GitEvent, repository, provider, payload: dict):
         except Exception as exc:  # noqa: BLE001 - payload data is a valid fallback
             logger.info("git PR fetch failed, using webhook payload: %s", exc)
     if not data:
-        return []
+        return None, []
     pr = upsert_pull_request(repository, data)
-    return _link_pull_request(event, repository, pr)
+    return data, _link_pull_request(event, repository, pr)
 
 
 def _handle_review(event: GitEvent, repository, provider, payload: dict):
     data = provider.extract_review(payload)
     if not data or not data.get("pr_number"):
-        return []
+        return None, []
     pr = GitPullRequest.objects.filter(repository=repository, number=data["pr_number"]).first()
     if pr is None:
-        return []
+        return None, []
     review, _ = GitReview.objects.update_or_create(
         pull_request=pr,
         external_id=str(data.get("external_id")),
@@ -283,79 +270,15 @@ def _handle_review(event: GitEvent, repository, provider, payload: dict):
             "submitted_at": data.get("submitted_at"),
         },
     )
-    return _link_review(event, repository, pr, review)
+    return data, _link_review(event, repository, pr, review)
 
 
 def _handle_pipeline(event: GitEvent, repository, provider, payload: dict):
     data = provider.extract_pipeline(payload)
     if not data:
-        return []
+        return None, []
     pipeline = upsert_pipeline(repository, data)
-    return _link_pipeline(event, repository, pipeline)
-
-
-def _rule_matches(rule: GitAutomationRule, event: GitEvent, link: GitWorkItemLink) -> bool:
-    trigger = rule.trigger or ""
-    if trigger.endswith(".*"):
-        if not event.event_type.startswith(trigger[:-1]):
-            return False
-    elif trigger != event.event_type:
-        return False
-    conditions = rule.conditions or {}
-    if conditions.get("target_branch") and link.target_branch != conditions["target_branch"]:
-        return False
-    if conditions.get("source_branch") and link.branch_name != conditions["source_branch"]:
-        return False
-    return True
-
-
-def _apply_automation_rules(event: GitEvent, links):
-    """Run opt-in rules. Default is disabled; each change is audited."""
-    if not links:
-        return
-    seen = set()
-    for link in links:
-        if link.kind != "pull_request":
-            continue
-        rules = GitAutomationRule.objects.filter(
-            project_id=link.project_id,
-            is_enabled=True,
-            action_type="set_state",
-        ).select_related("repository")
-        for rule in rules:
-            if rule.repository_id and rule.repository_id != link.repository_id:
-                continue
-            if not _rule_matches(rule, event, link):
-                continue
-            key = (rule.id, link.work_item_id)
-            if key in seen:
-                continue
-            seen.add(key)
-            state_id = (rule.action_config or {}).get("state_id")
-            if not state_id:
-                continue
-            state = State.objects.filter(
-                id=state_id, project_id=link.project_id, workspace_id=event.workspace_id
-            ).first()
-            if state is None:
-                continue
-            work_item = Issue.objects.filter(id=link.work_item_id, deleted_at__isnull=True).first()
-            if work_item is None or work_item.state_id == state.id:
-                continue
-            old_state_id = work_item.state_id
-            with transaction.atomic():
-                Issue.objects.filter(id=work_item.id).update(state=state, updated_at=timezone.now())
-                _audit(
-                    event,
-                    "automation.set_state",
-                    target_type="work_item",
-                    target_id=work_item.id,
-                    metadata={
-                        "rule_id": str(rule.id),
-                        "from_state_id": str(old_state_id) if old_state_id else None,
-                        "to_state_id": str(state.id),
-                    },
-                )
+    return data, _link_pipeline(event, repository, pipeline)
 
 
 def _claim(event: GitEvent) -> bool:
@@ -391,22 +314,22 @@ def handle_git_event(event: GitEvent) -> float | None:
         event_type = event.event_type or ""
 
         if event_type == "push":
-            links = _handle_push(event, repository, provider, payload)
+            data, links = _handle_push(event, repository, provider, payload)
         elif event_type.startswith("pull_request.") and event_type != "pull_request.review_submitted":
-            links = _handle_pull_request(event, repository, provider, payload)
+            data, links = _handle_pull_request(event, repository, provider, payload)
         elif event_type == "pull_request.review_submitted":
-            links = _handle_review(event, repository, provider, payload)
+            data, links = _handle_review(event, repository, provider, payload)
         elif event_type == "pipeline.completed":
-            links = _handle_pipeline(event, repository, provider, payload)
+            data, links = _handle_pipeline(event, repository, provider, payload)
         else:
-            links = []
+            data, links = None, []
             event.status = "skipped"
             event.error = f"Event type {event_type} is not handled"
             event.processed_at = timezone.now()
             event.save(update_fields=["status", "error", "processed_at", "updated_at"])
             return None
 
-        _apply_automation_rules(event, links)
+        apply_rules(event, links, data or {})
         event.status = "processed"
         event.processed_at = timezone.now()
         event.next_retry_at = None

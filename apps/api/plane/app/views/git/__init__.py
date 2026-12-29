@@ -840,7 +840,7 @@ class GitAutomationRuleEndpoint(BaseAPIView):
         serializer = GitAutomationRuleSerializer(rule, data=request.data, partial=True)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        error = _validate_rule(rule.project, serializer.validated_data)
+        error = _validate_rule(rule.project, serializer.validated_data, current=rule)
         if error:
             return Response({"error": error}, status=status.HTTP_400_BAD_REQUEST)
         serializer.save()
@@ -854,14 +854,28 @@ class GitAutomationRuleEndpoint(BaseAPIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-def _validate_rule(project, data):
-    action_type = data.get("action_type", "set_state")
+def _validate_rule(project, data, current=None):
+    """Validate the rule as it will be stored: a PATCH is checked against the values the rule already has."""
+    from plane.utils.git.automation import TRIGGERS
+
+    merged = {}
+    if current is not None:
+        merged = {
+            "trigger": current.trigger,
+            "action_type": current.action_type,
+            "action_config": current.action_config,
+            "repository": current.repository,
+        }
+    merged.update(data)
+    if merged.get("trigger") not in TRIGGERS:
+        return f"trigger must be one of: {', '.join(TRIGGERS)}"
+    action_type = merged.get("action_type") or "set_state"
     if action_type != "set_state":
         return "Only the set_state action is supported"
-    state_id = (data.get("action_config") or {}).get("state_id")
+    state_id = (merged.get("action_config") or {}).get("state_id")
     if not state_id or not State.objects.filter(id=state_id, project=project, workspace=project.workspace).exists():
         return "action_config.state_id must be a state of this project"
-    repository = data.get("repository")
+    repository = merged.get("repository")
     if (
         repository is not None
         and not GitProjectMapping.objects.filter(project=project, repository=repository, is_active=True).exists()

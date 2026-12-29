@@ -12,6 +12,7 @@ from .base import (
     NormalizedEvent,
     constant_time_equal,
     header,
+    is_zero_sha,
     parse_iso,
 )
 
@@ -179,8 +180,21 @@ class GitLabProvider(BaseGitProvider):
         }
 
     def extract_review(self, payload):
-        # GitLab reviews arrive as approval notes/events, not a distinct payload shape.
-        return None
+        # GitLab has no review object; an approval arrives as a Merge Request Hook with action "approved".
+        attrs = payload.get("object_attributes") or {}
+        if (attrs.get("action") or "").lower() != "approved":
+            return None
+        user = payload.get("user") or {}
+        return {
+            "pr_number": attrs.get("iid"),
+            "external_id": f"approval-{user.get('id', '')}",
+            "reviewer_name": user.get("name") or user.get("username") or "",
+            "reviewer_username": user.get("username") or "",
+            "state": "approved",
+            "body": "",
+            "url": attrs.get("url") or "",
+            "submitted_at": parse_iso(attrs.get("updated_at")),
+        }
 
     def extract_pipeline(self, payload):
         attrs = payload.get("object_attributes") or {}
@@ -199,6 +213,7 @@ class GitLabProvider(BaseGitProvider):
             "started_at": parse_iso(attrs.get("started_at") or attrs.get("created_at")),
             "finished_at": parse_iso(attrs.get("finished_at")),
             "pr_number": None,
+            "source": "pipeline",
         }
 
     def extract_push(self, payload):
@@ -229,7 +244,7 @@ class GitLabProvider(BaseGitProvider):
             "before": payload.get("before") or "",
             "after": payload.get("after") or "",
             "deleted": payload.get("after") == "0" * 40,
-            "created": payload.get("before") == "0" * 40 and payload.get("after") != "0" * 40,
+            "created": is_zero_sha(payload.get("before")),
             "forced": payload.get("forced", False),
             "commits": commits,
         }

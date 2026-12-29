@@ -48,6 +48,8 @@ def no_queue(monkeypatch):
 
 def _setup(workspace, user, identifier="P", sequence_id=125):
     project = Project.objects.create(name="Git Project", identifier=identifier, workspace=workspace, created_by=user)
+    # BaseModel.save overwrites created_by with the request user (None in tests); automation acts as the creator.
+    Project.objects.filter(id=project.id).update(created_by=user)
     ProjectMember.objects.create(project=project, member=user, workspace=workspace, role=20)
     connection = GitConnection(
         workspace=workspace,

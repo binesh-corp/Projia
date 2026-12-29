@@ -17,10 +17,17 @@ from .base import (
     constant_time_equal,
     header,
     hmac_hex,
+    is_zero_sha,
     parse_iso,
 )
 
 MAX_DIFF_CHARS = 200_000
+GITEA_REVIEW_HEADER_STATES = {
+    "pull_request_approved": "approved",
+    "pull_request_review_approved": "approved",
+    "pull_request_rejected": "rejected",
+    "pull_request_review_rejected": "rejected",
+}
 
 PIPELINE_STATUS_MAP = {
     "success": "success",
@@ -101,6 +108,12 @@ class GiteaProvider(BaseGitProvider):
                 normalized = f"pull_request.{action or 'updated'}"
         elif raw_event == "pull_request_review":
             normalized = "pull_request.review_submitted"
+        elif raw_event in GITEA_REVIEW_HEADER_STATES:
+            # Gitea sends approvals and rejections under their own header values (docs.gitea.com/usage/webhooks).
+            normalized = "pull_request.review_submitted"
+            review = dict(payload.get("review") or {})
+            review["type"] = GITEA_REVIEW_HEADER_STATES[raw_event]
+            payload = {**payload, "review": review}
         elif raw_event in ("workflow_run", "status"):
             normalized = "pipeline.completed"
         elif raw_event in ("create", "delete"):
@@ -165,6 +178,8 @@ class GiteaProvider(BaseGitProvider):
             "approved": "approved",
             "request_changes": "changes_requested",
             "comment": "commented",
+            "reject": "changes_requested",
+            "rejected": "changes_requested",
         }
         return {
             "pr_number": pr.get("number"),
@@ -191,6 +206,7 @@ class GiteaProvider(BaseGitProvider):
             "started_at": parse_iso(run.get("run_started_at") or run.get("started_at")),
             "finished_at": parse_iso(run.get("updated_at")),
             "pr_number": None,
+            "source": "workflow_run",
         }
 
     def extract_push(self, payload):
@@ -224,7 +240,7 @@ class GiteaProvider(BaseGitProvider):
             "before": before,
             "after": after,
             "deleted": after == zero,
-            "created": before == zero and after != zero,
+            "created": is_zero_sha(before) and not is_zero_sha(after),
             "forced": payload.get("forced", False),
             "commits": commits,
         }
