@@ -69,6 +69,16 @@ app.conf.beat_schedule = {
         "task": "plane.bgtasks.workflow_rule_task.run_overdue_rules",
         "schedule": crontab(minute=15),
     },
+    # Git integration: reconcile repositories that went quiet (missed webhooks)
+    # and re-enqueue failed events whose retry backoff has passed.
+    "reconcile-git-repositories": {
+        "task": "plane.bgtasks.git_sync_task.reconcile_git_repositories",
+        "schedule": crontab(minute="*/15"),
+    },
+    "retry-stale-git-events": {
+        "task": "plane.bgtasks.git_sync_task.retry_stale_git_events",
+        "schedule": crontab(minute="*/5"),
+    },
     # Occurs once every day
     "check-every-day-to-delete-hard-delete": {
         "task": "plane.bgtasks.deletion_task.hard_delete",

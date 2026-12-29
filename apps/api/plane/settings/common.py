@@ -91,6 +91,17 @@ WEBHOOK_DISALLOWED_DOMAINS = [
     if _d.strip()
 ]
 
+# Git provider hostname allowlist — comma-separated hostnames (self-hosted
+# GitLab/Gitea servers on private networks) that bypass the private-IP SSRF
+# check for outbound git API calls. Connections can still only target a host
+# when it resolves to a public IP or is listed here.
+_git_allowed_hosts_raw = os.environ.get("GIT_ALLOWED_HOSTS", "")
+GIT_ALLOWED_HOSTS = [
+    _host.strip().rstrip(".").lower()
+    for _host in _git_allowed_hosts_raw.split(",")
+    if _host.strip()
+]
+
 # Allowed Hosts
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "*").split(",")
 

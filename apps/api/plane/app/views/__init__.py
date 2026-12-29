@@ -276,6 +276,25 @@ from .webhook.base import (
     WebhookSecretRegenerateEndpoint,
 )
 
+from .git import (
+    GitAuditLogEndpoint,
+    GitAutomationRuleEndpoint,
+    GitConnectionEndpoint,
+    GitConnectionVerifyEndpoint,
+    GitCreateBranchEndpoint,
+    GitCreatePullRequestEndpoint,
+    GitEventReplayEndpoint,
+    GitEventsEndpoint,
+    GitProjectRepositoryEndpoint,
+    GitRemoteRepositoriesEndpoint,
+    GitRepositoryBranchesEndpoint,
+    GitRepositoryPullRequestsEndpoint,
+    GitRepositorySyncEndpoint,
+    GitWebhookReceiverView,
+    GitWorkItemDevelopmentEndpoint,
+    GitWorkItemLinkDeleteEndpoint,
+)
+
 from .error_404 import custom_404_view
 
 from .notification.base import MarkAllReadNotificationViewSet

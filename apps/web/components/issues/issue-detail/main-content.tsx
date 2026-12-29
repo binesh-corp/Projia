@@ -39,6 +39,7 @@ import { IssueActivity } from "./issue-activity";
 import { IssueParentDetail } from "./parent";
 import { WorkItemHigherAncestors } from "@/components/issues/work-item-path/higher-ancestors";
 import { WorkItemBlockedBy } from "@/components/issues/work-item-blockers/blocked-by";
+import { GitDevelopmentPanel } from "./development-panel";
 import { IssueReaction } from "./reactions";
 import type { TIssueOperations } from "./root";
 // services init
@@ -220,6 +221,8 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
             setIsSubmitting={(value) => setIsSubmitting(value)}
           />
         )}
+
+        <GitDevelopmentPanel workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
 
         <div className="flex items-center justify-between gap-2">
           {currentUser && (

@@ -43,6 +43,20 @@ from .exporter import ExporterHistory
 from .importer import Importer
 from .intake import Intake, IntakeIssue
 from .integration import (
+    GitAuditLog,
+    GitAutomationRule,
+    GitBranch,
+    GitCommit,
+    GitConnection,
+    GitEvent,
+    GitPipeline,
+    GitProjectMapping,
+    GitPullRequest,
+    GitRepository,
+    GitReview,
+    GitSyncCheckpoint,
+    GitWebhook,
+    GitWorkItemLink,
     GithubCommentSync,
     GithubIssueSync,
     GithubRepository,

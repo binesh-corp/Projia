@@ -10,3 +10,19 @@ from .github import (
     GithubCommentSync,
 )
 from .slack import SlackProjectSync
+from .git import (
+    GitAuditLog,
+    GitAutomationRule,
+    GitBranch,
+    GitCommit,
+    GitConnection,
+    GitEvent,
+    GitPipeline,
+    GitProjectMapping,
+    GitPullRequest,
+    GitRepository,
+    GitReview,
+    GitSyncCheckpoint,
+    GitWebhook,
+    GitWorkItemLink,
+)
