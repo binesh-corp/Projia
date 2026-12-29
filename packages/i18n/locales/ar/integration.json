@@ -24,7 +24,8 @@
       "changes_requested": "مطلوب تغييرات",
       "commented": "تم التعليق",
       "committed": "تم الإيداع",
-      "deleted": "محذوف"
+      "deleted": "محذوف",
+      "dismissed": "تم الإلغاء"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "لم تعد الحالة الهدف لهذه القاعدة موجودة. عدّل القاعدة.",
         "enable": "تفعيل «{name}»"
       }
+    },
+    "panel": {
+      "title": "التطوير",
+      "add_link": "إضافة رابط",
+      "create_branch": "إنشاء فرع",
+      "open_pull_request": "فتح طلب سحب",
+      "load_failed": "تعذر تحميل بيانات التطوير.",
+      "empty": "لا يوجد شيء مرتبط بعد. اذكر {identifier} في اسم الفرع أو رسالة الإيداع.",
+      "no_repository": "لا يوجد مستودع مرتبط بهذا المشروع.",
+      "open_settings": "فتح إعدادات Git",
+      "manual": "يدوي",
+      "delete_link": "حذف الرابط",
+      "delete_title": "حذف الرابط؟",
+      "delete_confirm": "سيتم حذف الرابط «{name}».",
+      "delete_failed": "تعذر حذف الرابط.",
+      "copy_branch": "نسخ اسم الفرع",
+      "copy_command": "نسخ أمر Git",
+      "repository": "المستودع",
+      "kind": "النوع",
+      "url": "URL",
+      "link_title": "العنوان",
+      "branch_name": "اسم الفرع",
+      "base_branch": "من الفرع",
+      "source_branch": "الفرع المصدر",
+      "target_branch": "الفرع الهدف",
+      "select_branch": "اختر فرعًا",
+      "branches_failed": "تعذر تحميل الفروع.",
+      "add_failed": "تعذرت إضافة الرابط.",
+      "branch_failed": "تعذر إنشاء الفرع.",
+      "pull_request_failed": "تعذر فتح طلب السحب.",
+      "branch_created": "تم إنشاء الفرع.",
+      "pull_request_created": "تم فتح طلب السحب."
     }
   }
 }

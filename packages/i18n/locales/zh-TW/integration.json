@@ -24,7 +24,8 @@
       "changes_requested": "要求變更",
       "commented": "已留言",
       "committed": "已提交",
-      "deleted": "已刪除"
+      "deleted": "已刪除",
+      "dismissed": "已駁回"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "此規則的目標狀態已不存在。請編輯規則。",
         "enable": "啟用「{name}」"
       }
+    },
+    "panel": {
+      "title": "開發",
+      "add_link": "新增連結",
+      "create_branch": "建立分支",
+      "open_pull_request": "發起拉取請求",
+      "load_failed": "無法載入開發資料。",
+      "empty": "尚未連結任何內容。請在分支名稱或提交訊息中包含 {identifier}。",
+      "no_repository": "此專案尚未連結任何儲存庫。",
+      "open_settings": "開啟 Git 設定",
+      "manual": "手動",
+      "delete_link": "刪除連結",
+      "delete_title": "刪除連結？",
+      "delete_confirm": "連結「{name}」將被刪除。",
+      "delete_failed": "無法刪除連結。",
+      "copy_branch": "複製分支名稱",
+      "copy_command": "複製 Git 指令",
+      "repository": "儲存庫",
+      "kind": "類型",
+      "url": "URL",
+      "link_title": "標題",
+      "branch_name": "分支名稱",
+      "base_branch": "基於分支",
+      "source_branch": "來源分支",
+      "target_branch": "目標分支",
+      "select_branch": "選擇分支",
+      "branches_failed": "無法載入分支。",
+      "add_failed": "無法新增連結。",
+      "branch_failed": "無法建立分支。",
+      "pull_request_failed": "無法發起拉取請求。",
+      "branch_created": "分支已建立。",
+      "pull_request_created": "拉取請求已發起。"
     }
   }
 }

@@ -5,7 +5,14 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { GIT_TRIGGERS, defaultBranchName, gitErrorMessage, supportsTargetBranch } from "./helpers";
+import {
+  GIT_TRIGGERS,
+  defaultBranchName,
+  gitCheckoutCommand,
+  gitErrorMessage,
+  isKnownGitState,
+  supportsTargetBranch,
+} from "./helpers";
 
 describe("defaultBranchName", () => {
   it("joins the identifier and the slugged title", () => {
@@ -34,5 +41,19 @@ describe("gitErrorMessage", () => {
     expect(gitErrorMessage({ error: "Invalid branch name" }, "x")).toBe("Invalid branch name");
     expect(gitErrorMessage({ name: ["Required"] }, "x")).toBe("Required");
     expect(gitErrorMessage(undefined, "x")).toBe("x");
+  });
+});
+
+describe("gitCheckoutCommand", () => {
+  it("quotes a branch name the shell would interpret", () => {
+    expect(gitCheckoutCommand("feat/P-1_fix.v2")).toBe("git fetch origin && git checkout feat/P-1_fix.v2");
+    expect(gitCheckoutCommand("a;rm$(x)'b")).toBe("git fetch origin && git checkout 'a;rm$(x)'\\''b'");
+  });
+});
+
+describe("isKnownGitState", () => {
+  it("rejects states without a translation", () => {
+    expect(isKnownGitState("dismissed")).toBe(true);
+    expect(isKnownGitState("neutral")).toBe(false);
   });
 });

@@ -6,6 +6,8 @@
 
 // Shapes returned by the git integration API (apps/api/plane/app/serializers/git.py).
 
+import type { TGitTrigger } from "./helpers";
+
 export type TGitProvider = "github" | "gitlab" | "gitea";
 
 export type TGitAuthType = "token" | "oauth" | "github_app";
@@ -114,7 +116,7 @@ export type TGitAutomationRule = {
   /** Null means any repository of the project. */
   repository_id: string | null;
   name: string;
-  trigger: string;
+  trigger: TGitTrigger;
   conditions: { target_branch?: string; source_branch?: string };
   action_type: "set_state";
   action_config: { state_id?: string };

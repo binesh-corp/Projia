@@ -24,7 +24,8 @@
       "changes_requested": "Cambios solicitados",
       "commented": "Comentado",
       "committed": "Confirmado",
-      "deleted": "Eliminado"
+      "deleted": "Eliminado",
+      "dismissed": "Descartado"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "El estado de destino de esta regla ya no existe. Edita la regla.",
         "enable": "Activar «{name}»"
       }
+    },
+    "panel": {
+      "title": "Desarrollo",
+      "add_link": "Añadir enlace",
+      "create_branch": "Crear rama",
+      "open_pull_request": "Abrir pull request",
+      "load_failed": "No se pudieron cargar los datos de desarrollo.",
+      "empty": "Aún no hay nada vinculado. Menciona {identifier} en el nombre de una rama o en un mensaje de commit.",
+      "no_repository": "No hay ningún repositorio vinculado a este proyecto.",
+      "open_settings": "Abrir la configuración de Git",
+      "manual": "Manual",
+      "delete_link": "Eliminar enlace",
+      "delete_title": "¿Eliminar el enlace?",
+      "delete_confirm": "Se eliminará el enlace «{name}».",
+      "delete_failed": "No se pudo eliminar el enlace.",
+      "copy_branch": "Copiar nombre de la rama",
+      "copy_command": "Copiar comando Git",
+      "repository": "Repositorio",
+      "kind": "Tipo",
+      "url": "URL",
+      "link_title": "Título",
+      "branch_name": "Nombre de la rama",
+      "base_branch": "Desde la rama",
+      "source_branch": "Rama de origen",
+      "target_branch": "Rama de destino",
+      "select_branch": "Selecciona una rama",
+      "branches_failed": "No se pudieron cargar las ramas.",
+      "add_failed": "No se pudo añadir el enlace.",
+      "branch_failed": "No se pudo crear la rama.",
+      "pull_request_failed": "No se pudo abrir el pull request.",
+      "branch_created": "Rama creada.",
+      "pull_request_created": "Pull request abierto."
     }
   }
 }

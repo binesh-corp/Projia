@@ -24,7 +24,8 @@
       "changes_requested": "Alterações solicitadas",
       "commented": "Comentado",
       "committed": "Commitado",
-      "deleted": "Excluído"
+      "deleted": "Excluído",
+      "dismissed": "Descartada"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "O estado de destino desta regra não existe mais. Edite a regra.",
         "enable": "Ativar “{name}”"
       }
+    },
+    "panel": {
+      "title": "Desenvolvimento",
+      "add_link": "Adicionar link",
+      "create_branch": "Criar branch",
+      "open_pull_request": "Abrir pull request",
+      "load_failed": "Não foi possível carregar os dados de desenvolvimento.",
+      "empty": "Nada vinculado ainda. Mencione {identifier} no nome de um branch ou em uma mensagem de commit.",
+      "no_repository": "Nenhum repositório está vinculado a este projeto.",
+      "open_settings": "Abrir configurações do Git",
+      "manual": "Manual",
+      "delete_link": "Excluir link",
+      "delete_title": "Excluir o link?",
+      "delete_confirm": "O link “{name}” será excluído.",
+      "delete_failed": "Não foi possível excluir o link.",
+      "copy_branch": "Copiar nome do branch",
+      "copy_command": "Copiar comando Git",
+      "repository": "Repositório",
+      "kind": "Tipo",
+      "url": "URL",
+      "link_title": "Título",
+      "branch_name": "Nome do branch",
+      "base_branch": "A partir do branch",
+      "source_branch": "Branch de origem",
+      "target_branch": "Branch de destino",
+      "select_branch": "Selecione um branch",
+      "branches_failed": "Não foi possível carregar os branches.",
+      "add_failed": "Não foi possível adicionar o link.",
+      "branch_failed": "Não foi possível criar o branch.",
+      "pull_request_failed": "Não foi possível abrir o pull request.",
+      "branch_created": "Branch criado.",
+      "pull_request_created": "Pull request aberto."
     }
   }
 }

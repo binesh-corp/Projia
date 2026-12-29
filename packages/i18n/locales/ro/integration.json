@@ -24,7 +24,8 @@
       "changes_requested": "Modificări solicitate",
       "commented": "Comentat",
       "committed": "Comis",
-      "deleted": "Șters"
+      "deleted": "Șters",
+      "dismissed": "Respinsă"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "Starea țintă a acestei reguli nu mai există. Editează regula.",
         "enable": "Activează „{name}”"
       }
+    },
+    "panel": {
+      "title": "Dezvoltare",
+      "add_link": "Adaugă link",
+      "create_branch": "Creează ramură",
+      "open_pull_request": "Deschide pull request",
+      "load_failed": "Datele de dezvoltare nu au putut fi încărcate.",
+      "empty": "Încă nu este nimic asociat. Menționează {identifier} în numele unei ramuri sau într-un mesaj de commit.",
+      "no_repository": "Niciun depozit nu este asociat acestui proiect.",
+      "open_settings": "Deschide setările Git",
+      "manual": "Manual",
+      "delete_link": "Șterge linkul",
+      "delete_title": "Ștergi linkul?",
+      "delete_confirm": "Linkul „{name}” va fi șters.",
+      "delete_failed": "Linkul nu a putut fi șters.",
+      "copy_branch": "Copiază numele ramurii",
+      "copy_command": "Copiază comanda Git",
+      "repository": "Depozit",
+      "kind": "Tip",
+      "url": "URL",
+      "link_title": "Titlu",
+      "branch_name": "Numele ramurii",
+      "base_branch": "Din ramura",
+      "source_branch": "Ramura sursă",
+      "target_branch": "Ramura țintă",
+      "select_branch": "Selectează o ramură",
+      "branches_failed": "Ramurile nu au putut fi încărcate.",
+      "add_failed": "Linkul nu a putut fi adăugat.",
+      "branch_failed": "Ramura nu a putut fi creată.",
+      "pull_request_failed": "Pull request-ul nu a putut fi deschis.",
+      "branch_created": "Ramura a fost creată.",
+      "pull_request_created": "Pull request deschis."
     }
   }
 }

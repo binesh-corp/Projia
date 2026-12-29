@@ -24,7 +24,8 @@
       "changes_requested": "Požadované zmeny",
       "commented": "Okomentované",
       "committed": "Commitnuté",
-      "deleted": "Odstránené"
+      "deleted": "Odstránené",
+      "dismissed": "Zamietnuté"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "Cieľový stav tohto pravidla už neexistuje. Upravte pravidlo.",
         "enable": "Zapnúť „{name}“"
       }
+    },
+    "panel": {
+      "title": "Vývoj",
+      "add_link": "Pridať odkaz",
+      "create_branch": "Vytvoriť vetvu",
+      "open_pull_request": "Otvoriť pull request",
+      "load_failed": "Údaje o vývoji sa nepodarilo načítať.",
+      "empty": "Zatiaľ nie je nič prepojené. Uveďte {identifier} v názve vetvy alebo v správe commitu.",
+      "no_repository": "K tomuto projektu nie je pripojený žiadny repozitár.",
+      "open_settings": "Otvoriť nastavenia Git",
+      "manual": "Ručný",
+      "delete_link": "Odstrániť odkaz",
+      "delete_title": "Odstrániť odkaz?",
+      "delete_confirm": "Odkaz „{name}“ bude odstránený.",
+      "delete_failed": "Odkaz sa nepodarilo odstrániť.",
+      "copy_branch": "Kopírovať názov vetvy",
+      "copy_command": "Kopírovať príkaz Git",
+      "repository": "Repozitár",
+      "kind": "Typ",
+      "url": "URL",
+      "link_title": "Názov",
+      "branch_name": "Názov vetvy",
+      "base_branch": "Z vetvy",
+      "source_branch": "Zdrojová vetva",
+      "target_branch": "Cieľová vetva",
+      "select_branch": "Vyberte vetvu",
+      "branches_failed": "Vetvy sa nepodarilo načítať.",
+      "add_failed": "Odkaz sa nepodarilo pridať.",
+      "branch_failed": "Vetvu sa nepodarilo vytvoriť.",
+      "pull_request_failed": "Pull request sa nepodarilo otvoriť.",
+      "branch_created": "Vetva bola vytvorená.",
+      "pull_request_created": "Pull request bol otvorený."
     }
   }
 }

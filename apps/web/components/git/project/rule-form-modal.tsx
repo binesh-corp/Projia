@@ -28,6 +28,7 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 import { GitService } from "@/services/git.service";
 // local imports
 import { GIT_TRIGGERS, gitErrorMessage, supportsTargetBranch } from "../helpers";
+import type { TGitTrigger } from "../helpers";
 import type { TGitAutomationRule, TGitAutomationRulePayload, TGitMapping } from "../types";
 
 const gitService = new GitService();
@@ -49,7 +50,7 @@ const RuleForm = observer(function RuleForm(props: FormProps & { isSavingRef: Re
   const { workspaceSlug, projectId, rule, mappings, onClose, onSaved, isSavingRef } = props;
   // states
   const [name, setName] = useState(rule?.name ?? "");
-  const [trigger, setTrigger] = useState<string>(rule?.trigger ?? GIT_TRIGGERS[0]);
+  const [trigger, setTrigger] = useState<TGitTrigger>(rule?.trigger ?? GIT_TRIGGERS[0]);
   const [repositoryId, setRepositoryId] = useState<string>(rule?.repository_id ?? ANY_REPOSITORY);
   const [targetBranch, setTargetBranch] = useState(rule?.conditions.target_branch ?? "");
   const [stateId, setStateId] = useState(rule?.action_config.state_id ?? "");
@@ -120,7 +121,7 @@ const RuleForm = observer(function RuleForm(props: FormProps & { isSavingRef: Re
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
-            <SelectField<string>
+            <SelectField<TGitTrigger>
               size="lg"
               label={t("git_integration.project.rules.trigger")}
               value={trigger}

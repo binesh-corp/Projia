@@ -24,7 +24,8 @@
       "changes_requested": "Запитано зміни",
       "commented": "Прокоментовано",
       "committed": "Закомічено",
-      "deleted": "Видалено"
+      "deleted": "Видалено",
+      "dismissed": "Відхилено"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "Цільовий стан цього правила більше не існує. Відредагуйте правило.",
         "enable": "Увімкнути «{name}»"
       }
+    },
+    "panel": {
+      "title": "Розробка",
+      "add_link": "Додати посилання",
+      "create_branch": "Створити гілку",
+      "open_pull_request": "Відкрити pull request",
+      "load_failed": "Не вдалося завантажити дані про розробку.",
+      "empty": "Поки нічого не пов'язано. Вкажіть {identifier} у назві гілки або в повідомленні коміту.",
+      "no_repository": "До цього проєкту не підключено жодного репозиторію.",
+      "open_settings": "Відкрити налаштування Git",
+      "manual": "Вручну",
+      "delete_link": "Видалити посилання",
+      "delete_title": "Видалити посилання?",
+      "delete_confirm": "Посилання «{name}» буде видалено.",
+      "delete_failed": "Не вдалося видалити посилання.",
+      "copy_branch": "Копіювати назву гілки",
+      "copy_command": "Копіювати команду Git",
+      "repository": "Репозиторій",
+      "kind": "Тип",
+      "url": "URL",
+      "link_title": "Назва",
+      "branch_name": "Назва гілки",
+      "base_branch": "З гілки",
+      "source_branch": "Вихідна гілка",
+      "target_branch": "Цільова гілка",
+      "select_branch": "Виберіть гілку",
+      "branches_failed": "Не вдалося завантажити гілки.",
+      "add_failed": "Не вдалося додати посилання.",
+      "branch_failed": "Не вдалося створити гілку.",
+      "pull_request_failed": "Не вдалося відкрити pull request.",
+      "branch_created": "Гілку створено.",
+      "pull_request_created": "Pull request відкрито."
     }
   }
 }

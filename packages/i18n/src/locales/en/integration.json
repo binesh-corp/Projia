@@ -24,7 +24,8 @@
       "changes_requested": "Changes requested",
       "commented": "Commented",
       "committed": "Committed",
-      "deleted": "Deleted"
+      "deleted": "Deleted",
+      "dismissed": "Dismissed"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "The target state of this rule no longer exists. Edit the rule.",
         "enable": "Enable “{name}”"
       }
+    },
+    "panel": {
+      "title": "Development",
+      "add_link": "Add link",
+      "create_branch": "Create branch",
+      "open_pull_request": "Open pull request",
+      "load_failed": "Could not load the development data.",
+      "empty": "Nothing is linked yet. Mention {identifier} in a branch name or commit message.",
+      "no_repository": "No repository is linked to this project.",
+      "open_settings": "Open Git settings",
+      "manual": "Manual",
+      "delete_link": "Delete link",
+      "delete_title": "Delete link?",
+      "delete_confirm": "The link “{name}” will be deleted.",
+      "delete_failed": "Could not delete the link.",
+      "copy_branch": "Copy branch name",
+      "copy_command": "Copy Git command",
+      "repository": "Repository",
+      "kind": "Type",
+      "url": "URL",
+      "link_title": "Title",
+      "branch_name": "Branch name",
+      "base_branch": "From branch",
+      "source_branch": "Source branch",
+      "target_branch": "Target branch",
+      "select_branch": "Select a branch",
+      "branches_failed": "Could not load the branches.",
+      "add_failed": "Could not add the link.",
+      "branch_failed": "Could not create the branch.",
+      "pull_request_failed": "Could not open the pull request.",
+      "branch_created": "Branch created.",
+      "pull_request_created": "Pull request opened."
     }
   }
 }

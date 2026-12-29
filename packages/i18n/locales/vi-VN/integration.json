@@ -24,7 +24,8 @@
       "changes_requested": "Yêu cầu thay đổi",
       "commented": "Đã bình luận",
       "committed": "Đã commit",
-      "deleted": "Đã xóa"
+      "deleted": "Đã xóa",
+      "dismissed": "Đã bác bỏ"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "Trạng thái đích của quy tắc này không còn tồn tại. Hãy sửa quy tắc.",
         "enable": "Bật “{name}”"
       }
+    },
+    "panel": {
+      "title": "Phát triển",
+      "add_link": "Thêm liên kết",
+      "create_branch": "Tạo nhánh",
+      "open_pull_request": "Mở pull request",
+      "load_failed": "Không thể tải dữ liệu phát triển.",
+      "empty": "Chưa có gì được liên kết. Hãy nhắc đến {identifier} trong tên nhánh hoặc thông điệp commit.",
+      "no_repository": "Chưa có kho mã nào được liên kết với dự án này.",
+      "open_settings": "Mở cài đặt Git",
+      "manual": "Thủ công",
+      "delete_link": "Xóa liên kết",
+      "delete_title": "Xóa liên kết?",
+      "delete_confirm": "Liên kết “{name}” sẽ bị xóa.",
+      "delete_failed": "Không thể xóa liên kết.",
+      "copy_branch": "Sao chép tên nhánh",
+      "copy_command": "Sao chép lệnh Git",
+      "repository": "Kho mã",
+      "kind": "Loại",
+      "url": "URL",
+      "link_title": "Tiêu đề",
+      "branch_name": "Tên nhánh",
+      "base_branch": "Từ nhánh",
+      "source_branch": "Nhánh nguồn",
+      "target_branch": "Nhánh đích",
+      "select_branch": "Chọn một nhánh",
+      "branches_failed": "Không thể tải danh sách nhánh.",
+      "add_failed": "Không thể thêm liên kết.",
+      "branch_failed": "Không thể tạo nhánh.",
+      "pull_request_failed": "Không thể mở pull request.",
+      "branch_created": "Đã tạo nhánh.",
+      "pull_request_created": "Đã mở pull request."
     }
   }
 }

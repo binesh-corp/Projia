@@ -24,7 +24,8 @@
       "changes_requested": "Запрошены изменения",
       "commented": "Прокомментировано",
       "committed": "Закоммичено",
-      "deleted": "Удалено"
+      "deleted": "Удалено",
+      "dismissed": "Отклонено"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "Целевой статус этого правила больше не существует. Измените правило.",
         "enable": "Включить «{name}»"
       }
+    },
+    "panel": {
+      "title": "Разработка",
+      "add_link": "Добавить ссылку",
+      "create_branch": "Создать ветку",
+      "open_pull_request": "Открыть pull request",
+      "load_failed": "Не удалось загрузить данные о разработке.",
+      "empty": "Пока ничего не связано. Укажите {identifier} в названии ветки или в сообщении коммита.",
+      "no_repository": "С этим проектом не связан ни один репозиторий.",
+      "open_settings": "Открыть настройки Git",
+      "manual": "Вручную",
+      "delete_link": "Удалить ссылку",
+      "delete_title": "Удалить ссылку?",
+      "delete_confirm": "Ссылка «{name}» будет удалена.",
+      "delete_failed": "Не удалось удалить ссылку.",
+      "copy_branch": "Копировать название ветки",
+      "copy_command": "Копировать команду Git",
+      "repository": "Репозиторий",
+      "kind": "Тип",
+      "url": "URL",
+      "link_title": "Название",
+      "branch_name": "Название ветки",
+      "base_branch": "Из ветки",
+      "source_branch": "Исходная ветка",
+      "target_branch": "Целевая ветка",
+      "select_branch": "Выберите ветку",
+      "branches_failed": "Не удалось загрузить ветки.",
+      "add_failed": "Не удалось добавить ссылку.",
+      "branch_failed": "Не удалось создать ветку.",
+      "pull_request_failed": "Не удалось открыть pull request.",
+      "branch_created": "Ветка создана.",
+      "pull_request_created": "Pull request открыт."
     }
   }
 }

@@ -45,3 +45,30 @@ export const gitErrorMessage = (error: unknown, fallback: string): string => {
   }
   return fallback;
 };
+
+/** Link states that have a translation under git_integration.states. */
+const GIT_STATES = new Set([
+  "open",
+  "closed",
+  "merged",
+  "success",
+  "failed",
+  "running",
+  "pending",
+  "canceled",
+  "skipped",
+  "approved",
+  "changes_requested",
+  "commented",
+  "committed",
+  "deleted",
+  "dismissed",
+]);
+
+export const isKnownGitState = (state: string): boolean => GIT_STATES.has(state);
+
+/** Branch names may hold shell characters, and the command is meant to be pasted into a shell. */
+export const gitCheckoutCommand = (branch: string): string => {
+  const argument = /^[\w./-]+$/.test(branch) ? branch : `'${branch.replace(/'/g, "'\\''")}'`;
+  return `git fetch origin && git checkout ${argument}`;
+};

@@ -24,7 +24,8 @@
       "changes_requested": "Değişiklik istendi",
       "commented": "Yorum yapıldı",
       "committed": "Commit edildi",
-      "deleted": "Silindi"
+      "deleted": "Silindi",
+      "dismissed": "Reddedildi"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "Bu kuralın hedef durumu artık yok. Kuralı düzenleyin.",
         "enable": "“{name}” kuralını etkinleştir"
       }
+    },
+    "panel": {
+      "title": "Geliştirme",
+      "add_link": "Bağlantı ekle",
+      "create_branch": "Dal oluştur",
+      "open_pull_request": "Pull request aç",
+      "load_failed": "Geliştirme verileri yüklenemedi.",
+      "empty": "Henüz bağlı bir şey yok. Bir dal adında veya commit mesajında {identifier} yazın.",
+      "no_repository": "Bu projeye bağlı bir depo yok.",
+      "open_settings": "Git ayarlarını aç",
+      "manual": "Elle",
+      "delete_link": "Bağlantıyı sil",
+      "delete_title": "Bağlantı silinsin mi?",
+      "delete_confirm": "“{name}” bağlantısı silinecek.",
+      "delete_failed": "Bağlantı silinemedi.",
+      "copy_branch": "Dal adını kopyala",
+      "copy_command": "Git komutunu kopyala",
+      "repository": "Depo",
+      "kind": "Tür",
+      "url": "URL",
+      "link_title": "Başlık",
+      "branch_name": "Dal adı",
+      "base_branch": "Kaynak alınacak dal",
+      "source_branch": "Kaynak dal",
+      "target_branch": "Hedef dal",
+      "select_branch": "Bir dal seçin",
+      "branches_failed": "Dallar yüklenemedi.",
+      "add_failed": "Bağlantı eklenemedi.",
+      "branch_failed": "Dal oluşturulamadı.",
+      "pull_request_failed": "Pull request açılamadı.",
+      "branch_created": "Dal oluşturuldu.",
+      "pull_request_created": "Pull request açıldı."
     }
   }
 }

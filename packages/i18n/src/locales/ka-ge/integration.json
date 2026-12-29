@@ -24,7 +24,8 @@
       "changes_requested": "მოთხოვნილია ცვლილებები",
       "commented": "კომენტირებული",
       "committed": "კომიტირებული",
-      "deleted": "წაშლილი"
+      "deleted": "წაშლილი",
+      "dismissed": "უარყოფილი"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "ამ წესის სამიზნე სტატუსი აღარ არსებობს. შეასწორეთ წესი.",
         "enable": "„{name}“-ის ჩართვა"
       }
+    },
+    "panel": {
+      "title": "დეველოპმენტი",
+      "add_link": "ბმულის დამატება",
+      "create_branch": "ბრენჩის შექმნა",
+      "open_pull_request": "Pull request-ის გახსნა",
+      "load_failed": "დეველოპმენტის მონაცემები ვერ ჩაიტვირთა.",
+      "empty": "ჯერ არაფერია დაკავშირებული. მიუთითეთ {identifier} ბრენჩის სახელში ან კომიტის შეტყობინებაში.",
+      "no_repository": "ამ პროექტთან რეპოზიტორია არ არის დაკავშირებული.",
+      "open_settings": "Git პარამეტრების გახსნა",
+      "manual": "ხელით",
+      "delete_link": "ბმულის წაშლა",
+      "delete_title": "წავშალოთ ბმული?",
+      "delete_confirm": "ბმული „{name}“ წაიშლება.",
+      "delete_failed": "ბმული ვერ წაიშალა.",
+      "copy_branch": "ბრენჩის სახელის კოპირება",
+      "copy_command": "Git ბრძანების კოპირება",
+      "repository": "რეპოზიტორია",
+      "kind": "ტიპი",
+      "url": "URL",
+      "link_title": "სათაური",
+      "branch_name": "ბრენჩის სახელი",
+      "base_branch": "საწყისი ბრენჩი",
+      "source_branch": "წყარო ბრენჩი",
+      "target_branch": "სამიზნე ბრენჩი",
+      "select_branch": "აირჩიეთ ბრენჩი",
+      "branches_failed": "ბრენჩები ვერ ჩაიტვირთა.",
+      "add_failed": "ბმული ვერ დაემატა.",
+      "branch_failed": "ბრენჩი ვერ შეიქმნა.",
+      "pull_request_failed": "Pull request ვერ გაიხსნა.",
+      "branch_created": "ბრენჩი შეიქმნა.",
+      "pull_request_created": "Pull request გაიხსნა."
     }
   }
 }

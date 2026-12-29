@@ -19,12 +19,13 @@
       "running": "در حال اجرا",
       "pending": "در انتظار",
       "canceled": "لغوشده",
-      "skipped": "ردشده",
+      "skipped": "اجرا نشد",
       "approved": "تأییدشده",
       "changes_requested": "نیاز به تغییر",
       "commented": "نظر داده‌شده",
       "committed": "ثبت‌شده",
-      "deleted": "حذف‌شده"
+      "deleted": "حذف‌شده",
+      "dismissed": "کنار گذاشته‌شده"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "وضعیت مقصد این قانون دیگر وجود ندارد. قانون را ویرایش کنید.",
         "enable": "فعال کردن «{name}»"
       }
+    },
+    "panel": {
+      "title": "توسعه",
+      "add_link": "افزودن پیوند",
+      "create_branch": "ساخت شاخه",
+      "open_pull_request": "باز کردن پول‌ریکوئست",
+      "load_failed": "اطلاعات توسعه بارگذاری نشد.",
+      "empty": "هنوز چیزی وصل نشده است. {identifier} را در نام شاخه یا پیام کامیت بنویسید.",
+      "no_repository": "هیچ مخزنی به این پروژه وصل نشده است.",
+      "open_settings": "باز کردن تنظیمات Git",
+      "manual": "دستی",
+      "delete_link": "حذف پیوند",
+      "delete_title": "پیوند حذف شود؟",
+      "delete_confirm": "پیوند «{name}» حذف می‌شود.",
+      "delete_failed": "پیوند حذف نشد.",
+      "copy_branch": "کپی نام شاخه",
+      "copy_command": "کپی دستور Git",
+      "repository": "مخزن",
+      "kind": "نوع",
+      "url": "نشانی",
+      "link_title": "عنوان",
+      "branch_name": "نام شاخه",
+      "base_branch": "از شاخه",
+      "source_branch": "شاخهٔ مبدأ",
+      "target_branch": "شاخهٔ مقصد",
+      "select_branch": "شاخه را انتخاب کنید",
+      "branches_failed": "شاخه‌ها بارگذاری نشدند.",
+      "add_failed": "پیوند اضافه نشد.",
+      "branch_failed": "شاخه ساخته نشد.",
+      "pull_request_failed": "پول‌ریکوئست باز نشد.",
+      "branch_created": "شاخه ساخته شد.",
+      "pull_request_created": "پول‌ریکوئست باز شد."
     }
   }
 }

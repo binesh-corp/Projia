@@ -17,6 +17,7 @@ import { EFileAssetType, EIssueServiceType } from "@plane/types";
 // components
 import { DescriptionVersionsRoot } from "@/components/core/description-versions";
 import { DescriptionInput } from "@/components/editor/rich-text/description-input";
+import { GitDevelopmentPanel } from "@/components/git/panel/development-panel";
 import { IssueTypeSwitcher } from "@/components/issues/issue-type-switcher";
 import { IssueDetailExtraSections } from "@/components/issues/extra-sections/detail-sections";
 // hooks
@@ -39,7 +40,6 @@ import { IssueActivity } from "./issue-activity";
 import { IssueParentDetail } from "./parent";
 import { WorkItemHigherAncestors } from "@/components/issues/work-item-path/higher-ancestors";
 import { WorkItemBlockedBy } from "@/components/issues/work-item-blockers/blocked-by";
-import { GitDevelopmentPanel } from "./development-panel";
 import { IssueReaction } from "./reactions";
 import type { TIssueOperations } from "./root";
 // services init
@@ -222,7 +222,12 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
           />
         )}
 
-        <GitDevelopmentPanel workspaceSlug={workspaceSlug} projectId={projectId} issueId={issueId} />
+        <GitDevelopmentPanel
+          workspaceSlug={workspaceSlug}
+          projectId={projectId}
+          issueId={issueId}
+          disabled={isArchived}
+        />
 
         <div className="flex items-center justify-between gap-2">
           {currentUser && (

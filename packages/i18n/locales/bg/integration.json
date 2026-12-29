@@ -24,7 +24,8 @@
       "changes_requested": "Поискани промени",
       "commented": "Коментиран",
       "committed": "Записан",
-      "deleted": "Изтрит"
+      "deleted": "Изтрит",
+      "dismissed": "Отхвърлен"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "Целевото състояние на правилото вече не съществува. Редактирайте правилото.",
         "enable": "Включване на „{name}“"
       }
+    },
+    "panel": {
+      "title": "Разработка",
+      "add_link": "Добавяне на връзка",
+      "create_branch": "Създаване на клон",
+      "open_pull_request": "Отваряне на pull request",
+      "load_failed": "Данните за разработката не можаха да се заредят.",
+      "empty": "Все още няма нищо свързано. Споменете {identifier} в името на клон или в съобщение към commit.",
+      "no_repository": "Към този проект няма свързано хранилище.",
+      "open_settings": "Отваряне на настройките за Git",
+      "manual": "Ръчно",
+      "delete_link": "Изтриване на връзката",
+      "delete_title": "Да се изтрие ли връзката?",
+      "delete_confirm": "Връзката „{name}“ ще бъде изтрита.",
+      "delete_failed": "Връзката не можа да бъде изтрита.",
+      "copy_branch": "Копиране на името на клона",
+      "copy_command": "Копиране на Git командата",
+      "repository": "Хранилище",
+      "kind": "Тип",
+      "url": "URL",
+      "link_title": "Заглавие",
+      "branch_name": "Име на клон",
+      "base_branch": "От клон",
+      "source_branch": "Изходен клон",
+      "target_branch": "Целеви клон",
+      "select_branch": "Изберете клон",
+      "branches_failed": "Клоновете не можаха да се заредят.",
+      "add_failed": "Връзката не можа да бъде добавена.",
+      "branch_failed": "Клонът не можа да бъде създаден.",
+      "pull_request_failed": "Pull request не можа да бъде отворен.",
+      "branch_created": "Клонът е създаден.",
+      "pull_request_created": "Pull request е отворен."
     }
   }
 }

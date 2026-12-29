@@ -24,7 +24,8 @@
       "changes_requested": "Modifications demandées",
       "commented": "Commenté",
       "committed": "Validé",
-      "deleted": "Supprimé"
+      "deleted": "Supprimé",
+      "dismissed": "Rejeté"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "L’état cible de cette règle n’existe plus. Modifiez la règle.",
         "enable": "Activer « {name} »"
       }
+    },
+    "panel": {
+      "title": "Développement",
+      "add_link": "Ajouter un lien",
+      "create_branch": "Créer une branche",
+      "open_pull_request": "Ouvrir une pull request",
+      "load_failed": "Impossible de charger les données de développement.",
+      "empty": "Rien n'est encore lié. Mentionnez {identifier} dans un nom de branche ou un message de commit.",
+      "no_repository": "Aucun dépôt n'est lié à ce projet.",
+      "open_settings": "Ouvrir les paramètres Git",
+      "manual": "Manuel",
+      "delete_link": "Supprimer le lien",
+      "delete_title": "Supprimer le lien ?",
+      "delete_confirm": "Le lien « {name} » sera supprimé.",
+      "delete_failed": "Impossible de supprimer le lien.",
+      "copy_branch": "Copier le nom de la branche",
+      "copy_command": "Copier la commande Git",
+      "repository": "Dépôt",
+      "kind": "Type",
+      "url": "URL",
+      "link_title": "Titre",
+      "branch_name": "Nom de la branche",
+      "base_branch": "Depuis la branche",
+      "source_branch": "Branche source",
+      "target_branch": "Branche cible",
+      "select_branch": "Sélectionnez une branche",
+      "branches_failed": "Impossible de charger les branches.",
+      "add_failed": "Impossible d'ajouter le lien.",
+      "branch_failed": "Impossible de créer la branche.",
+      "pull_request_failed": "Impossible d'ouvrir la pull request.",
+      "branch_created": "Branche créée.",
+      "pull_request_created": "Pull request ouverte."
     }
   }
 }

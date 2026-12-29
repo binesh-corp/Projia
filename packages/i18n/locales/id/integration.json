@@ -24,7 +24,8 @@
       "changes_requested": "Perubahan diminta",
       "commented": "Dikomentari",
       "committed": "Di-commit",
-      "deleted": "Dihapus"
+      "deleted": "Dihapus",
+      "dismissed": "Diabaikan"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "Status tujuan aturan ini sudah tidak ada. Edit aturan.",
         "enable": "Aktifkan “{name}”"
       }
+    },
+    "panel": {
+      "title": "Pengembangan",
+      "add_link": "Tambah tautan",
+      "create_branch": "Buat cabang",
+      "open_pull_request": "Buka pull request",
+      "load_failed": "Data pengembangan tidak dapat dimuat.",
+      "empty": "Belum ada yang tertaut. Sebutkan {identifier} di nama cabang atau pesan commit.",
+      "no_repository": "Belum ada repositori yang tertaut ke proyek ini.",
+      "open_settings": "Buka pengaturan Git",
+      "manual": "Manual",
+      "delete_link": "Hapus tautan",
+      "delete_title": "Hapus tautan?",
+      "delete_confirm": "Tautan “{name}” akan dihapus.",
+      "delete_failed": "Tautan tidak dapat dihapus.",
+      "copy_branch": "Salin nama cabang",
+      "copy_command": "Salin perintah Git",
+      "repository": "Repositori",
+      "kind": "Jenis",
+      "url": "URL",
+      "link_title": "Judul",
+      "branch_name": "Nama cabang",
+      "base_branch": "Dari cabang",
+      "source_branch": "Cabang sumber",
+      "target_branch": "Cabang tujuan",
+      "select_branch": "Pilih cabang",
+      "branches_failed": "Cabang tidak dapat dimuat.",
+      "add_failed": "Tautan tidak dapat ditambahkan.",
+      "branch_failed": "Cabang tidak dapat dibuat.",
+      "pull_request_failed": "Pull request tidak dapat dibuka.",
+      "branch_created": "Cabang dibuat.",
+      "pull_request_created": "Pull request dibuka."
     }
   }
 }

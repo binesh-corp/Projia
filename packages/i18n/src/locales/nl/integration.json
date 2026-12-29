@@ -24,7 +24,8 @@
       "changes_requested": "Wijzigingen gevraagd",
       "commented": "Becommentarieerd",
       "committed": "Gecommit",
-      "deleted": "Verwijderd"
+      "deleted": "Verwijderd",
+      "dismissed": "Afgewezen"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "De doelstatus van deze regel bestaat niet meer. Bewerk de regel.",
         "enable": "“{name}” inschakelen"
       }
+    },
+    "panel": {
+      "title": "Ontwikkeling",
+      "add_link": "Link toevoegen",
+      "create_branch": "Branch maken",
+      "open_pull_request": "Pull request openen",
+      "load_failed": "De ontwikkelgegevens konden niet worden geladen.",
+      "empty": "Er is nog niets gekoppeld. Noem {identifier} in een branchnaam of commitbericht.",
+      "no_repository": "Er is geen repository aan dit project gekoppeld.",
+      "open_settings": "Git-instellingen openen",
+      "manual": "Handmatig",
+      "delete_link": "Link verwijderen",
+      "delete_title": "Link verwijderen?",
+      "delete_confirm": "De link “{name}” wordt verwijderd.",
+      "delete_failed": "De link kon niet worden verwijderd.",
+      "copy_branch": "Branchnaam kopiëren",
+      "copy_command": "Git-opdracht kopiëren",
+      "repository": "Repository",
+      "kind": "Type",
+      "url": "URL",
+      "link_title": "Titel",
+      "branch_name": "Branchnaam",
+      "base_branch": "Vanaf branch",
+      "source_branch": "Bronbranch",
+      "target_branch": "Doelbranch",
+      "select_branch": "Selecteer een branch",
+      "branches_failed": "De branches konden niet worden geladen.",
+      "add_failed": "De link kon niet worden toegevoegd.",
+      "branch_failed": "De branch kon niet worden gemaakt.",
+      "pull_request_failed": "De pull request kon niet worden geopend.",
+      "branch_created": "Branch gemaakt.",
+      "pull_request_created": "Pull request geopend."
     }
   }
 }

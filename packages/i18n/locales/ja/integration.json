@@ -24,7 +24,8 @@
       "changes_requested": "変更リクエスト",
       "commented": "コメント済み",
       "committed": "コミット済み",
-      "deleted": "削除済み"
+      "deleted": "削除済み",
+      "dismissed": "却下"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "このルールの移動先ステータスは存在しません。ルールを編集してください。",
         "enable": "「{name}」を有効にする"
       }
+    },
+    "panel": {
+      "title": "開発",
+      "add_link": "リンクを追加",
+      "create_branch": "ブランチを作成",
+      "open_pull_request": "プルリクエストを作成",
+      "load_failed": "開発情報を読み込めませんでした。",
+      "empty": "まだ何もリンクされていません。ブランチ名かコミットメッセージに {identifier} を含めてください。",
+      "no_repository": "このプロジェクトにはリポジトリが連携されていません。",
+      "open_settings": "Git設定を開く",
+      "manual": "手動",
+      "delete_link": "リンクを削除",
+      "delete_title": "リンクを削除しますか？",
+      "delete_confirm": "リンク「{name}」を削除します。",
+      "delete_failed": "リンクを削除できませんでした。",
+      "copy_branch": "ブランチ名をコピー",
+      "copy_command": "Gitコマンドをコピー",
+      "repository": "リポジトリ",
+      "kind": "種類",
+      "url": "URL",
+      "link_title": "タイトル",
+      "branch_name": "ブランチ名",
+      "base_branch": "元になるブランチ",
+      "source_branch": "ソースブランチ",
+      "target_branch": "ターゲットブランチ",
+      "select_branch": "ブランチを選択",
+      "branches_failed": "ブランチを読み込めませんでした。",
+      "add_failed": "リンクを追加できませんでした。",
+      "branch_failed": "ブランチを作成できませんでした。",
+      "pull_request_failed": "プルリクエストを作成できませんでした。",
+      "branch_created": "ブランチを作成しました。",
+      "pull_request_created": "プルリクエストを作成しました。"
     }
   }
 }

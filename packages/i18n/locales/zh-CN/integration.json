@@ -24,7 +24,8 @@
       "changes_requested": "请求更改",
       "commented": "已评论",
       "committed": "已提交",
-      "deleted": "已删除"
+      "deleted": "已删除",
+      "dismissed": "已驳回"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "此规则的目标状态已不存在。请编辑规则。",
         "enable": "启用“{name}”"
       }
+    },
+    "panel": {
+      "title": "开发",
+      "add_link": "添加链接",
+      "create_branch": "创建分支",
+      "open_pull_request": "发起拉取请求",
+      "load_failed": "无法加载开发数据。",
+      "empty": "尚未关联任何内容。请在分支名称或提交信息中包含 {identifier}。",
+      "no_repository": "此项目尚未关联任何仓库。",
+      "open_settings": "打开 Git 设置",
+      "manual": "手动",
+      "delete_link": "删除链接",
+      "delete_title": "删除链接？",
+      "delete_confirm": "链接“{name}”将被删除。",
+      "delete_failed": "无法删除链接。",
+      "copy_branch": "复制分支名称",
+      "copy_command": "复制 Git 命令",
+      "repository": "仓库",
+      "kind": "类型",
+      "url": "URL",
+      "link_title": "标题",
+      "branch_name": "分支名称",
+      "base_branch": "基于分支",
+      "source_branch": "源分支",
+      "target_branch": "目标分支",
+      "select_branch": "选择分支",
+      "branches_failed": "无法加载分支。",
+      "add_failed": "无法添加链接。",
+      "branch_failed": "无法创建分支。",
+      "pull_request_failed": "无法发起拉取请求。",
+      "branch_created": "分支已创建。",
+      "pull_request_created": "拉取请求已发起。"
     }
   }
 }

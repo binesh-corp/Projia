@@ -24,7 +24,8 @@
       "changes_requested": "Požadovány změny",
       "commented": "Okomentováno",
       "committed": "Commitnuto",
-      "deleted": "Smazáno"
+      "deleted": "Smazáno",
+      "dismissed": "Zamítnuto"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "Cílový stav tohoto pravidla už neexistuje. Upravte pravidlo.",
         "enable": "Zapnout „{name}“"
       }
+    },
+    "panel": {
+      "title": "Vývoj",
+      "add_link": "Přidat odkaz",
+      "create_branch": "Vytvořit větev",
+      "open_pull_request": "Otevřít pull request",
+      "load_failed": "Data o vývoji se nepodařilo načíst.",
+      "empty": "Zatím není nic propojeno. Uveďte {identifier} v názvu větve nebo ve zprávě commitu.",
+      "no_repository": "K tomuto projektu není připojen žádný repozitář.",
+      "open_settings": "Otevřít nastavení Git",
+      "manual": "Ruční",
+      "delete_link": "Smazat odkaz",
+      "delete_title": "Smazat odkaz?",
+      "delete_confirm": "Odkaz „{name}“ bude smazán.",
+      "delete_failed": "Odkaz se nepodařilo smazat.",
+      "copy_branch": "Kopírovat název větve",
+      "copy_command": "Kopírovat příkaz Git",
+      "repository": "Repozitář",
+      "kind": "Typ",
+      "url": "URL",
+      "link_title": "Název",
+      "branch_name": "Název větve",
+      "base_branch": "Z větve",
+      "source_branch": "Zdrojová větev",
+      "target_branch": "Cílová větev",
+      "select_branch": "Vyberte větev",
+      "branches_failed": "Větve se nepodařilo načíst.",
+      "add_failed": "Odkaz se nepodařilo přidat.",
+      "branch_failed": "Větev se nepodařilo vytvořit.",
+      "pull_request_failed": "Pull request se nepodařilo otevřít.",
+      "branch_created": "Větev byla vytvořena.",
+      "pull_request_created": "Pull request byl otevřen."
     }
   }
 }

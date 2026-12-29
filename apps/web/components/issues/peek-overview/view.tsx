@@ -17,6 +17,8 @@ import { useTranslation } from "@plane/i18n";
 import type { TNameDescriptionLoader } from "@plane/types";
 import { EIssueServiceType } from "@plane/types";
 import { cn } from "@plane/utils";
+// components
+import { GitDevelopmentPanel } from "@/components/git/panel/development-panel";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProjectCapabilities } from "@/hooks/use-effective-capabilities";
@@ -112,7 +114,10 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
     ["main-sidebar"]
   );
 
-  const handleKeyDown = () => {
+  const handleKeyDown = (event: KeyboardEvent) => {
+    // Escape inside a portaled dialog or menu closes only that layer
+    if (event.composedPath().some((node) => node instanceof Element && node.hasAttribute("data-base-ui-portal")))
+      return;
     const editorImageFullScreenModalElement = document.querySelector(".editor-image-full-screen-modal");
     const dropdownElement = document.activeElement?.tagName === "INPUT";
     const isAnyDropbarOpen = editorRef.current?.isAnyDropbarOpen();
@@ -123,7 +128,7 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
     }
   };
 
-  useKeypress("Escape", () => !embedIssue && handleKeyDown());
+  useKeypress("Escape", (event) => !embedIssue && handleKeyDown(event));
 
   const handleRestore = async () => {
     if (!issueOperations.restore) return;
@@ -242,6 +247,13 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
                       issueServiceType={EIssueServiceType.ISSUES}
                     />
 
+                    <GitDevelopmentPanel
+                      workspaceSlug={workspaceSlug}
+                      projectId={projectId}
+                      issueId={issueId}
+                      disabled={is_archived}
+                    />
+
                     <PeekOverviewProperties
                       workspaceSlug={workspaceSlug}
                       projectId={projectId}
@@ -283,6 +295,13 @@ export const IssueView = observer(function IssueView(props: IIssueView) {
                             issueServiceType={EIssueServiceType.ISSUES}
                           />
                         </div>
+
+                        <GitDevelopmentPanel
+                          workspaceSlug={workspaceSlug}
+                          projectId={projectId}
+                          issueId={issueId}
+                          disabled={is_archived}
+                        />
 
                         <IssueActivity
                           workspaceSlug={workspaceSlug}

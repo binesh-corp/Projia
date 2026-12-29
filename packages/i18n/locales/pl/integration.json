@@ -24,7 +24,8 @@
       "changes_requested": "Wymagane zmiany",
       "commented": "Skomentowany",
       "committed": "Zatwierdzony commitem",
-      "deleted": "Usunięty"
+      "deleted": "Usunięty",
+      "dismissed": "Odrzucony"
     },
     "triggers": {
       "pull_request": {
@@ -176,6 +177,38 @@
         "state_missing": "Stan docelowy tej reguły już nie istnieje. Edytuj regułę.",
         "enable": "Włącz „{name}”"
       }
+    },
+    "panel": {
+      "title": "Rozwój",
+      "add_link": "Dodaj link",
+      "create_branch": "Utwórz gałąź",
+      "open_pull_request": "Otwórz pull request",
+      "load_failed": "Nie udało się wczytać danych o rozwoju.",
+      "empty": "Nic jeszcze nie jest powiązane. Wpisz {identifier} w nazwie gałęzi lub w opisie commita.",
+      "no_repository": "Z tym projektem nie jest powiązane żadne repozytorium.",
+      "open_settings": "Otwórz ustawienia Git",
+      "manual": "Ręczny",
+      "delete_link": "Usuń link",
+      "delete_title": "Usunąć link?",
+      "delete_confirm": "Link „{name}” zostanie usunięty.",
+      "delete_failed": "Nie udało się usunąć linku.",
+      "copy_branch": "Kopiuj nazwę gałęzi",
+      "copy_command": "Kopiuj polecenie Git",
+      "repository": "Repozytorium",
+      "kind": "Typ",
+      "url": "URL",
+      "link_title": "Tytuł",
+      "branch_name": "Nazwa gałęzi",
+      "base_branch": "Z gałęzi",
+      "source_branch": "Gałąź źródłowa",
+      "target_branch": "Gałąź docelowa",
+      "select_branch": "Wybierz gałąź",
+      "branches_failed": "Nie udało się wczytać gałęzi.",
+      "add_failed": "Nie udało się dodać linku.",
+      "branch_failed": "Nie udało się utworzyć gałęzi.",
+      "pull_request_failed": "Nie udało się otworzyć pull requesta.",
+      "branch_created": "Utworzono gałąź.",
+      "pull_request_created": "Otwarto pull request."
     }
   }
 }
