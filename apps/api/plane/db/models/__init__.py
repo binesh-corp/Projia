@@ -57,13 +57,6 @@ from .integration import (
     GitSyncCheckpoint,
     GitWebhook,
     GitWorkItemLink,
-    GithubCommentSync,
-    GithubIssueSync,
-    GithubRepository,
-    GithubRepositorySync,
-    Integration,
-    SlackProjectSync,
-    WorkspaceIntegration,
 )
 from .issue import (
     CommentReaction,

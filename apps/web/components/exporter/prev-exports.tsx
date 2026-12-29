@@ -21,11 +21,11 @@ import { ImportExportSettingsLoader } from "@/components/ui/loader/settings/impo
 // constants
 import { EXPORT_SERVICES_LIST } from "@plane/constants";
 // services
-import { IntegrationService } from "@/services/integrations";
+import { ExportHistoryService } from "@/services/export-history.service";
 // local imports
 import { useExportColumns } from "./column";
 
-const integrationService = new IntegrationService();
+const exportHistoryService = new ExportHistoryService();
 
 type Props = {
   workspaceSlug: string;
@@ -48,7 +48,7 @@ export const PrevExports = observer(function PrevExports(props: Props) {
 
   const { data: exporterServices } = useSWR(
     workspaceSlug && cursor ? EXPORT_SERVICES_LIST(workspaceSlug, cursor, `${per_page}`) : null,
-    workspaceSlug && cursor ? () => integrationService.getExportsServicesList(workspaceSlug, cursor, per_page) : null
+    workspaceSlug && cursor ? () => exportHistoryService.getExportsServicesList(workspaceSlug, cursor, per_page) : null
   );
 
   const handleRefresh = useCallback(async () => {
