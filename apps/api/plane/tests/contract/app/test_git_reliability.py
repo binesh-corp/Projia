@@ -12,8 +12,8 @@ from django.utils import timezone
 from rest_framework import status
 
 from plane.bgtasks.git_event_task import handle_git_event
-from plane.bgtasks.git_sync_task import retry_stale_git_events, run_repository_sync, sync_git_repository
-from plane.db.models import GitConnection, GitEvent, GitPipeline, GitPullRequest
+from plane.bgtasks.git_sync_task import _sweep_one, retry_stale_git_events, run_repository_sync, sync_git_repository
+from plane.db.models import GitAuditLog, GitConnection, GitEvent, GitPipeline, GitPullRequest
 from plane.tests.contract.app.test_git_integration_app import _setup
 from plane.utils.git.base import ProviderAuthError
 from plane.utils.git.github import GitHubProvider
@@ -26,10 +26,11 @@ class FakeProvider:
 
     capabilities = {"pipelines": True}
 
-    def __init__(self, pulls=(), pipelines=(), auth_error=None):
+    def __init__(self, pulls=(), pipelines=(), auth_error=None, pipeline_error=None):
         self.pulls = list(pulls)
         self.pipelines = list(pipelines)
         self.auth_error = auth_error
+        self.pipeline_error = pipeline_error
 
     def supports(self, capability):
         return bool(self.capabilities.get(capability))
@@ -45,6 +46,8 @@ class FakeProvider:
         return self.pulls
 
     def list_pipelines(self, repo, page=1, per_page=20, sha=""):
+        if self.pipeline_error:
+            raise self.pipeline_error
         return self.pipelines
 
 
@@ -148,6 +151,7 @@ def test_sweep_requeues_old_received_and_stuck_processing(workspace, create_user
     assert old_received.status == "received"
     assert stuck.status == "received"
     assert exhausted.status == "dead"
+    assert GitAuditLog.objects.filter(action="event.dead", target_id=str(exhausted.id)).count() == 1
 
 
 @pytest.mark.django_db
@@ -215,3 +219,51 @@ def test_github_app_verify_uses_installation_endpoint(monkeypatch):
 
     assert calls == [("GET", "/installation/repositories", {"per_page": 1})]
     assert result == {"login": "", "name": "GitHub App", "url": ""}
+
+
+@pytest.mark.django_db
+def test_pipeline_403_is_skipped_and_connection_stays_active(workspace, create_user, monkeypatch):
+    connection, repository, *_ = _setup(workspace, create_user)
+    fake = FakeProvider(
+        pulls=[{"external_id": "7", "number": 7, "title": "t", "state": "open", "source_branch": "b"}],
+        pipeline_error=ProviderAuthError("no actions permission", status_code=403),
+    )
+    monkeypatch.setattr("plane.bgtasks.git_sync_task.get_provider", lambda conn: fake)
+
+    stats = run_repository_sync(repository)
+
+    assert stats["pipelines"] == 0
+    assert stats["pull_requests"] == 1
+    connection = GitConnection.objects.get(pk=connection.pk)
+    assert connection.status == "active"
+
+
+@pytest.mark.django_db
+def test_pipeline_401_still_marks_connection_error(workspace, create_user, monkeypatch):
+    connection, repository, *_ = _setup(workspace, create_user)
+    fake = FakeProvider(pipeline_error=ProviderAuthError("token revoked", status_code=401))
+    monkeypatch.setattr("plane.bgtasks.git_sync_task.get_provider", lambda conn: fake)
+
+    with pytest.raises(ProviderAuthError):
+        run_repository_sync(repository)
+
+    assert sync_git_repository(str(repository.id)) is None
+    connection = GitConnection.objects.get(pk=connection.pk)
+    assert connection.status == "error"
+    assert "token revoked" in connection.last_error
+
+
+@pytest.mark.django_db
+def test_sweep_skips_row_that_finished_after_selection(workspace, create_user, monkeypatch):
+    connection, repository, *_ = _setup(workspace, create_user)
+    stale = _event(workspace, connection, repository, "race-1", "received", timedelta(minutes=10))
+    enqueued = []
+    monkeypatch.setattr("plane.bgtasks.git_event_task.enqueue_git_event", lambda event_id: enqueued.append(event_id))
+
+    # The worker finishes the row after the sweep selected it but before its conditional UPDATE.
+    GitEvent.objects.filter(pk=stale.pk).update(status="processed", updated_at=timezone.now())
+
+    assert _sweep_one(stale.id, timezone.now()) is False
+    stale.refresh_from_db()
+    assert stale.status == "processed"
+    assert enqueued == []

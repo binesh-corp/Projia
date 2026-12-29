@@ -25,6 +25,7 @@ from celery import shared_task
 # Module imports
 from plane.bgtasks.git_event_task import MAX_ATTEMPTS, STALE_PROCESSING, STALE_RECEIVED
 from plane.db.models import (
+    GitAuditLog,
     GitBranch,
     GitEvent,
     GitProjectMapping,
@@ -131,7 +132,9 @@ def _sync_pipelines(repository, provider):
     try:
         pipelines = provider.list_pipelines(_repository_dict(repository), page=1, per_page=20)
     except ProviderError as exc:
-        if isinstance(exc, ProviderAuthError):
+        # 401 means the token itself is dead and must reach the connection. A 403 only means this
+        # token cannot read pipelines (no Actions permission, CI disabled); branches and PRs still work.
+        if isinstance(exc, ProviderAuthError) and exc.status_code == 401:
             raise
         logger.info("git pipeline sync skipped: %s", exc)
         return 0
@@ -243,30 +246,49 @@ def retry_stale_git_events() -> int:
     from plane.bgtasks.git_event_task import enqueue_git_event
 
     now = timezone.now()
-    due = GitEvent.objects.filter(
+    candidate_ids = list(_stale_events(now).values_list("id", flat=True)[:SWEEP_BATCH])
+    enqueued = 0
+    for event_id in candidate_ids:
+        # Each row is re-checked in its own UPDATE, so a row claimed or finished since the
+        # SELECT is left alone and is never reset or enqueued a second time.
+        if _sweep_one(event_id, now):
+            enqueue_git_event(event_id)
+            enqueued += 1
+    return enqueued
+
+
+def _stale_events(now):
+    return GitEvent.objects.filter(
         Q(status="received", updated_at__lt=now - STALE_RECEIVED)
         | Q(status="processing", updated_at__lt=now - STALE_PROCESSING)
         | Q(status="failed", next_retry_at__lte=now)
-    ).values_list("id", "status", "attempts")[:SWEEP_BATCH]
+    )
 
-    dead_ids = []
-    requeue_ids = []
-    for event_id, status, attempts in due:
-        if status == "processing" and attempts >= MAX_ATTEMPTS:
-            dead_ids.append(event_id)
-        else:
-            requeue_ids.append(event_id)
 
-    if dead_ids:
-        GitEvent.objects.filter(id__in=dead_ids).update(
-            status="dead",
-            error="Processing stalled after the maximum number of attempts",
-            processed_at=now,
-            next_retry_at=None,
-            updated_at=now,
+def _sweep_one(event_id, now) -> bool:
+    """Dead-letter or requeue one still-stale row. Returns True only when this call requeued it."""
+    dead = _stale_events(now).filter(pk=event_id, status="processing", attempts__gte=MAX_ATTEMPTS).update(
+        status="dead",
+        error="Processing stalled after the maximum number of attempts",
+        processed_at=now,
+        next_retry_at=None,
+        updated_at=now,
+    )
+    if dead:
+        event = GitEvent.objects.get(pk=event_id)
+        GitAuditLog.objects.create(
+            workspace_id=event.workspace_id,
+            connection_id=event.connection_id,
+            action="event.dead",
+            target_type="git_event",
+            target_id=str(event.id),
+            metadata={"error": event.error[:500]},
         )
-    if requeue_ids:
-        GitEvent.objects.filter(id__in=requeue_ids).update(status="received", next_retry_at=None, updated_at=now)
-    for event_id in requeue_ids:
-        enqueue_git_event(event_id)
-    return len(requeue_ids)
+        return False
+    requeued = (
+        _stale_events(now)
+        .filter(pk=event_id)
+        .exclude(status="processing", attempts__gte=MAX_ATTEMPTS)
+        .update(status="received", next_retry_at=None, updated_at=now)
+    )
+    return bool(requeued)
