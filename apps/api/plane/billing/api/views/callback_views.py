@@ -61,13 +61,13 @@ class PaymentCallbackEndpoint(BaseCallbackView):
 class PayPingCallbackEndpoint(BaseCallbackView):
     """PayPing merchant callback: /v3/pay/paid/{refId}/{paymentCode} equivalent."""
 
-    def get(self, request, gateway_code, ref_id, payment_code):
+    def get(self, request, ref_id, payment_code):
         payload = dict(request.query_params.items())
         payload.setdefault("paymentCode", payment_code)
         payload.setdefault("paymentRefId", ref_id)
         return self.handle(request, "payping", payload)
 
-    def post(self, request, gateway_code, ref_id, payment_code):
+    def post(self, request, ref_id, payment_code):
         payload = _payload_from_request(request)
         payload.setdefault("paymentCode", payment_code)
         payload.setdefault("paymentRefId", ref_id)

@@ -25,9 +25,7 @@ function WorkspaceViewsPage() {
   const { currentWorkspace } = useWorkspace();
   const { t } = useTranslation();
   // derived values
-  const pageTitle = currentWorkspace?.name
-    ? `${currentWorkspace?.name} - ${t("ui.shell.titles.all_views")}`
-    : undefined;
+  const pageTitle = currentWorkspace?.name ? `${currentWorkspace?.name} - ${t("ui.shell.titles.views")}` : undefined;
 
   return (
     <>
