@@ -638,8 +638,20 @@ class BasePaginator:
     # cursor query parameter name
     cursor_name = "cursor"
 
+    # default page sizes, overridable per view class
+    default_per_page = 1000
+    max_per_page = 1000
+
+    def _resolve_page_sizes(self, default_per_page, max_per_page):
+        if default_per_page is None:
+            default_per_page = self.default_per_page
+        if max_per_page is None:
+            max_per_page = self.max_per_page
+        return default_per_page, max_per_page
+
     # get the per page parameter from request
-    def get_per_page(self, request, default_per_page=1000, max_per_page=1000):
+    def get_per_page(self, request, default_per_page=None, max_per_page=None):
+        default_per_page, max_per_page = self._resolve_page_sizes(default_per_page, max_per_page)
         try:
             per_page = int(request.GET.get("per_page", default_per_page))
         except ValueError:
@@ -664,8 +676,8 @@ class BasePaginator:
         on_results=None,
         paginator=None,
         paginator_cls=OffsetPaginator,
-        default_per_page=1000,
-        max_per_page=1000,
+        default_per_page=None,
+        max_per_page=None,
         cursor_cls=Cursor,
         extra_stats=None,
         controller=None,
@@ -678,6 +690,7 @@ class BasePaginator:
         **paginator_kwargs,
     ):
         """Paginate the request"""
+        default_per_page, max_per_page = self._resolve_page_sizes(default_per_page, max_per_page)
         per_page = self.get_per_page(request, default_per_page, max_per_page)
         # Convert the cursor value to integer and float from string
         input_cursor = None

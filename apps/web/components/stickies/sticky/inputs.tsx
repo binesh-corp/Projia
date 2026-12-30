@@ -5,20 +5,19 @@
  */
 
 import { useTranslation } from "@plane/i18n";
-import { useCallback, useEffect, useRef } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 // plane imports
 import type { EditorRefApi } from "@plane/editor";
 import type { TSticky } from "@plane/types";
 import { cn, isCommentEmpty } from "@plane/utils";
-import { StickyEditor } from "@/components/editor/sticky-editor";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
 
-// const StickyEditor = dynamic(() => import("../../editor/sticky-editor").then((mod) => mod.StickyEditor), {
-//   ssr: false,
-// });
+const StickyEditor = lazy(() =>
+  import("@/components/editor/sticky-editor").then((module) => ({ default: module.StickyEditor }))
+) as unknown as typeof import("@/components/editor/sticky-editor").StickyEditor;
 
 type TProps = {
   stickyData: Partial<TSticky> | undefined;
@@ -72,35 +71,37 @@ export function StickyInput(props: TProps) {
         name="description_html"
         control={control}
         render={({ field: { onChange } }) => (
-          <StickyEditor
-            id={`description-${stickyId}`}
-            initialValue={stickyData?.description_html ?? ""}
-            value={null}
-            workspaceSlug={workspaceSlug}
-            workspaceId={workspaceId}
-            onChange={(_description, description_html) => {
-              onChange(description_html);
-              handleSubmit(handleFormSubmit)();
-            }}
-            placeholder={(_, value) => {
-              const isContentEmpty = isCommentEmpty(value);
-              if (!isContentEmpty) return "";
-              return t("stickies.placeholder");
-            }}
-            containerClassName={cn(
-              "vertical-scrollbar scrollbar-sm max-h-[540px] min-h-[256px] w-full overflow-y-scroll p-4 text-body-sm-regular",
-              {
-                "max-h-[588px]": isStickiesPage,
-              }
-            )}
-            uploadFile={async () => ""}
-            duplicateFile={async () => ""}
-            showToolbar={showToolbar}
-            parentClassName="border-none p-0"
-            handleDelete={handleDelete}
-            handleColorChange={handleChange}
-            ref={editorRef}
-          />
+          <Suspense fallback={<div className="min-h-[256px] w-full" />}>
+            <StickyEditor
+              id={`description-${stickyId}`}
+              initialValue={stickyData?.description_html ?? ""}
+              value={null}
+              workspaceSlug={workspaceSlug}
+              workspaceId={workspaceId}
+              onChange={(_description, description_html) => {
+                onChange(description_html);
+                handleSubmit(handleFormSubmit)();
+              }}
+              placeholder={(_, value) => {
+                const isContentEmpty = isCommentEmpty(value);
+                if (!isContentEmpty) return "";
+                return t("stickies.placeholder");
+              }}
+              containerClassName={cn(
+                "vertical-scrollbar scrollbar-sm max-h-[540px] min-h-[256px] w-full overflow-y-scroll p-4 text-body-sm-regular",
+                {
+                  "max-h-[588px]": isStickiesPage,
+                }
+              )}
+              uploadFile={async () => ""}
+              duplicateFile={async () => ""}
+              showToolbar={showToolbar}
+              parentClassName="border-none p-0"
+              handleDelete={handleDelete}
+              handleColorChange={handleChange}
+              ref={editorRef}
+            />
+          </Suspense>
         )}
       />
     </div>

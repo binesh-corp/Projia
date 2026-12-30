@@ -77,3 +77,36 @@ class TestAPITokenLogMiddleware:
         with patch("plane.middleware.logger.process_logs") as process_logs:
             middleware.process_request(request, HttpResponse(b"{}"), request_body=b"")
             assert not process_logs.delay.called
+
+    def _log_data_for(self, middleware, request_factory, method, status, content):
+        request = getattr(request_factory, method.lower())(
+            "/api/v1/workspaces/",
+            HTTP_X_API_KEY=self.API_KEY,
+        )
+        request.user = AnonymousUser()
+        response = HttpResponse(content, status=status)
+        with patch("plane.middleware.logger.process_logs") as process_logs:
+            middleware.process_request(request, response, request_body=b"")
+            assert process_logs.delay.called
+            return process_logs.delay.call_args.kwargs["log_data"]
+
+    @pytest.mark.parametrize("method", ["GET", "HEAD", "OPTIONS"])
+    @pytest.mark.parametrize("status", [200, 204, 304])
+    def test_successful_read_response_body_is_not_logged(self, middleware, request_factory, method, status):
+        log_data = self._log_data_for(middleware, request_factory, method, status, b'{"secret":"payload"}')
+
+        assert log_data["response_body"] is None
+        assert log_data["response_code"] == status
+
+    @pytest.mark.parametrize("method", ["GET", "HEAD", "OPTIONS"])
+    @pytest.mark.parametrize("status", [400, 404, 500])
+    def test_error_read_response_body_is_still_logged(self, middleware, request_factory, method, status):
+        log_data = self._log_data_for(middleware, request_factory, method, status, b'{"error":"bad"}')
+
+        assert log_data["response_body"] == '{"error":"bad"}'
+
+    @pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])
+    def test_successful_write_response_body_is_still_logged(self, middleware, request_factory, method):
+        log_data = self._log_data_for(middleware, request_factory, method, 200, b'{"id":"created"}')
+
+        assert log_data["response_body"] == '{"id":"created"}'

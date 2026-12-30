@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { observer } from "mobx-react";
 import { AnalyticsOutline, PreferencesOutline } from "@makeplane/propel/icons";
 // plane imports
@@ -20,7 +20,6 @@ import { useIssues } from "@/hooks/store/use-issues";
 // plane web imports
 import type { TProject } from "@plane/types";
 // local imports
-import { WorkItemsModal } from "../analytics/work-items/modal";
 import { WorkItemFiltersToggle } from "../work-item-filters/filters-toggle";
 import {
   DisplayFiltersSelection,
@@ -36,6 +35,10 @@ type Props = {
   canUserCreateIssue: boolean | undefined;
   storeType?: EIssuesStoreType.PROJECT | EIssuesStoreType.EPIC;
 };
+const WorkItemsModal = lazy(() =>
+  import("../analytics/work-items/modal").then((module) => ({ default: module.WorkItemsModal }))
+);
+
 const LAYOUTS = [
   EIssueLayoutTypes.LIST,
   EIssueLayoutTypes.KANBAN,
@@ -90,12 +93,16 @@ export const HeaderFilters = observer(function HeaderFilters(props: Props) {
 
   return (
     <>
-      <WorkItemsModal
-        isOpen={analyticsModal}
-        onClose={() => setAnalyticsModal(false)}
-        projectDetails={currentProjectDetails ?? undefined}
-        isEpic={storeType === EIssuesStoreType.EPIC}
-      />
+      {analyticsModal && (
+        <Suspense fallback={null}>
+          <WorkItemsModal
+            isOpen
+            onClose={() => setAnalyticsModal(false)}
+            projectDetails={currentProjectDetails ?? undefined}
+            isEpic={storeType === EIssuesStoreType.EPIC}
+          />
+        </Suspense>
+      )}
       <div className="hidden @4xl:flex">
         <LayoutSelection
           layouts={LAYOUTS}

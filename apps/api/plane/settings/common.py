@@ -228,6 +228,34 @@ SITE_ID = 1
 # User Model
 AUTH_USER_MODEL = "db.User"
 
+# Database connection pool (Django 5.2 OPTIONS["pool"], psycopg 3 pool).
+# Off by default; enabled by DATABASE_POOL and only turned on in the API entrypoints.
+_DATABASE_POOL_MAX_SIZE_PER_PROCESS = 10
+
+
+def _database_pool_options(environ=None):
+    environ = os.environ if environ is None else environ
+    if environ.get("DATABASE_POOL", "0").strip().lower() not in {"1", "true", "yes", "on"}:
+        return None
+
+    def _size(name, default):
+        raw = environ.get(name, "").strip()
+        if not raw:
+            return default
+        try:
+            return int(raw)
+        except ValueError:
+            _logger.warning("%s: ignoring invalid value %r, using %s", name, raw, default)
+            return default
+
+    min_size = max(1, _size("DATABASE_POOL_MIN_SIZE", 2))
+    max_size = min(_size("DATABASE_POOL_MAX_SIZE", 10), _DATABASE_POOL_MAX_SIZE_PER_PROCESS)
+    # The psycopg pool requires min_size >= 1 and min_size <= max_size.
+    max_size = max(1, max_size)
+    min_size = min(min_size, max_size)
+    return {"min_size": min_size, "max_size": max_size}
+
+
 # Database
 if bool(os.environ.get("DATABASE_URL")):
     # Parse database configuration from $DATABASE_URL
@@ -263,6 +291,16 @@ if os.environ.get("ENABLE_READ_REPLICA", "0") == "1":
     DATABASE_ROUTERS = ["plane.utils.core.dbrouters.ReadReplicaRouter"]
     # Add middleware at the end for read replica routing
     MIDDLEWARE.append("plane.middleware.db_routing.ReadReplicaRoutingMiddleware")
+
+
+DATABASE_POOL_OPTIONS = _database_pool_options()
+if DATABASE_POOL_OPTIONS:
+    for _database_config in DATABASES.values():
+        _database_config.setdefault("OPTIONS", {})["pool"] = dict(DATABASE_POOL_OPTIONS)
+        # Pooled connections are managed by the pool, not per-request persistence.
+        _database_config["CONN_MAX_AGE"] = 0
+        # the pool then tests a connection before lending it, so a database restart does not surface as errors
+        _database_config["CONN_HEALTH_CHECKS"] = True
 
 
 # Redis Config

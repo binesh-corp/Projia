@@ -127,6 +127,12 @@ class APITokenLogMiddleware:
         }
         return str(redacted)
 
+    SUCCESSFUL_READ_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+
+    def _should_store_response_body(self, method, status_code):
+        # Successful reads usually carry large payloads that are not useful in logs.
+        return not (status_code < 400 and method in self.SUCCESSFUL_READ_METHODS)
+
     def process_request(self, request, response, request_body):
         api_key_header = "X-Api-Key"
         api_key = request.headers.get(api_key_header)
@@ -136,6 +142,7 @@ class APITokenLogMiddleware:
             return
 
         try:
+            store_response_body = self._should_store_response_body(request.method, response.status_code)
             log_data = {
                 # Tokenize the (high-entropy) API key into a stable, non-reversible
                 # identifier so logs can be correlated to a token without ever
@@ -149,7 +156,9 @@ class APITokenLogMiddleware:
                 "query_params": request.META.get("QUERY_STRING", ""),
                 "headers": self._redacted_headers(request),
                 "body": self._safe_decode_body(request_body) if request_body else None,
-                "response_body": self._safe_decode_body(response.content) if response.content else None,
+                "response_body": (
+                    self._safe_decode_body(response.content) if store_response_body and response.content else None
+                ),
                 "response_code": response.status_code,
                 "ip_address": get_client_ip(request=request),
                 "user_agent": request.META.get("HTTP_USER_AGENT", None),

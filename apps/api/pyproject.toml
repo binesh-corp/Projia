@@ -93,6 +93,8 @@ production = [
     "gunicorn==23.0.0",
     # postgres C implementation, built from source (needs pg_config and a compiler)
     "psycopg-c==3.3.4",
+    # connection pool for the API process (Django 5.2 OPTIONS["pool"])
+    "psycopg-pool==3.3.4",
 ]
 dev = [
     # postgres prebuilt wheel, so local setups never compile psycopg-c
@@ -101,6 +103,8 @@ dev = [
     "django-debug-toolbar==6.0.0",
     # formatter
     "ruff==0.9.7",
+    # connection pool for the API process (Django 5.2 OPTIONS["pool"])
+    "psycopg-pool==3.3.4",
 ]
 test = [
     # postgres prebuilt wheel (also in dev, so either group works on its own)
@@ -115,6 +119,8 @@ test = [
     "freezegun==1.2.2",
     "coverage==7.2.7",
     "httpx==0.28.1",
+    # connection pool for the API process (Django 5.2 OPTIONS["pool"])
+    "psycopg-pool==3.3.4",
 ]
 
 [tool.uv]
