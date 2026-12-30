@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { observer } from "mobx-react";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import useSWR from "swr";
@@ -17,15 +17,19 @@ import { Spinner } from "@plane/blocks/spinner";
 import { ProjectLevelWorkItemFiltersHOC } from "@/components/work-item-filters/filters-hoc/project-level";
 import { WorkItemFiltersRow } from "@/components/work-item-filters/filters-row";
 // hooks
+import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssues } from "@/hooks/store/use-issues";
 import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
 // local imports
-import { IssuePeekOverview } from "../../peek-overview";
 import { CalendarLayout } from "../calendar/roots/project-root";
 import { BaseGanttRoot } from "../gantt";
 import { KanBanLayout } from "../kanban/roots/project-root";
 import { ListLayout } from "../list/roots/project-root";
 import { ProjectSpreadsheetLayout } from "../spreadsheet/roots/project-root";
+
+const IssuePeekOverview = lazy(() =>
+  import("../../peek-overview").then((module) => ({ default: module.IssuePeekOverview }))
+);
 
 function ProjectIssueLayout(props: { activeLayout: EIssueLayoutTypes | undefined }) {
   switch (props.activeLayout) {
@@ -50,6 +54,7 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
   const workspaceSlug = routerWorkspaceSlug ? routerWorkspaceSlug.toString() : undefined;
   const projectId = routerProjectId ? routerProjectId.toString() : undefined;
   // hooks
+  const { peekIssue } = useIssueDetail();
   const { issues, issuesFilter } = useIssues(EIssuesStoreType.PROJECT);
   // derived values
   const workItemFilters = projectId ? issuesFilter?.getIssueFilters(projectId) : undefined;
@@ -104,7 +109,15 @@ export const ProjectLayoutRoot = observer(function ProjectLayoutRoot() {
               <ProjectIssueLayout activeLayout={activeLayout} />
             </div>
             {/* peek overview */}
-            <IssuePeekOverview />
+            {peekIssue && (
+              <Suspense
+                fallback={
+                  <div className="absolute end-0 top-0 bottom-0 z-[25] w-full border-s border-subtle bg-surface-1 md:w-[50%]" />
+                }
+              >
+                <IssuePeekOverview />
+              </Suspense>
+            )}
           </div>
         )}
       </ProjectLevelWorkItemFiltersHOC>

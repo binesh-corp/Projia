@@ -1,5 +1,7 @@
 #!/bin/bash
 set -e
+# API processes use the psycopg connection pool; workers/beat/migrator keep it off.
+export DATABASE_POOL="${DATABASE_POOL:-1}"
 python manage.py wait_for_db
 # Wait for migrations
 python manage.py wait_for_migrations

@@ -33,23 +33,25 @@ vi.mock("./home-project-report-card", () => ({
 import { HomeProjectReports } from "./home-project-reports";
 
 describe("HomeProjectReports", () => {
-  it("shows one report frame, for the first project", () => {
+  it("shows one report frame, for the first project", async () => {
     render(<HomeProjectReports />);
 
+    expect((await screen.findByTestId("report-card")).textContent).toBe("p1");
     expect(screen.getAllByTestId("report-card")).toHaveLength(1);
-    expect(screen.getByTestId("report-card").textContent).toBe("p1");
   });
 
-  it("leaves the title to the frame: nothing is drawn outside the report card", () => {
+  it("leaves the title to the frame: nothing is drawn outside the report card", async () => {
     const { container } = render(<HomeProjectReports />);
 
+    await screen.findByTestId("report-card");
     expect(container.querySelector("h2")).toBeNull();
     expect(container.textContent).toBe("p1");
   });
 
-  it("offers every joined project to choose from", () => {
+  it("offers every joined project to choose from", async () => {
     render(<HomeProjectReports />);
 
+    await screen.findByTestId("report-card");
     expect(state.last?.projects).toEqual([
       { id: "p1", name: "Project p1" },
       { id: "p2", name: "Project p2" },
@@ -57,8 +59,9 @@ describe("HomeProjectReports", () => {
     ]);
   });
 
-  it("shows the report of the chosen project in the same frame", () => {
+  it("shows the report of the chosen project in the same frame", async () => {
     render(<HomeProjectReports />);
+    await screen.findByTestId("report-card");
 
     act(() => state.last?.onProjectChange("p3"));
 
@@ -66,8 +69,9 @@ describe("HomeProjectReports", () => {
     expect(screen.getByTestId("report-card").textContent).toBe("p3");
   });
 
-  it("falls back to the first project when the chosen one is not among the joined ones", () => {
+  it("falls back to the first project when the chosen one is not among the joined ones", async () => {
     render(<HomeProjectReports />);
+    await screen.findByTestId("report-card");
 
     // a project left since it was chosen: the store no longer lists it
     act(() => state.last?.onProjectChange("left-project"));

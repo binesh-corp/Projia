@@ -1229,11 +1229,13 @@ dependencies = [
 dev = [
     { name = "django-debug-toolbar" },
     { name = "psycopg-binary" },
+    { name = "psycopg-pool" },
     { name = "ruff" },
 ]
 production = [
     { name = "gunicorn" },
     { name = "psycopg-c" },
+    { name = "psycopg-pool" },
 ]
 test = [
     { name = "coverage" },
@@ -1241,6 +1243,7 @@ test = [
     { name = "freezegun" },
     { name = "httpx" },
     { name = "psycopg-binary" },
+    { name = "psycopg-pool" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "pytest-django" },
@@ -1298,11 +1301,13 @@ requires-dist = [
 dev = [
     { name = "django-debug-toolbar", specifier = "==6.0.0" },
     { name = "psycopg-binary", specifier = "==3.3.4" },
+    { name = "psycopg-pool", specifier = "==3.3.4" },
     { name = "ruff", specifier = "==0.9.7" },
 ]
 production = [
     { name = "gunicorn", specifier = "==23.0.0" },
     { name = "psycopg-c", specifier = "==3.3.4" },
+    { name = "psycopg-pool", specifier = "==3.3.4" },
 ]
 test = [
     { name = "coverage", specifier = "==7.2.7" },
@@ -1310,6 +1315,7 @@ test = [
     { name = "freezegun", specifier = "==1.2.2" },
     { name = "httpx", specifier = "==0.28.1" },
     { name = "psycopg-binary", specifier = "==3.3.4" },
+    { name = "psycopg-pool", specifier = "==3.3.4" },
     { name = "pytest", specifier = "==9.0.3" },
     { name = "pytest-cov", specifier = "==4.1.0" },
     { name = "pytest-django", specifier = "==4.12.0" },
@@ -1430,6 +1436,18 @@ name = "psycopg-c"
 version = "3.3.4"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/21/7c/c08364f2eab2913e4068b3b955d963e7a3491986a85429990969525def30/psycopg_c-3.3.4.tar.gz", hash = "sha256:ed8106128b2d04359c185fc9641b4409abfce4d0b6fb1d1ff6800646e27f1a22", size = 647111, upload-time = "2026-05-01T23:31:58.032Z" }
+
+[[package]]
+name = "psycopg-pool"
+version = "3.3.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ec/f4/bc762708d6dafd1038b15bd4c933cfa4ed9074af3fae9c79991db4858856/psycopg_pool-3.3.4.tar.gz", hash = "sha256:ef1db57fb80c10f7a9bd378fc076a528daf16c1bc6175ca2dedf938ccf05b01f", size = 33892, upload-time = "2026-12-08T10:27:08.997Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f5/e4/1f7849571176e45c606c1ee06d9a47963a21ec32bf6e1d9e1bbddcb2fc29/psycopg_pool-3.3.4-py3-none-any.whl", hash = "sha256:be97c68ac0bf7c9eb95cd9640a5844e0eff3c5151df8805894d8873f30a8cecd", size = 42507, upload-time = "2026-12-08T10:27:04.944Z" },
+]
 
 [[package]]
 name = "py-vapid"

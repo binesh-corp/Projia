@@ -177,6 +177,62 @@ class TestCursorBounds:
 
 
 @pytest.mark.unit
+class TestPublicAPIDefaultPageSize:
+    """The public token API (/api/v1) defaults to 100 per page; explicit per_page up to 1000 works."""
+
+    def _limit_for(self, view, request):
+        captured = {}
+
+        class _RecordingPaginator:
+            def __init__(self, **kwargs):
+                pass
+
+            def get_result(self, limit, cursor):
+                captured["limit"] = limit
+                return CursorResult(
+                    results=[],
+                    next=Cursor(limit, 1, False, False),
+                    prev=Cursor(limit, -1, True, False),
+                    hits=0,
+                    max_hits=0,
+                )
+
+        response = view.paginate(request=request, queryset=None, paginator_cls=_RecordingPaginator)
+        assert response.data["results"] == []
+        return captured["limit"]
+
+    def test_public_api_views_use_default_100(self):
+        from plane.api.views.base import BaseAPIView, BaseViewSet
+
+        assert BaseAPIView.default_per_page == 100
+        assert BaseViewSet.default_per_page == 100
+        assert self._limit_for(BaseAPIView(), request=_make_request()) == 100
+
+    def test_public_api_explicit_per_page_up_to_max_still_works(self):
+        from plane.api.views.base import BaseAPIView
+
+        assert self._limit_for(BaseAPIView(), request=_make_request(per_page="1000")) == 1000
+        assert self._limit_for(BaseAPIView(), request=_make_request(per_page="250")) == 250
+
+    def test_public_api_per_page_above_max_is_rejected(self):
+        from plane.api.views.base import BaseAPIView
+
+        request = _make_request(per_page="1001")
+        with pytest.raises(ParseError):
+            BaseAPIView().paginate(request=request, queryset=None, paginator_cls=_StubGroupedPaginator)
+
+    def test_shared_paginator_and_web_app_api_keep_1000_default(self):
+        from plane.api.views.base import BaseAPIView as PublicBaseAPIView
+        from plane.app.views.base import BaseAPIView as WebBaseAPIView, BaseViewSet as WebBaseViewSet
+
+        assert BasePaginator.default_per_page == 1000
+        assert WebBaseAPIView.default_per_page == 1000
+        assert WebBaseViewSet.default_per_page == 1000
+        assert self._limit_for(BasePaginator(), request=_make_request()) == 1000
+        assert PublicBaseAPIView.default_per_page == 100
+
+
+@pytest.mark.unit
 class TestGetPerPageNonPositiveRejected:
     """per_page must be a positive integer."""
 

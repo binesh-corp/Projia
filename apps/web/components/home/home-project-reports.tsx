@@ -4,20 +4,24 @@
  * See the LICENSE file for details.
  */
 
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
+import { Loader } from "@plane/blocks/skeleton";
 // hooks
 import { useActiveProjectScope } from "@/components/navigation/active-project-scope";
 import { useProject } from "@/hooks/store/use-project";
 // local imports
-import { HomeProjectReportCard } from "./home-project-report-card";
 import type { TReportProject } from "./home-project-report-card";
 import { useWorkspaceFeatureAccess } from "./home-tabs-access";
 
 /** Catalogue code of the project report flag (registered by billing migration 0027). */
 export const PROJECT_REPORT_FLAG_CODE = "project_report";
+
+const HomeProjectReportCard = lazy(() =>
+  import("./home-project-report-card").then((module) => ({ default: module.HomeProjectReportCard }))
+);
 
 /**
  * Statistics of one project on the At a Glance tab: project status, module and work item charts for a
@@ -47,12 +51,21 @@ export const HomeProjectReports = observer(function HomeProjectReports() {
   });
 
   return (
-    <HomeProjectReportCard
-      workspaceSlug={workspaceSlug.toString()}
-      projectId={projectId}
-      projects={projects}
-      // choosing here while a project is scoped moves the scope, so the two never disagree
-      onProjectChange={isScoped ? setActiveProjectId : setChosenProjectId}
-    />
+    <Suspense
+      fallback={
+        <Loader className="space-y-3 rounded-lg border border-subtle bg-layer-1 p-4">
+          <Loader.Item width="35%" height="20px" />
+          <Loader.Item width="100%" height="96px" />
+        </Loader>
+      }
+    >
+      <HomeProjectReportCard
+        workspaceSlug={workspaceSlug.toString()}
+        projectId={projectId}
+        projects={projects}
+        // choosing here while a project is scoped moves the scope, so the two never disagree
+        onProjectChange={isScoped ? setActiveProjectId : setChosenProjectId}
+      />
+    </Suspense>
   );
 });

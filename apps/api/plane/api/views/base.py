@@ -58,6 +58,9 @@ class BaseAPIView(TimezoneMixin, GenericAPIView, ReadReplicaControlMixin, BasePa
 
     use_read_replica = False
 
+    # requested per_page still allows up to max_per_page (1000)
+    default_per_page = 100
+
     workspace_access_exempt = False
 
     def initial(self, request, *args, **kwargs):
@@ -178,6 +181,9 @@ class BaseViewSet(TimezoneMixin, ReadReplicaControlMixin, ModelViewSet, BasePagi
         IsAuthenticated,
     ]
     use_read_replica = False
+
+    # requested per_page still allows up to max_per_page (1000)
+    default_per_page = 100
 
     workspace_access_exempt = False
 
