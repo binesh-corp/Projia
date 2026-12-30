@@ -33,7 +33,8 @@ export const ModulesListHeader = observer(function ModulesListHeader() {
   const { toggleCreateModuleModal } = useCommandPalette();
   const { allowPermissions } = useUserPermissions();
 
-  const { loader } = useProject();
+  const { loader, currentProjectDetails } = useProject();
+  const isModuleViewEnabled = currentProjectDetails?.module_view !== false;
 
   const { t } = useTranslation();
 
@@ -68,8 +69,8 @@ export const ModulesListHeader = observer(function ModulesListHeader() {
         </div>
       </Header.LeftItem>
       <Header.RightItem>
-        <ModuleViewHeader />
-        {canUserCreateModule ? (
+        {isModuleViewEnabled && <ModuleViewHeader />}
+        {canUserCreateModule && isModuleViewEnabled ? (
           <div className="flex">
             <div className="block sm:hidden">
               <Button

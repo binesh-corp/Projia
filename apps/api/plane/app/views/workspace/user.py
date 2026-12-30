@@ -392,7 +392,10 @@ class WorkspaceUserProfileEndpoint(BaseAPIView):
             {
                 "project_data": projects,
                 "user_data": {
-                    "email": user_data.email,
+                    # guests do not see other members' addresses, as in the members list
+                    "email": user_data.email
+                    if requesting_workspace_member.role >= 15 or user_data.id == request.user.id
+                    else "",
                     "first_name": user_data.first_name,
                     "last_name": user_data.last_name,
                     "avatar_url": user_data.avatar_url,
