@@ -139,6 +139,22 @@ the Plane platform. The license notices in the repository and the source link in
 
 ## Changelist
 
+### AI first
+
+Added:
+
+- An AI view in the hero, shown first: a request, three proposed tasks, the approval and the new tasks.
+- "Coming soon" on the reporting, supervisor and agent roles, and a list of what the task assistant does today.
+
+Changed:
+
+- Headline, subtitle, the AI FAQ answer and `public/og.jpg`, in seven languages where there is text.
+- The AI section and its menu link come first.
+
+#### دلیل تغییرات (برای PO)
+
+بازدیدکننده باید همان اول ببیند که با یک جمله می‌شود برد را با AI چید. قابلیت‌های ساخته‌نشده با برچسب «به‌زودی» آمده‌اند.
+
 ### Landing redesign
 
 Added:

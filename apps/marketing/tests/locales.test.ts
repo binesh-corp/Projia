@@ -52,7 +52,7 @@ describe("locale files", () => {
 
   it("leads with AI and asks for approval", () => {
     expect(LOCALES.en.ui.h1).toBe("Say what needs doing. AI sets up your board.");
-    expect(LOCALES.fa.ui.h1).toBe("بگویید چه کاری لازم است، AI برد را می‌چیند.");
+    expect(LOCALES.fa.ui.h1).toBe("بگویید چه کاری لازم است، AI تسک بورد را می‌چیند.");
     expect(LOCALES.en.ui.sub).toContain("approve");
   });
 });
