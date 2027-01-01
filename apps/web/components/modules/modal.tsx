@@ -8,7 +8,8 @@ import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { useForm } from "react-hook-form";
 // Plane imports
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { IModule } from "@plane/types";
@@ -143,7 +144,6 @@ export const CreateUpdateModuleModal = observer(function CreateUpdateModuleModal
       onOpenChange={(open) => {
         if (!open) handleClose();
       }}
-      disablePointerDismissal
     >
       {/* ModuleForm renders its own visible heading; the dialog carries the same text as its name. */}
       <DialogContent

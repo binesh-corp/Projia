@@ -11,7 +11,8 @@ import { useTranslation } from "@plane/i18n";
 import { CalendarSurface, getCalendarAdapter } from "@plane/blocks/property-select";
 import type { CalendarMonthParts } from "@plane/blocks/property-select";
 import { Button } from "@makeplane/propel/components/button";
-import { Dialog, DialogActions, DialogBody, DialogContent, DialogMain } from "@makeplane/propel/components/dialog";
+import { DialogActions, DialogBody, DialogContent, DialogMain } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
 

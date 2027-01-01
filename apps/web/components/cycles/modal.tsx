@@ -11,7 +11,8 @@ import { mutate } from "swr";
 import { setToast } from "@plane/blocks/toast";
 import type { CycleDateCheckData, ICycle, TCycleTabOptions } from "@plane/types";
 // ui
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 // hooks
 import { renderFormattedPayloadDate } from "@plane/utils";
 import { useCycle } from "@/hooks/store/use-cycle";
@@ -67,6 +68,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
           title: t("common.success"),
           message: t("ui.planning.cycles.created"),
         });
+        return null;
       })
       .catch((err) => {
         setToast({
@@ -88,6 +90,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
           title: t("common.success"),
           message: t("ui.planning.cycles.updated"),
         });
+        return null;
       })
       .catch((err) => {
         setToast({
@@ -98,14 +101,9 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
       });
   };
 
-  const dateChecker = async (projectId: string, payload: CycleDateCheckData) => {
-    let status = false;
-
-    await cycleService.cycleDateCheck(workspaceSlug, projectId, payload).then((res) => {
-      status = res.status;
-    });
-
-    return status;
+  const dateChecker = async (targetProjectId: string, payload: CycleDateCheckData) => {
+    const res = await cycleService.cycleDateCheck(workspaceSlug, targetProjectId, payload);
+    return res.status;
   };
 
   const handleFormSubmit = async (formData: Partial<ICycle>) => {
@@ -147,6 +145,7 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
       else {
         await handleCreateCycle(payload).then(() => {
           setCycleTab("all");
+          return null;
         });
       }
       handleClose();
@@ -182,9 +181,6 @@ export function CycleCreateUpdateModal(props: CycleModalProps) {
   return (
     <Dialog
       open={isOpen}
-      // The legacy modal shell had no `handleClose`, so an outside press never dismissed it and
-      // Escape came from `useKeypress`; Base UI's own Escape now reaches the same handler.
-      disablePointerDismissal
       onOpenChange={(open) => {
         if (!open) handleClose();
       }}

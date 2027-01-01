@@ -16,7 +16,11 @@ import { useChat } from "@/hooks/store/use-chat";
 import { ChatAvatar } from "./avatar";
 import { formatChatTime, useChatNames } from "./use-chat-names";
 
-const TITLES = { mention: "chat.mentioned", message: "chat.messaged", invite: "chat.invited" } as const;
+export const NOTIFICATION_TITLES = {
+  mention: "chat.mentioned",
+  message: "chat.messaged",
+  invite: "chat.invited",
+} as const;
 
 const report = (error: unknown) => console.error("Failed to mark chat notifications", error);
 
@@ -65,7 +69,7 @@ export const ChatNotificationList = observer(function ChatNotificationList({
                 <ChatAvatar userId={row.actor_id ?? ""} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-body-xs-medium text-primary">
-                    {t(TITLES[row.kind], { name: personName(row.actor_id) })}
+                    {t(NOTIFICATION_TITLES[row.kind], { name: personName(row.actor_id) })}
                   </span>
                   {row.preview && (
                     <span className="block truncate text-body-xs-regular text-secondary">{row.preview}</span>

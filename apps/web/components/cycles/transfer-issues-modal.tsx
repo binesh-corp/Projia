@@ -10,7 +10,6 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { CloseOutline, CyclesOutline, SearchOutline, WarningCircleOutline } from "@makeplane/propel/icons";
 import {
-  Dialog,
   DialogBody,
   DialogClose,
   DialogCloseGroup,
@@ -20,6 +19,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
@@ -59,6 +59,7 @@ export const TransferIssuesModal = observer(function TransferIssuesModal(props: 
           message: t("ui.planning.cycles.transfer_success"),
         });
         await getCycleDetails(payload.new_cycle_id);
+        return null;
       })
       .catch(() => {
         setToast({

@@ -1204,5 +1204,11 @@
       "high": "High",
       "max": "Maximum"
     }
+  },
+  "discard_changes": {
+    "title": "변경 사항을 버리시겠습니까?",
+    "description": "입력한 내용이 사라집니다.",
+    "keep": "계속 편집",
+    "confirm": "변경 사항 버리기"
   }
 }

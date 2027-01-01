@@ -15,7 +15,6 @@ import { AddOutline, ChevronDownOutline, CloseOutline } from "@makeplane/propel/
 import { setToast } from "@plane/blocks/toast";
 import { Select } from "@plane/blocks/select";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -25,6 +24,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 // components
 import { MemberSelect } from "@/components/dropdowns/member/member-select";
 // hooks

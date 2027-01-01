@@ -14,7 +14,8 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { Combobox, ComboboxList, ComboboxSearch } from "@makeplane/propel/components/combobox";
-import { Dialog, DialogActions, DialogContent, DialogMain, DialogTitle } from "@makeplane/propel/components/dialog";
+import { DialogActions, DialogContent, DialogMain, DialogTitle } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { setToast } from "@plane/blocks/toast";
 import type { ISearchIssueResponse, IUser } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
@@ -119,6 +120,7 @@ export const BulkDeleteIssuesModal = observer(function BulkDeleteIssuesModal(pro
           message: t("ui.content.bulk_delete.success"),
         });
         handleClose();
+        return null;
       })
       .catch(() =>
         setToast({

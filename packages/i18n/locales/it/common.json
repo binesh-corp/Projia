@@ -1204,5 +1204,11 @@
       "high": "High",
       "max": "Maximum"
     }
+  },
+  "discard_changes": {
+    "title": "Annullare le modifiche?",
+    "description": "Quanto inserito andrà perso.",
+    "keep": "Continua a modificare",
+    "confirm": "Annulla modifiche"
   }
 }

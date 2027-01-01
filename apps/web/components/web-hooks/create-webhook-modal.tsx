@@ -7,7 +7,8 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 // plane imports
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { IWebhook, IWorkspace, TWebhookEventTypes } from "@plane/types";
@@ -78,6 +79,7 @@ export function CreateWebhookModal(props: ICreateWebhookModal) {
 
         const csvData = getCurrentHookAsCSV(currentWorkspace, webHook, secretKey ?? undefined);
         csvDownload(csvData, `webhook-secret-key-${Date.now()}`);
+        return null;
       })
       .catch((error) => {
         setToast({
@@ -99,12 +101,10 @@ export function CreateWebhookModal(props: ICreateWebhookModal) {
   return (
     <Dialog
       open={isOpen}
-      disablePointerDismissal
+      // the secret key is shown once
+      hasContent={!!generatedWebhook}
       onOpenChange={(open) => {
         if (open) return;
-        // Escape closed the create form but not the generated-key view, so the secret key cannot be
-        // dismissed by accident; outside presses never closed either view.
-        if (generatedWebhook) return;
         handleClose();
       }}
     >

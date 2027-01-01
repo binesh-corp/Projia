@@ -1204,5 +1204,11 @@
       "high": "High",
       "max": "Maximum"
     }
+  },
+  "discard_changes": {
+    "title": "変更を破棄しますか？",
+    "description": "入力した内容は失われます。",
+    "keep": "編集を続ける",
+    "confirm": "変更を破棄"
   }
 }

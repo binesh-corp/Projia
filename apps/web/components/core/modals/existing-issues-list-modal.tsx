@@ -6,7 +6,8 @@
 
 import { useEffect, useState, useRef } from "react";
 import { Combobox, ComboboxItem, ComboboxList } from "@makeplane/propel/components/combobox";
-import { Dialog, DialogContent, DialogTitle } from "@makeplane/propel/components/dialog";
+import { DialogContent, DialogTitle } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { CloseOutline, NewTabOutline } from "@makeplane/propel/icons";
 // i18n
 import { useTranslation } from "@plane/i18n";
@@ -138,6 +139,8 @@ export function ExistingIssuesListModal(props: Props) {
 
   useEffect(() => {
     handleSearch();
+    // handleSearch is new on every render: listing it would search in a loop
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearchTerm, isOpen, isWorkspaceLevel, projectId, workspaceSlug]);
 
   const filteredIssues = issues.filter((issue) => !shouldHideIssue?.(issue));

@@ -93,3 +93,31 @@ describe("ChatStore", () => {
     expect(store.pages.c1.hasMoreBefore).toBe(true);
   });
 });
+
+describe("ChatStore notification that has just arrived", () => {
+  const notification = {
+    id: "n1",
+    kind: "message" as const,
+    conversation_id: "c1",
+    message_id: "id1",
+    actor_id: "u2",
+    preview: "سلام",
+    read_at: null,
+    created_at: "2026-12-24T10:01:00Z",
+  };
+
+  it("is the one the socket brought, not one that was fetched", async () => {
+    service.notifications.mockResolvedValue([{ ...notification, id: "old" }]);
+    const store = await openChat([]);
+    await store.fetchNotifications("acme");
+    expect(store.arrivedNotification).toBeUndefined();
+
+    store.applyEvent("acme", {
+      type: "notification.created",
+      workspace_slug: "acme",
+      conversation_id: "c1",
+      data: notification,
+    });
+    expect(store.arrivedNotification?.id).toBe("n1");
+  });
+});

@@ -1204,5 +1204,11 @@
       "high": "High",
       "max": "Maximum"
     }
+  },
+  "discard_changes": {
+    "title": "Renunțați la modificări?",
+    "description": "Ceea ce ați introdus se va pierde.",
+    "keep": "Continuați editarea",
+    "confirm": "Renunță la modificări"
   }
 }

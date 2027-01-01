@@ -1204,5 +1204,11 @@
       "high": "High",
       "max": "Maximum"
     }
+  },
+  "discard_changes": {
+    "title": "Wijzigingen verwerpen?",
+    "description": "Wat u hebt ingevoerd, gaat verloren.",
+    "keep": "Verder bewerken",
+    "confirm": "Wijzigingen verwerpen"
   }
 }

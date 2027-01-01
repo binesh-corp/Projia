@@ -7,7 +7,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { useTranslation } from "@plane/i18n";
 // hooks
 import { useSticky } from "@/hooks/use-stickies";

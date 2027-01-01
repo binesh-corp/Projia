@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * See the LICENSE file for details.
  */
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { useTranslation } from "@plane/i18n";
 import { Stickies } from "./stickies";
 

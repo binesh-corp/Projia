@@ -8,7 +8,6 @@ import { useState } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -18,6 +17,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
@@ -81,10 +81,13 @@ export function WebhookSecretModal(props: Props) {
   if (connection && connection !== shown) setShown(connection);
 
   return (
-    // closes only by its button, so the secret is not lost by accident
     <Dialog
       open={!!connection}
-      disablePointerDismissal
+      // the secret is shown once: closing by a press outside asks first
+      hasContent
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
       onOpenChangeComplete={(open) => {
         if (!open) setShown(null);
       }}

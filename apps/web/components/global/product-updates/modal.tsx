@@ -6,7 +6,8 @@
 
 import { observer } from "mobx-react";
 // ui
-import { Dialog, DialogBody, DialogContent, DialogMain } from "@makeplane/propel/components/dialog";
+import { DialogBody, DialogContent, DialogMain } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { useTranslation } from "@plane/i18n";
 // components
 import { ProductUpdatesFooter } from "@/components/global";

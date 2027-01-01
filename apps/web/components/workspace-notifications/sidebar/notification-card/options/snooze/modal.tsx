@@ -10,7 +10,6 @@ import { useForm, Controller } from "react-hook-form";
 import { allTimeIn30MinutesInterval12HoursFormat } from "@plane/constants";
 import { Button } from "@makeplane/propel/components/button";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogClose,
@@ -21,6 +20,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Tab, Tabs, TabsList } from "@makeplane/propel/components/tabs";

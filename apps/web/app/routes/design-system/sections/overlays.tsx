@@ -26,7 +26,6 @@ import {
   ContextMenuTrigger,
 } from "@makeplane/propel/components/context-menu";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogClose,
@@ -35,6 +34,7 @@ import {
   DialogHeader,
   DialogHeading,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import {
   Drawer,
   DrawerBody,

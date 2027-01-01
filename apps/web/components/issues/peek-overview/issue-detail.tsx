@@ -138,8 +138,8 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
         issueOperations={issueOperations}
         disabled={disabled || isArchived || titleDisabled}
         value={issue.name}
-        containerClassName="-ml-3 [&_textarea]:block [&_textarea]:px-3 [&_textarea]:text-h4-semibold"
-        readOnlyClassName="text-h4-semibold"
+        containerClassName="-ml-3 [&_textarea]:block [&_textarea]:px-3 [&_textarea]:text-h5-semibold"
+        readOnlyClassName="text-h5-semibold"
       />
 
       <IssueDetailMetaRow
@@ -155,7 +155,7 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
       <DescriptionOverflow>
         <DescriptionInput
           issueSequenceId={issue.sequence_id}
-          containerClassName="-ml-3 border-none"
+          containerClassName="work-item-text work-item-description -ml-3 border-none"
           disabled={disabled || isArchived}
           editorRef={editorRef}
           entityId={issue.id}
@@ -179,7 +179,7 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
         issue={issue}
         workspaceSlug={workspaceSlug}
         disabled={disabled || isArchived}
-        containerClassName="-ml-3 border-none"
+        containerClassName="work-item-text -ml-3 border-none"
         issueOperations={issueOperations}
         setIsSubmitting={(value) => setIsSubmitting(value)}
       />

@@ -6,7 +6,8 @@
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "@plane/i18n";
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { getAssetIdFromUrl, checkURLValidity } from "@plane/utils";
 // plane ui
 // helpers
@@ -64,7 +65,6 @@ export function CreateProjectModal(props: Props) {
   return (
     <Dialog
       open={isOpen}
-      disablePointerDismissal
       onOpenChange={(open) => {
         if (!open) onClose();
       }}

@@ -13,7 +13,6 @@ import { EUserPermissions, PROJECT_ROLE_DETAILS } from "@plane/constants";
 import { setToast } from "@plane/blocks/toast";
 import { Button } from "@makeplane/propel/components/button";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -23,6 +22,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 // components
 import { describeTeamsError } from "@/components/teams/team-errors";
 import { toRoleChoice } from "@/components/workspace/role-choice";

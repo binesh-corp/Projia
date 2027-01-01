@@ -6,10 +6,12 @@
 
 import { observer } from "mobx-react";
 import { useChatSocket } from "@/hooks/use-chat-socket";
+import { useChatNotificationToast } from "./notification-toast";
 import { useSpotlightFollow } from "./spotlight-follow";
 
 export const ChatSocket = observer(function ChatSocket({ workspaceSlug }: { workspaceSlug: string }) {
   useChatSocket(workspaceSlug);
+  useChatNotificationToast(workspaceSlug);
   useSpotlightFollow(workspaceSlug);
   return null;
 });

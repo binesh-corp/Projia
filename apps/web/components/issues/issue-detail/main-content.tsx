@@ -155,8 +155,8 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
             issueOperations={issueOperations}
             disabled={isArchived || !isEditable}
             value={issue.name}
-            containerClassName="-ml-3 [&_textarea]:block [&_textarea]:px-3 [&_textarea]:text-h3-semibold"
-            readOnlyClassName="text-h3-semibold"
+            containerClassName="-ml-3 [&_textarea]:block [&_textarea]:px-3 [&_textarea]:text-h4-semibold"
+            readOnlyClassName="text-h4-semibold"
           />
         </div>
 
@@ -190,7 +190,7 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
           <DescriptionOverflow>
             <DescriptionInput
               issueSequenceId={issue.sequence_id}
-              containerClassName="-ml-6 border-none p-0! pl-6!"
+              containerClassName="work-item-text work-item-description -ml-6 border-none p-0! pl-6!"
               disabled={isArchived || !isEditable}
               editorRef={editorRef}
               entityId={issue.id}
@@ -216,7 +216,7 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
             issue={issue}
             workspaceSlug={workspaceSlug}
             disabled={isArchived || !isEditable}
-            containerClassName="-ml-6 border-none p-0! pl-6!"
+            containerClassName="work-item-text -ml-6 border-none p-0! pl-6!"
             issueOperations={issueOperations}
             setIsSubmitting={(value) => setIsSubmitting(value)}
           />

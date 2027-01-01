@@ -119,8 +119,8 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
 
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-subtle bg-layer-1 p-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
           {isEmbedded ? (
             <span className="truncate text-body-sm-semibold text-primary">
               {t("home.project_report.widgets.modules")}
@@ -222,17 +222,6 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
             </section>
           )}
 
-          <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="flex flex-col gap-3 rounded-md border border-subtle bg-surface-1 p-3">
-              <div className="text-body-xs-semibold text-secondary">{t("home.project_report.chart.status_title")}</div>
-              <StatusDonut counts={report.module_status} />
-            </div>
-            <div className="flex flex-col gap-3 rounded-md border border-subtle bg-surface-1 p-3">
-              <div className="text-body-xs-semibold text-secondary">{t("home.project_report.chart.level_title")}</div>
-              <LevelChart groups={groups} />
-            </div>
-          </section>
-
           {report.work_item_status && report.work_item_priority && (
             <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="flex flex-col gap-3 rounded-md border border-subtle bg-surface-1 p-3">
@@ -254,6 +243,17 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
               </div>
             </section>
           )}
+
+          <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="flex flex-col gap-3 rounded-md border border-subtle bg-surface-1 p-3">
+              <div className="text-body-xs-semibold text-secondary">{t("home.project_report.chart.status_title")}</div>
+              <StatusDonut counts={report.module_status} />
+            </div>
+            <div className="flex flex-col gap-3 rounded-md border border-subtle bg-surface-1 p-3">
+              <div className="text-body-xs-semibold text-secondary">{t("home.project_report.chart.level_title")}</div>
+              <LevelChart groups={groups} />
+            </div>
+          </section>
 
           {/* the Home page keeps to the charts; the project page lists the modules */}
           {isEmbedded && (

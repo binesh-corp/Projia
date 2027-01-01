@@ -8,7 +8,6 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Button } from "@makeplane/propel/components/button";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogClose,
@@ -16,6 +15,7 @@ import {
   DialogContent,
   DialogMain,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { CloseOutline } from "@makeplane/propel/icons";

@@ -1204,5 +1204,11 @@
       "high": "High",
       "max": "Maximum"
     }
+  },
+  "discard_changes": {
+    "title": "捨棄變更？",
+    "description": "您輸入的內容將會遺失。",
+    "keep": "繼續編輯",
+    "confirm": "捨棄變更"
   }
 }

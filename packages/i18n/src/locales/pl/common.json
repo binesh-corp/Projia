@@ -1204,5 +1204,11 @@
       "high": "High",
       "max": "Maximum"
     }
+  },
+  "discard_changes": {
+    "title": "Odrzucić zmiany?",
+    "description": "Wprowadzone dane zostaną utracone.",
+    "keep": "Kontynuuj edycję",
+    "confirm": "Odrzuć zmiany"
   }
 }

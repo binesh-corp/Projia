@@ -1204,5 +1204,11 @@
       "high": "High",
       "max": "Maximum"
     }
+  },
+  "discard_changes": {
+    "title": "¿Descartar los cambios?",
+    "description": "Se perderá lo que ha introducido.",
+    "keep": "Seguir editando",
+    "confirm": "Descartar cambios"
   }
 }

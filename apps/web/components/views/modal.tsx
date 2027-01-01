@@ -11,7 +11,8 @@ import { setToast } from "@plane/blocks/toast";
 import type { IProjectView } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
 // ui
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
 import { useProjectView } from "@/hooks/store/use-project-view";
@@ -90,7 +91,6 @@ export const CreateUpdateProjectViewModal = observer(function CreateUpdateProjec
       onOpenChange={(open) => {
         if (!open) handleClose();
       }}
-      disablePointerDismissal
     >
       <DialogContent size="md">
         <ProjectViewForm

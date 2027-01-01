@@ -65,9 +65,6 @@ export const CompanyDashboardView = ({ data }: { data: TCompanyDashboard }) => {
               <h2 className="text-body-sm-semibold text-primary">{t("company_dashboard.flow_title")}</h2>
               <FlowChart trend={data.trend} />
             </section>
-            <NowCard title={t("company_dashboard.risk_title")}>
-              <ModulesAtRisk modules={data.modules} />
-            </NowCard>
             <div className="grid gap-4 md:grid-cols-2">
               <NowCard title={t("company_dashboard.age_title")}>
                 <OverdueAge age={data.overdue_age} />
@@ -76,6 +73,9 @@ export const CompanyDashboardView = ({ data }: { data: TCompanyDashboard }) => {
                 <PlanningHealth planning={data.planning} />
               </NowCard>
             </div>
+            <NowCard title={t("company_dashboard.risk_title")}>
+              <ModulesAtRisk modules={data.modules} />
+            </NowCard>
             <section className={CARD}>
               <h2 className="text-body-sm-semibold text-primary">{t("company_dashboard.projects")}</h2>
               {data.projects.length === 0 ? (

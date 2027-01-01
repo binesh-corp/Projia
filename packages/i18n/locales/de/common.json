@@ -1204,5 +1204,11 @@
       "high": "High",
       "max": "Maximum"
     }
+  },
+  "discard_changes": {
+    "title": "Änderungen verwerfen?",
+    "description": "Ihre Eingaben gehen verloren.",
+    "keep": "Weiter bearbeiten",
+    "confirm": "Änderungen verwerfen"
   }
 }

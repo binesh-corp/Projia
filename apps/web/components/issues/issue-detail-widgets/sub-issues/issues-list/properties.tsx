@@ -96,7 +96,7 @@ export const SubIssuesListItemProperties = observer(function SubIssuesListItemPr
   const minDate = getDate(issue.start_date);
 
   return (
-    <div className="relative flex items-center gap-2">
+    <div className="relative flex flex-wrap items-center gap-2">
       <WithDisplayPropertiesHOC displayProperties={displayProperties} displayPropertyKey="state">
         <StateSelect
           value={issue.state_id}

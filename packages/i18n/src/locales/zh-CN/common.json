@@ -1204,5 +1204,11 @@
       "high": "High",
       "max": "Maximum"
     }
+  },
+  "discard_changes": {
+    "title": "放弃更改？",
+    "description": "您输入的内容将会丢失。",
+    "keep": "继续编辑",
+    "confirm": "放弃更改"
   }
 }

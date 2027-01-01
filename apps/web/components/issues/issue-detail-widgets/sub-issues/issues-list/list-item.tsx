@@ -128,7 +128,7 @@ export const SubIssuesListItem = observer(function SubIssuesListItem(props: Prop
       >
         {issue && (
           <div
-            className="group relative flex h-full min-h-11 w-full items-center py-1 pr-2 transition-all hover:bg-surface-2"
+            className="group @container relative flex h-full min-h-11 w-full flex-wrap items-center py-1 pr-2 transition-all hover:bg-surface-2"
             style={{ paddingLeft: `${spacingLeft}px` }}
           >
             <div className="flex size-5 flex-shrink-0 items-center justify-center">
@@ -164,7 +164,7 @@ export const SubIssuesListItem = observer(function SubIssuesListItem(props: Prop
               )}
             </div>
 
-            <div className="flex w-full cursor-pointer items-center gap-3 truncate">
+            <div className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 truncate">
               <WithDisplayPropertiesHOC displayProperties={displayProperties || {}} displayPropertyKey="key">
                 <div className="flex-shrink-0">
                   {projectDetail && (
@@ -180,12 +180,14 @@ export const SubIssuesListItem = observer(function SubIssuesListItem(props: Prop
                 </div>
               </WithDisplayPropertiesHOC>
               <Tooltip label={issue.name} layout="stacked" disabled={isMobile}>
-                <span className="w-0 flex-1 truncate text-body-xs-regular text-primary">{issue.name}</span>
+                <span className="line-clamp-2 w-0 flex-1 text-body-xs-regular break-words whitespace-normal text-primary @2xl:line-clamp-1">
+                  {issue.name}
+                </span>
               </Tooltip>
             </div>
 
             <div
-              className="flex-shrink-0 text-body-xs-regular"
+              className="order-last w-full ps-5 text-body-xs-regular @2xl:order-none @2xl:w-auto @2xl:ps-0"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();

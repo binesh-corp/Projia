@@ -13,7 +13,6 @@ import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -23,6 +22,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { setToast } from "@plane/blocks/toast";
 // helpers
 import { authErrorHandler } from "@/helpers/authentication.helper";
@@ -216,6 +216,8 @@ export const ChangeEmailModal = observer(function ChangeEmailModal(props: Props)
                             ref={ref}
                             placeholder={changeEmailT("form.code.placeholder")}
                             autoComplete="off"
+                            // the code field is the only thing to do at this step
+                            // oxlint-disable-next-line jsx-a11y/no-autofocus
                             autoFocus
                           />
                         </InputGroup>

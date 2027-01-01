@@ -1204,5 +1204,11 @@
       "high": "High",
       "max": "Maximum"
     }
+  },
+  "discard_changes": {
+    "title": "Zahodit změny?",
+    "description": "Zadané údaje budou ztraceny.",
+    "keep": "Pokračovat v úpravách",
+    "confirm": "Zahodit změny"
   }
 }

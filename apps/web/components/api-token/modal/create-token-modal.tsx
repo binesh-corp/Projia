@@ -8,7 +8,8 @@ import { useTranslation } from "@plane/i18n";
 import { useState } from "react";
 import { mutate } from "swr";
 // plane imports
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { setToast } from "@plane/blocks/toast";
 import { APITokenService } from "@plane/services";
 import type { IApiToken } from "@plane/types";
@@ -77,6 +78,7 @@ export function CreateApiTokenModal(props: Props) {
           },
           false
         );
+        return null;
       })
       .catch((err) => {
         setToast({
@@ -90,9 +92,14 @@ export function CreateApiTokenModal(props: Props) {
   };
 
   return (
-    /* Dismissed only through its own buttons, matching the modal it replaces, whose `handleClose`
-       was a no-op. */
-    <Dialog open={isOpen} disablePointerDismissal onOpenChange={() => {}}>
+    <Dialog
+      open={isOpen}
+      // the token is shown once
+      hasContent={!!generatedToken}
+      onOpenChange={(open) => {
+        if (!open) handleClose();
+      }}
+    >
       <DialogContent size="md">
         {generatedToken ? (
           <GeneratedTokenDetails handleClose={handleClose} tokenDetails={generatedToken} />

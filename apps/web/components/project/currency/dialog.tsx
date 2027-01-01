@@ -10,7 +10,6 @@ import { useSWRConfig } from "swr";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import {
-  Dialog,
   DialogBody,
   DialogContent,
   DialogDescription,
@@ -19,6 +18,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { setToast } from "@plane/blocks/toast";
 import { useTranslation } from "@plane/i18n";
 import type { IProject, TEstimateCurrency } from "@plane/types";

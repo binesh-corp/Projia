@@ -11,7 +11,6 @@ import { observer } from "mobx-react";
 import { Button } from "@makeplane/propel/components/button";
 import { setToast } from "@plane/blocks/toast";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -20,6 +19,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useEstimate } from "@/hooks/store/estimates/use-estimate";
@@ -67,11 +67,8 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
   return (
     <Dialog
       open={isOpen}
-      disablePointerDismissal
-      onOpenChange={(open, eventDetails) => {
+      onOpenChange={(open) => {
         if (open) return;
-        // The legacy modal took no `handleClose`, so Escape was swallowed: only Cancel closed it.
-        if (eventDetails.reason === "escape-key") return;
         handleClose();
       }}
     >

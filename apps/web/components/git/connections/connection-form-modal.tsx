@@ -9,7 +9,6 @@ import type { FormEvent, RefObject } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -18,6 +17,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { SelectField } from "@makeplane/propel/components/select-field";
 import { TextAreaField } from "@makeplane/propel/components/text-area-field";
@@ -267,7 +267,6 @@ export function ConnectionFormModal(props: Props) {
   return (
     <Dialog
       open={isOpen}
-      disablePointerDismissal
       onOpenChange={(open) => {
         if (!open && !isSavingRef.current) formProps.onClose();
       }}

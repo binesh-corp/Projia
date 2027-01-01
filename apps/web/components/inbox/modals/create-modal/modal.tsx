@@ -6,7 +6,8 @@
 
 import { useState } from "react";
 // plane imports
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 // local imports
 import { InboxIssueCreateRoot } from "./create-root";
 
@@ -27,9 +28,6 @@ export function InboxIssueCreateModalRoot(props: TInboxIssueCreateModalRoot) {
   return (
     <Dialog
       open={modalState}
-      // The legacy modal passed no `handleClose`, so an outside press never dismissed it, but a
-      // window-level Escape listener closed it. Base UI's Escape is now that single Escape path.
-      disablePointerDismissal
       onOpenChange={(open) => {
         if (!open) {
           handleModalClose();

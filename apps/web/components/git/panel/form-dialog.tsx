@@ -9,7 +9,6 @@ import type { FormEvent, ReactNode, RefObject } from "react";
 // plane imports
 import { Button } from "@makeplane/propel/components/button";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -18,6 +17,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { useTranslation } from "@plane/i18n";
 // local imports
 import { gitErrorMessage } from "../helpers";
@@ -117,7 +117,6 @@ export function GitFormDialog({ isOpen, onClose, children }: DialogProps) {
   return (
     <Dialog
       open={isOpen}
-      disablePointerDismissal
       onOpenChange={(open) => {
         if (!open && !isSavingRef.current) onClose();
       }}

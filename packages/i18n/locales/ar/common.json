@@ -1204,5 +1204,11 @@
       "high": "High",
       "max": "Maximum"
     }
+  },
+  "discard_changes": {
+    "title": "هل تريد تجاهل التغييرات؟",
+    "description": "ستفقد ما أدخلته.",
+    "keep": "متابعة التحرير",
+    "confirm": "تجاهل التغييرات"
   }
 }

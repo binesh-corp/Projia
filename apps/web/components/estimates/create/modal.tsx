@@ -22,7 +22,6 @@ import type {
   TEstimateTypeError,
 } from "@plane/types";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -32,6 +31,7 @@ import {
   DialogProgression,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useProject } from "@/hooks/store/use-project";
@@ -182,11 +182,8 @@ export const CreateEstimateModal = observer(function CreateEstimateModal(props: 
   return (
     <Dialog
       open={isOpen}
-      disablePointerDismissal
-      onOpenChange={(open, eventDetails) => {
+      onOpenChange={(open) => {
         if (open) return;
-        // The legacy modal took no `handleClose`, so Escape was swallowed: only Cancel closed it.
-        if (eventDetails.reason === "escape-key") return;
         handleClose();
       }}
     >

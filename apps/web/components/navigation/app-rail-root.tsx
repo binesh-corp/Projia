@@ -24,6 +24,7 @@ import { useAppRailPreferences } from "@/hooks/use-navigation-preferences";
 import { useAppRailVisibility } from "@/lib/app-rail/context";
 // local imports
 import { AppSidebarItemsRoot } from "./items-root";
+import { NewWorkItemRailItem } from "./new-work-item-rail-item";
 import { useOpenSidebar } from "./use-open-sidebar";
 
 export const AppRailRoot = observer(() => {
@@ -60,6 +61,7 @@ export const AppRailRoot = observer(() => {
             >
               <AppSidebarItemsRoot showLabel={showLabel} />
               <div className="mx-2 border-t border-strong" />
+              <NewWorkItemRailItem showLabel={showLabel} />
               <AppSidebarItem
                 item={{
                   label: t("sidebar.settings"),

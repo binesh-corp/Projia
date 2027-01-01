@@ -1212,5 +1212,11 @@
       "high": "High",
       "max": "Maximum"
     }
+  },
+  "discard_changes": {
+    "title": "Discard changes?",
+    "description": "What you have entered will be lost.",
+    "keep": "Keep editing",
+    "confirm": "Discard changes"
   }
 }

@@ -16,7 +16,6 @@ import type { IUser, IImporterService } from "@plane/types";
 // ui
 import { Checkbox } from "@makeplane/propel/components/checkbox";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -25,6 +24,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 // components
 import { ProjectSelect } from "@/components/dropdowns/project/project-select";
 // hooks

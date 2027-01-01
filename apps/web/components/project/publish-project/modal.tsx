@@ -20,7 +20,6 @@ import type { TProjectPublishLayouts, TProjectPublishSettings } from "@plane/typ
 import { Switch } from "@makeplane/propel/components/switch";
 import { Select } from "@plane/blocks/select";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -31,6 +30,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { Loader } from "@plane/blocks/skeleton";
 // helpers
 import { copyTextToClipboard } from "@plane/utils";

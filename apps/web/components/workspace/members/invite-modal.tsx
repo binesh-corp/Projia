@@ -8,7 +8,8 @@ import React from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
-import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
+import { DialogContent } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { useTranslation } from "@plane/i18n";
 import type { IWorkspaceBulkInviteFormData } from "@plane/types";
 // components
@@ -41,12 +42,8 @@ export const SendWorkspaceInvitationModal = observer(function SendWorkspaceInvit
   return (
     <Dialog
       open={isOpen}
-      // The legacy modal was passed no `handleClose`, so neither an outside press nor Escape dismissed
-      // it — only its own Cancel button does.
-      disablePointerDismissal
-      onOpenChange={(open, eventDetails) => {
-        if (open || eventDetails.reason === "escape-key") return;
-        handleClose();
+      onOpenChange={(open) => {
+        if (!open) handleClose();
       }}
     >
       <DialogContent size="md">

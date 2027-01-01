@@ -25,7 +25,6 @@ import { RadioGroupFieldOption } from "@makeplane/propel/components/radio-group-
 import { Separator } from "@makeplane/propel/components/separator";
 import { Input, InputGroup } from "@makeplane/propel/elements/input";
 import {
-  Dialog,
   DialogBody,
   DialogClose,
   DialogCloseGroup,
@@ -36,6 +35,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Sortable } from "@plane/blocks/common";

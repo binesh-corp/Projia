@@ -15,7 +15,6 @@ import type { EditorRefApi } from "@plane/editor";
 // plane ui
 import { Button } from "@makeplane/propel/components/button";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -24,6 +23,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { Select, SelectDropdownPlacementContext } from "@plane/blocks/select";
 import { setToast } from "@plane/blocks/toast";
 // components
@@ -115,6 +115,17 @@ const defaultValues: TFormValues = {
   content_variety: "everything",
 };
 
+const initiateDownload = (blob: Blob, filename: string) => {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 1000);
+};
+
 export function ExportPageModal(props: Props) {
   const { editorRef, isOpen, onClose, pageTitle } = props;
   const { t } = useTranslation();
@@ -146,17 +157,6 @@ export function ExportPageModal(props: Props) {
     setTimeout(() => {
       reset();
     }, 300);
-  };
-
-  const initiateDownload = (blob: Blob, filename: string) => {
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    link.click();
-    setTimeout(() => {
-      URL.revokeObjectURL(url);
-    }, 1000);
   };
 
   // handle export as a PDF
@@ -258,7 +258,7 @@ export function ExportPageModal(props: Props) {
                   render={({ field: { onChange, value } }) => (
                     <ExportOptionSelect
                       label={t("ui.content.export.include_content")}
-                      options={CONTENT_VARIETY.map((option) => ({ ...option, label: t(option.label) }))}
+                      options={CONTENT_VARIETY.map((option) => Object.assign({}, option, { label: t(option.label) }))}
                       value={value}
                       onChange={(val) => onChange(val as TContentVariety)}
                     />

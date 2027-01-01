@@ -24,6 +24,7 @@ type TPageInfo = { hasMoreBefore: boolean; hasMoreAfter: boolean };
 export interface IChatStore {
   conversations: TChatConversation[];
   notifications: TChatNotification[];
+  arrivedNotification: TChatNotification | undefined;
   messages: Record<string, TChatMessage[]>;
   pages: Record<string, TPageInfo>;
   isLoaded: boolean;
@@ -56,6 +57,8 @@ export interface IChatStore {
 export class ChatStore implements IChatStore {
   conversations: TChatConversation[] = [];
   notifications: TChatNotification[] = [];
+  /** The one the socket brought last; fetched ones are not news. */
+  arrivedNotification: TChatNotification | undefined = undefined;
   messages: Record<string, TChatMessage[]> = {};
   pages: Record<string, TPageInfo> = {};
   isLoaded = false;
@@ -67,6 +70,7 @@ export class ChatStore implements IChatStore {
     makeObservable(this, {
       conversations: observable,
       notifications: observable,
+      arrivedNotification: observable.ref,
       messages: observable,
       pages: observable,
       isLoaded: observable,
@@ -109,6 +113,7 @@ export class ChatStore implements IChatStore {
     this.slug = slug;
     this.conversations = [];
     this.notifications = [];
+    this.arrivedNotification = undefined;
     this.messages = {};
     this.pages = {};
     this.isLoaded = false;
@@ -273,6 +278,7 @@ export class ChatStore implements IChatStore {
 
     if (event.type === "notification.created") {
       this.notifications = [event.data, ...this.notifications.filter((row) => row.id !== event.data.id)];
+      this.arrivedNotification = event.data;
       return;
     }
     if (event.type === "conversation.updated") {

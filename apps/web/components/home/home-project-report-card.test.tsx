@@ -130,6 +130,17 @@ describe("HomeProjectReportCard", () => {
     expect(screen.getAllByTestId("pie-chart")).toHaveLength(2);
   });
 
+  it.each(["card", "embedded"] as const)(
+    "shows the work item charts ahead of the module charts (%s)",
+    async (variant) => {
+      renderCard(variant);
+
+      const items = await screen.findByText("home.project_report.chart.work_item_status_title");
+      const modules = screen.getByText("home.project_report.chart.status_title");
+      expect(items.compareDocumentPosition(modules) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  );
+
   it("charts the work items on the project page too", async () => {
     renderCard("embedded");
 

@@ -10,7 +10,6 @@ import { useParams } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 import { Button } from "@makeplane/propel/components/button";
 import {
-  Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
@@ -19,6 +18,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { InputField } from "@makeplane/propel/components/input-field";
 import type { IProject } from "@plane/types";
 

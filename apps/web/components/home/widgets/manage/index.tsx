@@ -9,7 +9,6 @@ import { observer } from "mobx-react";
 // plane ui
 import { useTranslation } from "@plane/i18n";
 import {
-  Dialog,
   DialogBody,
   DialogContent,
   DialogHeader,
@@ -17,6 +16,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { Dialog } from "@/components/common/dialog";
 import { WidgetList } from "./widget-list";
 
 export type TProps = {
