@@ -3,8 +3,6 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.db.models import (
     Case,
@@ -16,7 +14,6 @@ from django.db.models import (
     OuterRef,
     Prefetch,
     Q,
-    UUIDField,
     Value,
     When,
     Subquery,
@@ -35,6 +32,7 @@ from plane.utils.analytics_plot import burndown_plot
 
 # Module imports
 from .. import BaseAPIView
+from .base import _attach_assignee_ids
 from plane.billing.services.entitlements import CYCLES_FLAG_CODE
 
 
@@ -225,16 +223,6 @@ class CycleArchiveUnarchiveEndpoint(BaseAPIView):
                 )
             )
             .annotate(
-                assignee_ids=Coalesce(
-                    ArrayAgg(
-                        "issue_cycle__issue__assignees__id",
-                        distinct=True,
-                        filter=~Q(issue_cycle__issue__assignees__id__isnull=True),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                )
-            )
-            .annotate(
                 backlog_estimate_points=Coalesce(
                     Subquery(backlog_estimate_point),
                     Value(0, output_field=FloatField()),
@@ -299,12 +287,12 @@ class CycleArchiveUnarchiveEndpoint(BaseAPIView):
                     "started_issues",
                     "unstarted_issues",
                     "backlog_issues",
-                    "assignee_ids",
                     "status",
                     "archived_at",
                 )
             ).order_by("-is_favorite", "-created_at")
-            return Response(queryset, status=status.HTTP_200_OK)
+            data = _attach_assignee_ids(list(queryset))
+            return Response(data, status=status.HTTP_200_OK)
         else:
             queryset = self.get_queryset().filter(archived_at__isnull=False).filter(pk=pk)
             data = (
@@ -349,13 +337,15 @@ class CycleArchiveUnarchiveEndpoint(BaseAPIView):
                     "started_issues",
                     "unstarted_issues",
                     "backlog_issues",
-                    "assignee_ids",
                     "status",
                     "created_by",
                     "archived_at",
                 )
                 .first()
             )
+            if data is None:
+                return Response({"error": "Cycle not found"}, status=status.HTTP_404_NOT_FOUND)
+            data = _attach_assignee_ids(data)
             queryset = queryset.first()
 
             estimate_type = Project.objects.filter(

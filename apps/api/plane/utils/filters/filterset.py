@@ -8,7 +8,15 @@ from django.db import models
 from django.db.models import Q
 from django_filters import FilterSet, filters
 
-from plane.db.models import Issue
+from plane.db.models import (
+    CycleIssue,
+    Issue,
+    IssueAssignee,
+    IssueLabel,
+    IssueMention,
+    IssueSubscriber,
+    ModuleIssue,
+)
 
 
 class UUIDInFilter(filters.BaseInFilter, filters.UUIDFilter):
@@ -212,86 +220,85 @@ class IssueFilterSet(BaseFilterSet):
 
     # Filter methods with soft delete exclusion for relations
 
+    # Relation filters use subqueries instead of joins: a join to issue_assignees
+    # (millions of rows) makes PostgreSQL duplicate rows and forces a DISTINCT over
+    # every issue column before LIMIT can apply.
     def filter_assignee_id(self, queryset, name, value):
         """Filter by assignee ID, excluding soft deleted users"""
         return Q(
-            issue_assignee__assignee_id=value,
-            issue_assignee__deleted_at__isnull=True,
+            pk__in=IssueAssignee.objects.filter(
+                assignee_id=value, deleted_at__isnull=True
+            ).values("issue_id")
         )
 
     def filter_assignee_id_in(self, queryset, name, value):
         """Filter by assignee IDs (in), excluding soft deleted users"""
         return Q(
-            issue_assignee__assignee_id__in=value,
-            issue_assignee__deleted_at__isnull=True,
+            pk__in=IssueAssignee.objects.filter(
+                assignee_id__in=value, deleted_at__isnull=True
+            ).values("issue_id")
         )
 
     def filter_cycle_id(self, queryset, name, value):
         """Filter by cycle ID, excluding soft deleted cycles"""
         return Q(
-            issue_cycle__cycle_id=value,
-            issue_cycle__deleted_at__isnull=True,
+            pk__in=CycleIssue.objects.filter(cycle_id=value, deleted_at__isnull=True).values("issue_id")
         )
 
     def filter_cycle_id_in(self, queryset, name, value):
         """Filter by cycle IDs (in), excluding soft deleted cycles"""
         return Q(
-            issue_cycle__cycle_id__in=value,
-            issue_cycle__deleted_at__isnull=True,
+            pk__in=CycleIssue.objects.filter(cycle_id__in=value, deleted_at__isnull=True).values("issue_id")
         )
 
     def filter_module_id(self, queryset, name, value):
         """Filter by module ID, excluding soft deleted modules"""
         return Q(
-            issue_module__module_id=value,
-            issue_module__deleted_at__isnull=True,
+            pk__in=ModuleIssue.objects.filter(module_id=value, deleted_at__isnull=True).values("issue_id")
         )
 
     def filter_module_id_in(self, queryset, name, value):
         """Filter by module IDs (in), excluding soft deleted modules"""
         return Q(
-            issue_module__module_id__in=value,
-            issue_module__deleted_at__isnull=True,
+            pk__in=ModuleIssue.objects.filter(module_id__in=value, deleted_at__isnull=True).values("issue_id")
         )
 
     def filter_mention_id(self, queryset, name, value):
         """Filter by mention ID, excluding soft deleted users"""
         return Q(
-            issue_mention__mention_id=value,
-            issue_mention__deleted_at__isnull=True,
+            pk__in=IssueMention.objects.filter(mention_id=value, deleted_at__isnull=True).values("issue_id")
         )
 
     def filter_mention_id_in(self, queryset, name, value):
         """Filter by mention IDs (in), excluding soft deleted users"""
         return Q(
-            issue_mention__mention_id__in=value,
-            issue_mention__deleted_at__isnull=True,
+            pk__in=IssueMention.objects.filter(mention_id__in=value, deleted_at__isnull=True).values("issue_id")
         )
 
     def filter_label_id(self, queryset, name, value):
         """Filter by label ID, excluding soft deleted labels"""
         return Q(
-            label_issue__label_id=value,
-            label_issue__deleted_at__isnull=True,
+            pk__in=IssueLabel.objects.filter(label_id=value, deleted_at__isnull=True).values("issue_id")
         )
 
     def filter_label_id_in(self, queryset, name, value):
         """Filter by label IDs (in), excluding soft deleted labels"""
         return Q(
-            label_issue__label_id__in=value,
-            label_issue__deleted_at__isnull=True,
+            pk__in=IssueLabel.objects.filter(label_id__in=value, deleted_at__isnull=True).values("issue_id")
         )
 
     def filter_subscriber_id(self, queryset, name, value):
         """Filter by subscriber ID, excluding soft deleted users"""
         return Q(
-            issue_subscribers__subscriber_id=value,
-            issue_subscribers__deleted_at__isnull=True,
+            pk__in=IssueSubscriber.objects.filter(
+                subscriber_id=value, deleted_at__isnull=True
+            ).values("issue_id")
         )
 
     def filter_subscriber_id_in(self, queryset, name, value):
         """Filter by subscriber IDs (in), excluding soft deleted users"""
         return Q(
-            issue_subscribers__subscriber_id__in=value,
-            issue_subscribers__deleted_at__isnull=True,
+            pk__in=IssueSubscriber.objects.filter(
+                subscriber_id__in=value, deleted_at__isnull=True
+            ).values("issue_id")
         )

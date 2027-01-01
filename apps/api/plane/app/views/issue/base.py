@@ -70,6 +70,7 @@ from plane.utils.grouper import (
 )
 from plane.utils.host import base_host
 from plane.utils.serializers import writable_data
+from plane.utils.relation_ids import attach_issue_ids
 from plane.utils.issue_filters import issue_filters
 from plane.utils.issue_name_lock import get_issue_name_edit_error
 from plane.utils.order_queryset import order_issue_queryset
@@ -219,6 +220,12 @@ class IssueViewSet(BaseViewSet):
     filter_backends = (ComplexFilterBackend,)
     filterset_class = IssueFilterSet
 
+    # Query params whose filter still joins a relation that can duplicate rows.
+    # Relation filters use subqueries, so DISTINCT is only needed for these: without
+    # it PostgreSQL sorts and evaluates every annotation for the whole project
+    # before applying the page limit.
+    RELATION_FILTER_KEYS = frozenset({"intake_status", "inbox_status"})
+
     def get_serializer_class(self):
         return IssueCreateSerializer if self.action in ["create", "update", "partial_update"] else IssueSerializer
 
@@ -226,7 +233,10 @@ class IssueViewSet(BaseViewSet):
         issues = Issue.issue_objects.filter(
             project_id=self.kwargs.get("project_id"),
             workspace__slug=self.kwargs.get("slug"),
-        ).distinct()
+        )
+        params = getattr(getattr(self, "request", None), "query_params", None)
+        if params is not None and any(key in params for key in self.RELATION_FILTER_KEYS):
+            issues = issues.distinct()
 
         return issues
 
@@ -536,41 +546,6 @@ class IssueViewSet(BaseViewSet):
                     .values("count")
                 )
             )
-            .annotate(
-                label_ids=Coalesce(
-                    Subquery(
-                        IssueLabel.objects.filter(issue_id=OuterRef("pk"))
-                        .values("issue_id")
-                        .annotate(arr=ArrayAgg("label_id", distinct=True))
-                        .values("arr")
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                assignee_ids=Coalesce(
-                    Subquery(
-                        IssueAssignee.objects.filter(
-                            issue_id=OuterRef("pk"),
-                            assignee__member_project__is_active=True,
-                        )
-                        .values("issue_id")
-                        .annotate(arr=ArrayAgg("assignee_id", distinct=True))
-                        .values("arr")
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                module_ids=Coalesce(
-                    Subquery(
-                        ModuleIssue.objects.filter(
-                            issue_id=OuterRef("pk"),
-                            module__archived_at__isnull=True,
-                        )
-                        .values("issue_id")
-                        .annotate(arr=ArrayAgg("module_id", distinct=True))
-                        .values("arr")
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-            )
             .prefetch_related(
                 Prefetch(
                     "issue_reactions",
@@ -599,6 +574,8 @@ class IssueViewSet(BaseViewSet):
                 {"error": "The required object does not exist."},
                 status=status.HTTP_404_NOT_FOUND,
             )
+
+        attach_issue_ids([issue])
 
         """
         if the role is guest and guest_view_all_features is false and owned by is not
@@ -640,47 +617,12 @@ class IssueViewSet(BaseViewSet):
         skip_activity = request.data.pop("skip_activity", False)
         is_description_update = request.data.get("description_html") is not None
 
-        issue = (
-            queryset.annotate(
-                label_ids=Coalesce(
-                    ArrayAgg(
-                        "labels__id",
-                        distinct=True,
-                        filter=Q(~Q(labels__id__isnull=True) & Q(label_issue__deleted_at__isnull=True)),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                assignee_ids=Coalesce(
-                    ArrayAgg(
-                        "assignees__id",
-                        distinct=True,
-                        filter=Q(
-                            ~Q(assignees__id__isnull=True)
-                            & Q(assignees__member_project__is_active=True)
-                            & Q(issue_assignee__deleted_at__isnull=True)
-                        ),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                module_ids=Coalesce(
-                    ArrayAgg(
-                        "issue_module__module_id",
-                        distinct=True,
-                        filter=Q(
-                            ~Q(issue_module__module_id__isnull=True)
-                            & Q(issue_module__module__archived_at__isnull=True)
-                            & Q(issue_module__deleted_at__isnull=True)
-                        ),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-            )
-            .filter(pk=pk)
-            .first()
-        )
+        issue = queryset.filter(pk=pk).first()
 
         if not issue:
             return Response({"error": "Issue not found"}, status=status.HTTP_404_NOT_FOUND)
+
+        attach_issue_ids([issue])
 
         # Only admins may rename an existing work item. Every other field, and
         # creating a work item with a title, stays open to members.
@@ -1051,7 +993,7 @@ class IssueDetailEndpoint(BaseAPIView):
             .prefetch_related(
                 Prefetch(
                     "issue_assignee",
-                    queryset=IssueAssignee.objects.all(),
+                    queryset=IssueAssignee.objects.order_by().only("id", "issue", "assignee", "deleted_at"),
                 )
             )
             .prefetch_related(
@@ -1302,40 +1244,6 @@ class IssueDetailIdentifierEndpoint(BaseAPIView):
                 .values("count")
             )
             .filter(sequence_id=issue_identifier)
-            .annotate(
-                label_ids=Coalesce(
-                    ArrayAgg(
-                        "labels__id",
-                        distinct=True,
-                        filter=Q(~Q(labels__id__isnull=True) & Q(label_issue__deleted_at__isnull=True)),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                assignee_ids=Coalesce(
-                    ArrayAgg(
-                        "assignees__id",
-                        distinct=True,
-                        filter=Q(
-                            ~Q(assignees__id__isnull=True)
-                            & Q(assignees__member_project__is_active=True)
-                            & Q(issue_assignee__deleted_at__isnull=True)
-                        ),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                module_ids=Coalesce(
-                    ArrayAgg(
-                        "issue_module__module_id",
-                        distinct=True,
-                        filter=Q(
-                            ~Q(issue_module__module_id__isnull=True)
-                            & Q(issue_module__module__archived_at__isnull=True)
-                            & Q(issue_module__deleted_at__isnull=True)
-                        ),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-            )
             .prefetch_related(
                 Prefetch(
                     "issue_reactions",
@@ -1376,6 +1284,8 @@ class IssueDetailIdentifierEndpoint(BaseAPIView):
                 {"error": "The required object does not exist."},
                 status=status.HTTP_404_NOT_FOUND,
             )
+
+        attach_issue_ids([issue])
 
         """
         if the role is guest and guest_view_all_features is false and owned by is not

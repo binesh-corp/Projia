@@ -187,22 +187,27 @@ class GlobalSearchEndpoint(BaseAPIView):
                 projects__project_projectmember__deleted_at__isnull=True,
                 projects__archived_at__isnull=True,
                 workspace__slug=slug,
-            )
-            .annotate(
+            ).annotate(
                 project_ids=Coalesce(
-                    ArrayAgg("projects__id", distinct=True, filter=~Q(projects__id=True)),
+                    Subquery(
+                        ProjectPage.objects.filter(page_id=OuterRef("pk"))
+                        .order_by()
+                        .values("page_id")
+                        .annotate(arr=ArrayAgg("project_id", distinct=True))
+                        .values("arr")
+                    ),
                     Value([], output_field=ArrayField(UUIDField())),
-                )
-            )
-            .annotate(
+                ),
                 project_identifiers=Coalesce(
-                    ArrayAgg(
-                        "projects__identifier",
-                        distinct=True,
-                        filter=~Q(projects__id=True),
+                    Subquery(
+                        ProjectPage.objects.filter(page_id=OuterRef("pk"))
+                        .order_by()
+                        .values("page_id")
+                        .annotate(arr=ArrayAgg("project__identifier", distinct=True))
+                        .values("arr")
                     ),
                     Value([], output_field=ArrayField(CharField())),
-                )
+                ),
             )
         )
 

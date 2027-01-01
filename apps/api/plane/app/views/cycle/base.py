@@ -9,7 +9,6 @@ import pytz
 
 # Django imports
 from django.contrib.postgres.aggregates import ArrayAgg
-from django.contrib.postgres.fields import ArrayField
 from django.db.models import (
     Case,
     CharField,
@@ -20,14 +19,13 @@ from django.db.models import (
     OuterRef,
     Prefetch,
     Q,
-    UUIDField,
     Value,
     When,
     Sum,
     FloatField,
 )
 from django.db import models
-from django.db.models.functions import Coalesce, Cast, Concat
+from django.db.models.functions import Cast, Concat
 from django.utils import timezone
 from django.core.serializers.json import DjangoJSONEncoder
 
@@ -48,6 +46,7 @@ from plane.db.models import (
     UserFavorite,
     CycleUserProperties,
     Issue,
+    IssueAssignee,
     Label,
     User,
     Project,
@@ -63,6 +62,32 @@ from plane.utils.timezone_converter import convert_to_utc, user_timezone_convert
 from plane.utils.access_policy import Capability
 from plane.utils.project_roles import require_delete_rights
 from plane.billing.services.entitlements import CYCLES_FLAG_CODE
+
+
+def _attach_assignee_ids(data):
+    """Add assignee_ids to cycle dict(s) with one grouped query."""
+    is_single = isinstance(data, dict)
+    rows = [data] if is_single else list(data)
+
+    cycle_ids = [row["id"] for row in rows if row and row.get("id")]
+    assignees = {}
+    if cycle_ids:
+        assignees = dict(
+            IssueAssignee.objects.filter(
+                issue__issue_cycle__cycle_id__in=cycle_ids,
+                deleted_at__isnull=True,
+            )
+            .order_by()
+            .values("issue__issue_cycle__cycle_id")
+            .annotate(arr=ArrayAgg("assignee_id", distinct=True))
+            .values_list("issue__issue_cycle__cycle_id", "arr")
+        )
+
+    for row in rows:
+        if row:
+            row["assignee_ids"] = assignees.get(row["id"], [])
+
+    return rows[0] if is_single else rows
 
 
 class CycleViewSet(BaseViewSet):
@@ -171,17 +196,6 @@ class CycleViewSet(BaseViewSet):
                     output_field=CharField(),
                 )
             )
-            .annotate(
-                assignee_ids=Coalesce(
-                    ArrayAgg(
-                        "issue_cycle__issue__assignees__id",
-                        distinct=True,
-                        filter=~Q(issue_cycle__issue__assignees__id__isnull=True)
-                        & (Q(issue_cycle__issue__issue_assignee__deleted_at__isnull=True)),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                )
-            )
             .order_by("-is_favorite", "name")
             .distinct()
         )
@@ -231,13 +245,13 @@ class CycleViewSet(BaseViewSet):
                 "total_issues",
                 "completed_issues",
                 "cancelled_issues",
-                "assignee_ids",
                 "status",
                 "version",
                 "created_by",
             )
             datetime_fields = ["start_date", "end_date"]
             data = user_timezone_converter(data, datetime_fields, project_timezone)
+            data = _attach_assignee_ids(data)
 
             if data:
                 return Response(data, status=status.HTTP_200_OK)
@@ -264,13 +278,13 @@ class CycleViewSet(BaseViewSet):
             "total_issues",
             "cancelled_issues",
             "completed_issues",
-            "assignee_ids",
             "status",
             "version",
             "created_by",
         )
         datetime_fields = ["start_date", "end_date"]
         data = user_timezone_converter(data, datetime_fields, project_timezone)
+        data = _attach_assignee_ids(data)
         return Response(data, status=status.HTTP_200_OK)
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
@@ -306,7 +320,6 @@ class CycleViewSet(BaseViewSet):
                         "is_favorite",
                         "total_issues",
                         "completed_issues",
-                        "assignee_ids",
                         "status",
                         "created_by",
                     )
@@ -319,6 +332,7 @@ class CycleViewSet(BaseViewSet):
 
                 datetime_fields = ["start_date", "end_date"]
                 cycle = user_timezone_converter(cycle, datetime_fields, project_timezone)
+                cycle = _attach_assignee_ids(cycle)
 
                 # Send the model activity
                 model_activity.delay(
@@ -387,7 +401,6 @@ class CycleViewSet(BaseViewSet):
                 "is_favorite",
                 "total_issues",
                 "completed_issues",
-                "assignee_ids",
                 "status",
                 "created_by",
             ).first()
@@ -398,6 +411,7 @@ class CycleViewSet(BaseViewSet):
 
             datetime_fields = ["start_date", "end_date"]
             cycle = user_timezone_converter(cycle, datetime_fields, project_timezone)
+            cycle = _attach_assignee_ids(cycle)
 
             # Send the model activity
             model_activity.delay(
@@ -454,7 +468,6 @@ class CycleViewSet(BaseViewSet):
                 "is_favorite",
                 "total_issues",
                 "completed_issues",
-                "assignee_ids",
                 "status",
                 "created_by",
             )
@@ -470,6 +483,7 @@ class CycleViewSet(BaseViewSet):
         project_timezone = project.timezone
         datetime_fields = ["start_date", "end_date"]
         data = user_timezone_converter(data, datetime_fields, project_timezone)
+        data = _attach_assignee_ids(data)
 
         recent_visited_task.delay(
             slug=slug,

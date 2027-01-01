@@ -221,14 +221,14 @@ class TestPublicAPIDefaultPageSize:
         with pytest.raises(ParseError):
             BaseAPIView().paginate(request=request, queryset=None, paginator_cls=_StubGroupedPaginator)
 
-    def test_shared_paginator_and_web_app_api_keep_1000_default(self):
+    def test_shared_paginator_and_web_app_api_use_default_100(self):
         from plane.api.views.base import BaseAPIView as PublicBaseAPIView
         from plane.app.views.base import BaseAPIView as WebBaseAPIView, BaseViewSet as WebBaseViewSet
 
-        assert BasePaginator.default_per_page == 1000
-        assert WebBaseAPIView.default_per_page == 1000
-        assert WebBaseViewSet.default_per_page == 1000
-        assert self._limit_for(BasePaginator(), request=_make_request()) == 1000
+        assert BasePaginator.default_per_page == 100
+        assert WebBaseAPIView.default_per_page == 100
+        assert WebBaseViewSet.default_per_page == 100
+        assert self._limit_for(BasePaginator(), request=_make_request()) == 100
         assert PublicBaseAPIView.default_per_page == 100
 
 

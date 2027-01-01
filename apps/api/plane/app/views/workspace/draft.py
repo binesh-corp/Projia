@@ -9,10 +9,7 @@ import json
 from django.utils import timezone
 from django.core import serializers
 from django.core.serializers.json import DjangoJSONEncoder
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.contrib.postgres.fields import ArrayField
-from django.db.models import Q, UUIDField, Value, Subquery, OuterRef
-from django.db.models.functions import Coalesce
+from django.db.models import Subquery, OuterRef
 from django.utils.decorators import method_decorator
 from django.views.decorators.gzip import gzip_page
 
@@ -29,7 +26,6 @@ from plane.app.serializers import (
     DraftIssueDetailSerializer,
 )
 from plane.db.models import (
-    Issue,
     DraftIssue,
     CycleIssue,
     ModuleIssue,
@@ -44,6 +40,7 @@ from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.issue_filters import issue_filters
 from plane.utils.host import base_host
 from plane.utils.state_rollup import propagate_for_changed_modules
+from plane.utils.relation_ids import attach_draft_issue_ids
 
 
 def can_write_project(user, slug, project_id):
@@ -80,40 +77,6 @@ class WorkspaceDraftIssueViewSet(BaseViewSet):
                     )[:1]
                 )
             )
-            .annotate(
-                label_ids=Coalesce(
-                    ArrayAgg(
-                        "labels__id",
-                        distinct=True,
-                        filter=Q(~Q(labels__id__isnull=True) & (Q(draft_label_issue__deleted_at__isnull=True))),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                assignee_ids=Coalesce(
-                    ArrayAgg(
-                        "assignees__id",
-                        distinct=True,
-                        filter=Q(
-                            ~Q(assignees__id__isnull=True)
-                            & Q(assignees__member_project__is_active=True)
-                            & Q(draft_issue_assignee__deleted_at__isnull=True)
-                        ),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                module_ids=Coalesce(
-                    ArrayAgg(
-                        "draft_issue_module__module_id",
-                        distinct=True,
-                        filter=Q(
-                            ~Q(draft_issue_module__module_id__isnull=True)
-                            & Q(draft_issue_module__module__archived_at__isnull=True)
-                            & Q(draft_issue_module__deleted_at__isnull=True)
-                        ),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-            )
         ).distinct()
 
     @method_decorator(gzip_page)
@@ -127,7 +90,7 @@ class WorkspaceDraftIssueViewSet(BaseViewSet):
         return self.paginate(
             request=request,
             queryset=(issues),
-            on_results=lambda issues: DraftIssueSerializer(issues, many=True).data,
+            on_results=lambda issues: DraftIssueSerializer(attach_draft_issue_ids(issues), many=True).data,
         )
 
     @allow_permission(allowed_roles=[ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
@@ -166,9 +129,6 @@ class WorkspaceDraftIssueViewSet(BaseViewSet):
                     "project_id",
                     "parent_id",
                     "cycle_id",
-                    "module_ids",
-                    "label_ids",
-                    "assignee_ids",
                     "created_at",
                     "updated_at",
                     "created_by",
@@ -180,6 +140,7 @@ class WorkspaceDraftIssueViewSet(BaseViewSet):
                 )
                 .first()
             )
+            attach_draft_issue_ids([issue])
 
             return Response(issue, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -233,6 +194,7 @@ class WorkspaceDraftIssueViewSet(BaseViewSet):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
+        attach_draft_issue_ids([issue])
         serializer = DraftIssueDetailSerializer(issue)
         return Response(serializer.data, status=status.HTTP_200_OK)
 

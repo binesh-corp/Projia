@@ -7,18 +7,14 @@ import json
 
 # Django Imports
 from django.contrib.postgres.aggregates import ArrayAgg
-from django.contrib.postgres.fields import ArrayField
 from django.db.models import (
     Count,
     Exists,
     F,
     Func,
-    IntegerField,
     OuterRef,
     Prefetch,
     Q,
-    Subquery,
-    UUIDField,
     Value,
     Sum,
     FloatField,
@@ -26,7 +22,7 @@ from django.db.models import (
     When,
 )
 from django.db import models
-from django.db.models.functions import Coalesce, Cast, Concat
+from django.db.models.functions import Cast, Concat
 from django.core.serializers.json import DjangoJSONEncoder
 from django.utils import timezone
 
@@ -57,6 +53,7 @@ from plane.db.models import (
     UserFavorite,
     ModuleIssue,
     ModuleLink,
+    ModuleMember,
     ModuleUserProperties,
     Project,
     UserRecentVisit,
@@ -83,6 +80,142 @@ from plane.utils.state_rollup import propagate_for_changed_modules
 from plane.billing.services.entitlements import MODULES_FLAG_CODE
 
 
+def _attach_member_ids(data):
+    """Add member_ids to module dict(s) or instances with one grouped query."""
+    is_single = not isinstance(data, (list, tuple))
+    rows = [data] if is_single else list(data)
+
+    module_ids = []
+    for row in rows:
+        if row is None:
+            continue
+        module_ids.append(row["id"] if isinstance(row, dict) else row.id)
+
+    members = {}
+    if module_ids:
+        members = dict(
+            ModuleMember.objects.filter(module_id__in=module_ids, deleted_at__isnull=True)
+            .order_by()
+            .values("module_id")
+            .annotate(arr=ArrayAgg("member_id", distinct=True))
+            .values_list("module_id", "arr")
+        )
+
+    for row in rows:
+        if row is None:
+            continue
+        row_id = row["id"] if isinstance(row, dict) else row.id
+        ids = members.get(row_id, [])
+        if isinstance(row, dict):
+            row["member_ids"] = ids
+        else:
+            row.member_ids = ids
+
+    return rows[0] if is_single else rows
+
+
+MODULE_COUNT_FIELDS = (
+    "total_issues",
+    "backlog_issues",
+    "unstarted_issues",
+    "started_issues",
+    "completed_issues",
+    "cancelled_issues",
+)
+
+MODULE_ESTIMATE_FIELDS = (
+    "total_estimate_points",
+    "backlog_estimate_points",
+    "unstarted_estimate_points",
+    "started_estimate_points",
+    "completed_estimate_points",
+    "cancelled_estimate_points",
+)
+
+
+def _attach_module_stats(data):
+    """Add module issue counts and estimate sums with two grouped queries."""
+    is_single = not isinstance(data, (list, tuple))
+    rows = [data] if is_single else list(data)
+
+    module_ids = []
+    for row in rows:
+        if row is None:
+            continue
+        module_ids.append(row["id"] if isinstance(row, dict) else row.id)
+
+    stats = {}
+    if module_ids:
+        base = Issue.issue_objects.filter(
+            issue_module__module_id__in=module_ids,
+            issue_module__deleted_at__isnull=True,
+        ).order_by()
+
+        count_rows = (
+            base.values("issue_module__module_id")
+            .annotate(
+                total_issues=Count("id", distinct=True),
+                backlog_issues=Count("id", filter=Q(state__group="backlog"), distinct=True),
+                unstarted_issues=Count("id", filter=Q(state__group="unstarted"), distinct=True),
+                started_issues=Count("id", filter=Q(state__group="started"), distinct=True),
+                completed_issues=Count("id", filter=Q(state__group="completed"), distinct=True),
+                cancelled_issues=Count("id", filter=Q(state__group="cancelled"), distinct=True),
+            )
+        )
+        for row in count_rows:
+            stats.setdefault(row["issue_module__module_id"], {}).update(row)
+
+        estimate_rows = (
+            base.filter(estimate_point__estimate__type="points")
+            .values("issue_module__module_id")
+            .annotate(
+                total_estimate_points=Sum(Cast("estimate_point__value", FloatField())),
+                backlog_estimate_points=Sum(
+                    Cast("estimate_point__value", FloatField()),
+                    filter=Q(state__group="backlog"),
+                ),
+                unstarted_estimate_points=Sum(
+                    Cast("estimate_point__value", FloatField()),
+                    filter=Q(state__group="unstarted"),
+                ),
+                started_estimate_points=Sum(
+                    Cast("estimate_point__value", FloatField()),
+                    filter=Q(state__group="started"),
+                ),
+                completed_estimate_points=Sum(
+                    Cast("estimate_point__value", FloatField()),
+                    filter=Q(state__group="completed"),
+                ),
+                cancelled_estimate_points=Sum(
+                    Cast("estimate_point__value", FloatField()),
+                    filter=Q(state__group="cancelled"),
+                ),
+            )
+        )
+        for row in estimate_rows:
+            stats.setdefault(row["issue_module__module_id"], {}).update(row)
+
+    for row in rows:
+        if row is None:
+            continue
+        row_id = row["id"] if isinstance(row, dict) else row.id
+        row_stats = stats.get(row_id, {})
+        for field in MODULE_COUNT_FIELDS:
+            value = row_stats.get(field, 0) or 0
+            if isinstance(row, dict):
+                row[field] = value
+            else:
+                setattr(row, field, value)
+        for field in MODULE_ESTIMATE_FIELDS:
+            value = row_stats.get(field, 0.0) or 0.0
+            if isinstance(row, dict):
+                row[field] = value
+            else:
+                setattr(row, field, value)
+
+    return rows[0] if is_single else rows
+
+
 class ModuleViewSet(BaseViewSet):
     feature_flag = MODULES_FLAG_CODE
 
@@ -100,131 +233,6 @@ class ModuleViewSet(BaseViewSet):
             project_id=self.kwargs.get("project_id"),
             workspace__slug=self.kwargs.get("slug"),
         )
-        cancelled_issues = (
-            Issue.issue_objects.filter(
-                state__group="cancelled",
-                issue_module__module_id=OuterRef("pk"),
-                issue_module__deleted_at__isnull=True,
-            )
-            .values("issue_module__module_id")
-            .annotate(cnt=Count("pk"))
-            .values("cnt")
-        )
-        completed_issues = (
-            Issue.issue_objects.filter(
-                state__group="completed",
-                issue_module__module_id=OuterRef("pk"),
-                issue_module__deleted_at__isnull=True,
-            )
-            .values("issue_module__module_id")
-            .annotate(cnt=Count("pk"))
-            .values("cnt")
-        )
-        started_issues = (
-            Issue.issue_objects.filter(
-                state__group="started",
-                issue_module__module_id=OuterRef("pk"),
-                issue_module__deleted_at__isnull=True,
-            )
-            .values("issue_module__module_id")
-            .annotate(cnt=Count("pk"))
-            .values("cnt")
-        )
-        unstarted_issues = (
-            Issue.issue_objects.filter(
-                state__group="unstarted",
-                issue_module__module_id=OuterRef("pk"),
-                issue_module__deleted_at__isnull=True,
-            )
-            .values("issue_module__module_id")
-            .annotate(cnt=Count("pk"))
-            .values("cnt")
-        )
-        backlog_issues = (
-            Issue.issue_objects.filter(
-                state__group="backlog",
-                issue_module__module_id=OuterRef("pk"),
-                issue_module__deleted_at__isnull=True,
-            )
-            .values("issue_module__module_id")
-            .annotate(cnt=Count("pk"))
-            .values("cnt")
-        )
-        total_issues = (
-            Issue.issue_objects.filter(
-                issue_module__module_id=OuterRef("pk"),
-                issue_module__deleted_at__isnull=True,
-            )
-            .values("issue_module__module_id")
-            .annotate(cnt=Count("pk"))
-            .values("cnt")
-        )
-        completed_estimate_point = (
-            Issue.issue_objects.filter(
-                estimate_point__estimate__type="points",
-                state__group="completed",
-                issue_module__module_id=OuterRef("pk"),
-                issue_module__deleted_at__isnull=True,
-            )
-            .values("issue_module__module_id")
-            .annotate(completed_estimate_points=Sum(Cast("estimate_point__value", FloatField())))
-            .values("completed_estimate_points")[:1]
-        )
-
-        total_estimate_point = (
-            Issue.issue_objects.filter(
-                estimate_point__estimate__type="points",
-                issue_module__module_id=OuterRef("pk"),
-                issue_module__deleted_at__isnull=True,
-            )
-            .values("issue_module__module_id")
-            .annotate(total_estimate_points=Sum(Cast("estimate_point__value", FloatField())))
-            .values("total_estimate_points")[:1]
-        )
-        backlog_estimate_point = (
-            Issue.issue_objects.filter(
-                estimate_point__estimate__type="points",
-                state__group="backlog",
-                issue_module__module_id=OuterRef("pk"),
-                issue_module__deleted_at__isnull=True,
-            )
-            .values("issue_module__module_id")
-            .annotate(backlog_estimate_point=Sum(Cast("estimate_point__value", FloatField())))
-            .values("backlog_estimate_point")[:1]
-        )
-        unstarted_estimate_point = (
-            Issue.issue_objects.filter(
-                estimate_point__estimate__type="points",
-                state__group="unstarted",
-                issue_module__module_id=OuterRef("pk"),
-                issue_module__deleted_at__isnull=True,
-            )
-            .values("issue_module__module_id")
-            .annotate(unstarted_estimate_point=Sum(Cast("estimate_point__value", FloatField())))
-            .values("unstarted_estimate_point")[:1]
-        )
-        started_estimate_point = (
-            Issue.issue_objects.filter(
-                estimate_point__estimate__type="points",
-                state__group="started",
-                issue_module__module_id=OuterRef("pk"),
-                issue_module__deleted_at__isnull=True,
-            )
-            .values("issue_module__module_id")
-            .annotate(started_estimate_point=Sum(Cast("estimate_point__value", FloatField())))
-            .values("started_estimate_point")[:1]
-        )
-        cancelled_estimate_point = (
-            Issue.issue_objects.filter(
-                estimate_point__estimate__type="points",
-                state__group="cancelled",
-                issue_module__module_id=OuterRef("pk"),
-                issue_module__deleted_at__isnull=True,
-            )
-            .values("issue_module__module_id")
-            .annotate(cancelled_estimate_point=Sum(Cast("estimate_point__value", FloatField())))
-            .values("cancelled_estimate_point")[:1]
-        )
         return (
             super()
             .get_queryset()
@@ -236,73 +244,6 @@ class ModuleViewSet(BaseViewSet):
                 Prefetch(
                     "link_module",
                     queryset=ModuleLink.objects.select_related("module", "created_by"),
-                )
-            )
-            .annotate(
-                completed_issues=Coalesce(
-                    Subquery(completed_issues[:1]),
-                    Value(0, output_field=IntegerField()),
-                )
-            )
-            .annotate(
-                cancelled_issues=Coalesce(
-                    Subquery(cancelled_issues[:1]),
-                    Value(0, output_field=IntegerField()),
-                )
-            )
-            .annotate(started_issues=Coalesce(Subquery(started_issues[:1]), Value(0, output_field=IntegerField())))
-            .annotate(
-                unstarted_issues=Coalesce(
-                    Subquery(unstarted_issues[:1]),
-                    Value(0, output_field=IntegerField()),
-                )
-            )
-            .annotate(backlog_issues=Coalesce(Subquery(backlog_issues[:1]), Value(0, output_field=IntegerField())))
-            .annotate(total_issues=Coalesce(Subquery(total_issues[:1]), Value(0, output_field=IntegerField())))
-            .annotate(
-                backlog_estimate_points=Coalesce(
-                    Subquery(backlog_estimate_point),
-                    Value(0, output_field=FloatField()),
-                )
-            )
-            .annotate(
-                unstarted_estimate_points=Coalesce(
-                    Subquery(unstarted_estimate_point),
-                    Value(0, output_field=FloatField()),
-                )
-            )
-            .annotate(
-                started_estimate_points=Coalesce(
-                    Subquery(started_estimate_point),
-                    Value(0, output_field=FloatField()),
-                )
-            )
-            .annotate(
-                cancelled_estimate_points=Coalesce(
-                    Subquery(cancelled_estimate_point),
-                    Value(0, output_field=FloatField()),
-                )
-            )
-            .annotate(
-                completed_estimate_points=Coalesce(
-                    Subquery(completed_estimate_point),
-                    Value(0, output_field=FloatField()),
-                )
-            )
-            .annotate(
-                total_estimate_points=Coalesce(Subquery(total_estimate_point), Value(0, output_field=FloatField()))
-            )
-            .annotate(
-                member_ids=Coalesce(
-                    ArrayAgg(
-                        "members__id",
-                        distinct=True,
-                        filter=Q(
-                            members__id__isnull=False,
-                            modulemember__deleted_at__isnull=True,
-                        ),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
                 )
             )
             .order_by("-is_favorite", "-created_at")
@@ -331,7 +272,6 @@ class ModuleViewSet(BaseViewSet):
                     "target_date",
                     "status",
                     "lead_id",
-                    "member_ids",
                     "view_props",
                     "sort_order",
                     "external_source",
@@ -341,18 +281,11 @@ class ModuleViewSet(BaseViewSet):
                     "parent_id",
                     # computed fields
                     "is_favorite",
-                    "cancelled_issues",
-                    "completed_issues",
-                    "total_issues",
-                    "started_issues",
-                    "unstarted_issues",
-                    "completed_estimate_points",
-                    "total_estimate_points",
-                    "backlog_issues",
                     "created_at",
                     "updated_at",
                 )
             ).first()
+            module = _attach_module_stats(module)
             # Send the model activity
             model_activity.delay(
                 model_name="module",
@@ -365,6 +298,7 @@ class ModuleViewSet(BaseViewSet):
             )
             datetime_fields = ["created_at", "updated_at"]
             module = user_timezone_converter(module, datetime_fields, request.user.user_timezone)
+            module = _attach_member_ids(module)
             return Response(module, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -372,7 +306,8 @@ class ModuleViewSet(BaseViewSet):
     def list(self, request, slug, project_id):
         queryset = self.get_queryset().filter(archived_at__isnull=True)
         if self.fields:
-            modules = ModuleSerializer(queryset, many=True, fields=self.fields).data
+            modules = _attach_module_stats(_attach_member_ids(list(queryset)))
+            modules = ModuleSerializer(modules, many=True, fields=self.fields).data
         else:
             modules = queryset.values(  # Required fields
                 "id",
@@ -387,7 +322,6 @@ class ModuleViewSet(BaseViewSet):
                 "target_date",
                 "status",
                 "lead_id",
-                "member_ids",
                 "view_props",
                 "sort_order",
                 "external_source",
@@ -396,20 +330,13 @@ class ModuleViewSet(BaseViewSet):
                 "level",
                 "parent_id",
                 # computed fields
-                "completed_estimate_points",
-                "total_estimate_points",
-                "total_issues",
                 "is_favorite",
-                "cancelled_issues",
-                "completed_issues",
-                "started_issues",
-                "unstarted_issues",
-                "backlog_issues",
                 "created_at",
                 "updated_at",
             )
             datetime_fields = ["created_at", "updated_at"]
             modules = user_timezone_converter(modules, datetime_fields, request.user.user_timezone)
+            modules = _attach_member_ids(_attach_module_stats(modules))
         return Response(modules, status=status.HTTP_200_OK)
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
@@ -447,8 +374,9 @@ class ModuleViewSet(BaseViewSet):
             estimate__type="points",
         ).exists()
 
-        data = ModuleDetailSerializer(queryset.first()).data
-        modules = queryset.first()
+        modules = _attach_module_stats(queryset.first())
+        _attach_member_ids(modules)
+        data = ModuleDetailSerializer(modules).data
 
         # the charts read the same scope as the rolled-up numbers; the module's own fields stay direct
         scope_ids = None
@@ -699,6 +627,7 @@ class ModuleViewSet(BaseViewSet):
                 {"error": "Archived module cannot be updated"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        _attach_member_ids(_attach_module_stats(current_module))
         current_instance = json.dumps(ModuleSerializer(current_module).data, cls=DjangoJSONEncoder)
         serializer = ModuleWriteSerializer(current_module, data=request.data, partial=True)
 
@@ -718,7 +647,6 @@ class ModuleViewSet(BaseViewSet):
                 "target_date",
                 "status",
                 "lead_id",
-                "member_ids",
                 "view_props",
                 "sort_order",
                 "external_source",
@@ -727,18 +655,11 @@ class ModuleViewSet(BaseViewSet):
                 "level",
                 "parent_id",
                 # computed fields
-                "completed_estimate_points",
-                "total_estimate_points",
                 "is_favorite",
-                "cancelled_issues",
-                "completed_issues",
-                "started_issues",
-                "total_issues",
-                "unstarted_issues",
-                "backlog_issues",
                 "created_at",
                 "updated_at",
             ).first()
+            module = _attach_module_stats(module)
 
             # Send the model activity
             model_activity.delay(
@@ -753,6 +674,7 @@ class ModuleViewSet(BaseViewSet):
 
             datetime_fields = ["created_at", "updated_at"]
             module = user_timezone_converter(module, datetime_fields, request.user.user_timezone)
+            module = _attach_member_ids(module)
             return Response(module, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 

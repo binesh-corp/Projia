@@ -25,6 +25,9 @@ from plane.db.models import (
     Intake,
     IntakeIssue,
     Issue,
+    IssueAssignee,
+    IssueLabel,
+    ModuleIssue,
     State,
     StateGroup,
     IssueLink,
@@ -52,6 +55,7 @@ from plane.utils.timezone_converter import user_timezone_converter
 from plane.utils.global_paginator import paginate
 from plane.utils.host import base_host
 from plane.utils.serializers import writable_data
+from plane.utils.relation_ids import attach_issue_ids
 from plane.db.models.intake import SourceType
 from plane.utils.access_policy import Capability
 from plane.utils.project_roles import (
@@ -60,6 +64,28 @@ from plane.utils.project_roles import (
     require_intake_withdraw_rights,
 )
 from plane.billing.services.entitlements import INTAKE_FLAG_CODE
+
+
+def _attach_label_ids(intake_issues):
+    """Add label_ids to intake issue instances with one grouped query."""
+    rows = list(intake_issues)
+    issue_ids = [row.issue_id for row in rows if row and row.issue_id]
+
+    labels = {}
+    if issue_ids:
+        labels = dict(
+            IssueLabel.objects.filter(issue_id__in=issue_ids, deleted_at__isnull=True)
+            .order_by()
+            .values("issue_id")
+            .annotate(arr=ArrayAgg("label_id", distinct=True))
+            .values_list("issue_id", "arr")
+        )
+
+    for row in rows:
+        if row:
+            row.label_ids = labels.get(row.issue_id, [])
+
+    return rows
 
 
 class IntakeViewSet(BaseViewSet):
@@ -152,34 +178,40 @@ class IntakeIssueViewSet(BaseViewSet):
             )
             .annotate(
                 label_ids=Coalesce(
-                    ArrayAgg(
-                        "labels__id",
-                        distinct=True,
-                        filter=Q(~Q(labels__id__isnull=True) & Q(label_issue__deleted_at__isnull=True)),
+                    Subquery(
+                        IssueLabel.objects.filter(issue_id=OuterRef("id"), deleted_at__isnull=True)
+                        .order_by()
+                        .values("issue_id")
+                        .annotate(arr=ArrayAgg("label_id", distinct=True))
+                        .values("arr")
                     ),
                     Value([], output_field=ArrayField(UUIDField())),
                 ),
                 assignee_ids=Coalesce(
-                    ArrayAgg(
-                        "assignees__id",
-                        distinct=True,
-                        filter=Q(
-                            ~Q(assignees__id__isnull=True)
-                            & Q(assignees__member_project__is_active=True)
-                            & Q(issue_assignee__deleted_at__isnull=True)
-                        ),
+                    Subquery(
+                        IssueAssignee.objects.filter(
+                            issue_id=OuterRef("id"),
+                            deleted_at__isnull=True,
+                            assignee__member_project__is_active=True,
+                        )
+                        .order_by()
+                        .values("issue_id")
+                        .annotate(arr=ArrayAgg("assignee_id", distinct=True))
+                        .values("arr")
                     ),
                     Value([], output_field=ArrayField(UUIDField())),
                 ),
                 module_ids=Coalesce(
-                    ArrayAgg(
-                        "issue_module__module_id",
-                        distinct=True,
-                        filter=Q(
-                            ~Q(issue_module__module_id__isnull=True)
-                            & Q(issue_module__module__archived_at__isnull=True)
-                            & Q(issue_module__deleted_at__isnull=True)
-                        ),
+                    Subquery(
+                        ModuleIssue.objects.filter(
+                            issue_id=OuterRef("id"),
+                            deleted_at__isnull=True,
+                            module__archived_at__isnull=True,
+                        )
+                        .order_by()
+                        .values("issue_id")
+                        .annotate(arr=ArrayAgg("module_id", distinct=True))
+                        .values("arr")
                     ),
                     Value([], output_field=ArrayField(UUIDField())),
                 ),
@@ -198,16 +230,6 @@ class IntakeIssueViewSet(BaseViewSet):
             IntakeIssue.objects.filter(intake_id=intake.id, project_id=project_id, **filters)
             .select_related("issue")
             .prefetch_related("issue__labels")
-            .annotate(
-                label_ids=Coalesce(
-                    ArrayAgg(
-                        "issue__labels__id",
-                        distinct=True,
-                        filter=Q(~Q(issue__labels__id__isnull=True) & Q(issue__label_issue__deleted_at__isnull=True)),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                )
-            )
         ).order_by(
             sanitize_order_by(
                 request.GET.get("order_by", "-issue__created_at"),
@@ -234,7 +256,7 @@ class IntakeIssueViewSet(BaseViewSet):
         return self.paginate(
             request=request,
             queryset=(intake_issue),
-            on_results=lambda intake_issues: IntakeIssueSerializer(intake_issues, many=True).data,
+            on_results=lambda intake_issues: IntakeIssueSerializer(_attach_label_ids(intake_issues), many=True).data,
         )
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
@@ -311,33 +333,13 @@ class IntakeIssueViewSet(BaseViewSet):
             intake_issue = (
                 IntakeIssue.objects.select_related("issue")
                 .prefetch_related("issue__labels", "issue__assignees")
-                .annotate(
-                    label_ids=Coalesce(
-                        ArrayAgg(
-                            "issue__labels__id",
-                            distinct=True,
-                            filter=Q(
-                                ~Q(issue__labels__id__isnull=True) & Q(issue__label_issue__deleted_at__isnull=True)
-                            ),
-                        ),
-                        Value([], output_field=ArrayField(UUIDField())),
-                    ),
-                    assignee_ids=Coalesce(
-                        ArrayAgg(
-                            "issue__assignees__id",
-                            distinct=True,
-                            filter=~Q(issue__assignees__id__isnull=True)
-                            & Q(issue__assignees__member_project__is_active=True),
-                        ),
-                        Value([], output_field=ArrayField(UUIDField())),
-                    ),
-                )
                 .get(
                     intake_id=intake_id.id,
                     issue_id=serializer.data["id"],
                     project_id=project_id,
                 )
             )
+            attach_issue_ids([intake_issue], key_field="issue_id", modules=False)
             serializer = IntakeIssueDetailSerializer(intake_issue)
             return Response(serializer.data, status=status.HTTP_200_OK)
         else:
@@ -395,24 +397,8 @@ class IntakeIssueViewSet(BaseViewSet):
 
         # Validate issue data if provided
         if bool(issue_data):
-            issue = Issue.objects.annotate(
-                label_ids=Coalesce(
-                    ArrayAgg(
-                        "labels__id",
-                        distinct=True,
-                        filter=Q(~Q(labels__id__isnull=True) & Q(label_issue__deleted_at__isnull=True)),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                assignee_ids=Coalesce(
-                    ArrayAgg(
-                        "assignees__id",
-                        distinct=True,
-                        filter=Q(~Q(assignees__id__isnull=True) & Q(issue_assignee__deleted_at__isnull=True)),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-            ).get(pk=intake_issue.issue_id, workspace__slug=slug, project_id=project_id)
+            issue = Issue.objects.get(pk=intake_issue.issue_id, workspace__slug=slug, project_id=project_id)
+            attach_issue_ids([issue])
 
             if project_member and project_member.role <= ROLE.GUEST.value:
                 issue_data = {
@@ -491,28 +477,9 @@ class IntakeIssueViewSet(BaseViewSet):
         intake_issue = (
             IntakeIssue.objects.select_related("issue")
             .prefetch_related("issue__labels", "issue__assignees")
-            .annotate(
-                label_ids=Coalesce(
-                    ArrayAgg(
-                        "issue__labels__id",
-                        distinct=True,
-                        filter=Q(~Q(issue__labels__id__isnull=True) & Q(issue__label_issue__deleted_at__isnull=True)),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                assignee_ids=Coalesce(
-                    ArrayAgg(
-                        "issue__assignees__id",
-                        distinct=True,
-                        filter=Q(
-                            ~Q(issue__assignees__id__isnull=True) & Q(issue__issue_assignee__deleted_at__isnull=True)
-                        ),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-            )
             .get(intake_id=intake_id.id, issue_id=pk, project_id=project_id)
         )
+        attach_issue_ids([intake_issue], key_field="issue_id", modules=False)
         serializer = IntakeIssueDetailSerializer(intake_issue).data
         return Response(serializer, status=status.HTTP_200_OK)
 
@@ -523,28 +490,9 @@ class IntakeIssueViewSet(BaseViewSet):
         intake_issue = (
             IntakeIssue.objects.select_related("issue")
             .prefetch_related("issue__labels", "issue__assignees")
-            .annotate(
-                label_ids=Coalesce(
-                    ArrayAgg(
-                        "issue__labels__id",
-                        distinct=True,
-                        filter=Q(~Q(issue__labels__id__isnull=True) & Q(issue__label_issue__deleted_at__isnull=True)),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                assignee_ids=Coalesce(
-                    ArrayAgg(
-                        "issue__assignees__id",
-                        distinct=True,
-                        filter=Q(
-                            ~Q(issue__assignees__id__isnull=True) & Q(issue__issue_assignee__deleted_at__isnull=True)
-                        ),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-            )
             .get(intake_id=intake_id.id, issue_id=pk, project_id=project_id)
         )
+        attach_issue_ids([intake_issue], key_field="issue_id", modules=False)
         if (
             ProjectMember.objects.filter(
                 workspace__slug=slug,

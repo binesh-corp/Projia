@@ -145,44 +145,60 @@ def filter_parent(params, issue_filter, method, prefix=""):
 
 
 def filter_labels(params, issue_filter, method, prefix=""):
+    from plane.db.models import IssueLabel
+
     if method == "GET":
         labels = [item for item in params.get("labels").split(",") if item != "null"]
         if "None" in labels:
             issue_filter[f"{prefix}labels__isnull"] = True
         labels = filter_valid_uuids(labels)
         if len(labels) and "" not in labels:
-            issue_filter[f"{prefix}labels__in"] = labels
+            issue_filter[f"{prefix}pk__in"] = IssueLabel.objects.filter(
+                deleted_at__isnull=True, label_id__in=labels
+            ).values("issue_id")
     else:
         if params.get("labels", None) and len(params.get("labels")) and params.get("labels") != "null":
-            issue_filter[f"{prefix}labels__in"] = params.get("labels")
-    issue_filter[f"{prefix}label_issue__deleted_at__isnull"] = True
+            issue_filter[f"{prefix}pk__in"] = IssueLabel.objects.filter(
+                deleted_at__isnull=True, label_id__in=params.get("labels")
+            ).values("issue_id")
     return issue_filter
 
 
 def filter_assignees(params, issue_filter, method, prefix=""):
+    from plane.db.models import IssueAssignee
+
     if method == "GET":
         assignees = [item for item in params.get("assignees").split(",") if item != "null"]
         if "None" in assignees:
             issue_filter[f"{prefix}assignees__isnull"] = True
         assignees = filter_valid_uuids(assignees)
         if len(assignees) and "" not in assignees:
-            issue_filter[f"{prefix}assignees__in"] = assignees
+            issue_filter[f"{prefix}pk__in"] = IssueAssignee.objects.filter(
+                deleted_at__isnull=True, assignee_id__in=assignees
+            ).values("issue_id")
     else:
         if params.get("assignees", None) and len(params.get("assignees")) and params.get("assignees") != "null":
-            issue_filter[f"{prefix}assignees__in"] = params.get("assignees")
-    issue_filter[f"{prefix}issue_assignee__deleted_at__isnull"] = True
+            issue_filter[f"{prefix}pk__in"] = IssueAssignee.objects.filter(
+                deleted_at__isnull=True, assignee_id__in=params.get("assignees")
+            ).values("issue_id")
     return issue_filter
 
 
 def filter_mentions(params, issue_filter, method, prefix=""):
+    from plane.db.models import IssueMention
+
     if method == "GET":
         mentions = [item for item in params.get("mentions").split(",") if item != "null"]
         mentions = filter_valid_uuids(mentions)
         if len(mentions) and "" not in mentions:
-            issue_filter[f"{prefix}issue_mention__mention__id__in"] = mentions
+            issue_filter[f"{prefix}pk__in"] = IssueMention.objects.filter(
+                deleted_at__isnull=True, mention_id__in=mentions
+            ).values("issue_id")
     else:
         if params.get("mentions", None) and len(params.get("mentions")) and params.get("mentions") != "null":
-            issue_filter[f"{prefix}issue_mention__mention__id__in"] = params.get("mentions")
+            issue_filter[f"{prefix}pk__in"] = IssueMention.objects.filter(
+                deleted_at__isnull=True, mention_id__in=params.get("mentions")
+            ).values("issue_id")
     return issue_filter
 
 
@@ -318,32 +334,42 @@ def filter_project(params, issue_filter, method, prefix=""):
 
 
 def filter_cycle(params, issue_filter, method, prefix=""):
+    from plane.db.models import CycleIssue
+
     if method == "GET":
         cycles = [item for item in params.get("cycle").split(",") if item != "null"]
         if "None" in cycles:
             issue_filter[f"{prefix}issue_cycle__cycle_id__isnull"] = True
         cycles = filter_valid_uuids(cycles)
         if len(cycles) and "" not in cycles:
-            issue_filter[f"{prefix}issue_cycle__cycle_id__in"] = cycles
+            issue_filter[f"{prefix}pk__in"] = CycleIssue.objects.filter(
+                deleted_at__isnull=True, cycle_id__in=cycles
+            ).values("issue_id")
     else:
         if params.get("cycle", None) and len(params.get("cycle")) and params.get("cycle") != "null":
-            issue_filter[f"{prefix}issue_cycle__cycle_id__in"] = params.get("cycle")
-    issue_filter[f"{prefix}issue_cycle__deleted_at__isnull"] = True
+            issue_filter[f"{prefix}pk__in"] = CycleIssue.objects.filter(
+                deleted_at__isnull=True, cycle_id__in=params.get("cycle")
+            ).values("issue_id")
     return issue_filter
 
 
 def filter_module(params, issue_filter, method, prefix=""):
+    from plane.db.models import ModuleIssue
+
     if method == "GET":
         modules = [item for item in params.get("module").split(",") if item != "null"]
         if "None" in modules:
             issue_filter[f"{prefix}issue_module__module_id__isnull"] = True
         modules = filter_valid_uuids(modules)
         if len(modules) and "" not in modules:
-            issue_filter[f"{prefix}issue_module__module_id__in"] = modules
+            issue_filter[f"{prefix}pk__in"] = ModuleIssue.objects.filter(
+                deleted_at__isnull=True, module_id__in=modules
+            ).values("issue_id")
     else:
         if params.get("module", None) and len(params.get("module")) and params.get("module") != "null":
-            issue_filter[f"{prefix}issue_module__module_id__in"] = params.get("module")
-    issue_filter[f"{prefix}issue_module__deleted_at__isnull"] = True
+            issue_filter[f"{prefix}pk__in"] = ModuleIssue.objects.filter(
+                deleted_at__isnull=True, module_id__in=params.get("module")
+            ).values("issue_id")
     return issue_filter
 
 
@@ -390,16 +416,20 @@ def filter_sub_issue_toggle(params, issue_filter, method, prefix=""):
 
 
 def filter_subscribed_issues(params, issue_filter, method, prefix=""):
+    from plane.db.models import IssueSubscriber
+
     if method == "GET":
         subscribers = [item for item in params.get("subscriber").split(",") if item != "null"]
         subscribers = filter_valid_uuids(subscribers)
         if len(subscribers) and "" not in subscribers:
-            issue_filter[f"{prefix}issue_subscribers__subscriber_id__in"] = subscribers
+            issue_filter[f"{prefix}pk__in"] = IssueSubscriber.objects.filter(
+                deleted_at__isnull=True, subscriber_id__in=subscribers
+            ).values("issue_id")
     else:
         if params.get("subscriber", None) and len(params.get("subscriber")) and params.get("subscriber") != "null":
-            issue_filter[f"{prefix}issue_subscribers__subscriber_id__in"] = params.get("subscriber")
-    issue_filter[f"{prefix}issue_subscribers__deleted_at__isnull"] = True
-
+            issue_filter[f"{prefix}pk__in"] = IssueSubscriber.objects.filter(
+                deleted_at__isnull=True, subscriber_id__in=params.get("subscriber")
+            ).values("issue_id")
     return issue_filter
 
 

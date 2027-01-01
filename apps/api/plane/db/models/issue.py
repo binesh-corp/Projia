@@ -363,7 +363,6 @@ class IssueAssignee(ProjectBaseModel):
     )
 
     class Meta:
-        unique_together = ["issue", "assignee", "deleted_at"]
         constraints = [
             models.UniqueConstraint(
                 fields=["issue", "assignee"],
