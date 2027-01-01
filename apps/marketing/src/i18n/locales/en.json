@@ -11,8 +11,8 @@
     "price": "See pricing",
     "menu": "Menu",
     "lang": "Language",
-    "h1": "Enter the work once. See it every way.",
-    "sub": "Projia keeps the task, the hours, the cost and the report on one work item. Pick your kind of team and the whole page switches to a project like yours.",
+    "h1": "Say what needs doing. AI sets up your board.",
+    "sub": "Projia’s AI assistant creates and updates tasks and answers questions about your work. Nothing changes until you approve it.",
     "teamAria": "Show Projia for this kind of team",
     "pause": "Pause motion",
     "play": "Play motion",
@@ -165,7 +165,7 @@
       "No. The same work items, time and cost tools serve marketing, construction, engineering design and consulting teams. Switch the team at the top of the page to see each one.",
       "Yes. Each person picks a language, a calendar and a time zone. Persian and Arabic run right to left.",
       "Workspace admins, and project admins for the people on their projects. Other members do not see rates, including their own.",
-      "The task assistant turns a request into planned tasks. The reporting assistant writes the status of a project. The supervisor checks results against what was agreed, and the agent does a task and hands in the result for your approval."
+      "Today the task assistant creates and updates work items, finds work, comments and runs timers, each change after your approval. Reporting, supervisor and agent roles are coming soon."
     ],
     "end": "Bring one project. See the difference in a day.",
     "also": "Also a good fit for architecture, events, content production and research.",

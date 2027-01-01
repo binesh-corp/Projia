@@ -11,8 +11,8 @@
     "price": "Voir les tarifs",
     "menu": "Menu",
     "lang": "Langue",
-    "h1": "Saisissez le travail une fois. Voyez-le sous tous les angles.",
-    "sub": "Projia réunit la tâche, les heures, le coût et le rapport dans un même élément de travail. Choisissez votre type d’équipe et toute la page affiche un projet comme le vôtre.",
+    "h1": "Dites ce qu’il faut faire. L’IA prépare votre tableau.",
+    "sub": "L’assistant IA de Projia crée et met à jour les tâches et répond à vos questions sur le travail. Rien ne change sans votre accord.",
     "teamAria": "Afficher Projia pour ce type d’équipe",
     "pause": "Arrêter l’animation",
     "play": "Lancer l’animation",
@@ -170,7 +170,7 @@
       "Non. Les mêmes éléments de travail et outils de temps et de coût servent aux équipes marketing, chantier, ingénierie et conseil. Changez d’équipe en haut de la page pour voir chacune d’elles.",
       "Oui. Chacun choisit sa langue, son calendrier et son fuseau horaire. Le persan et l’arabe s’affichent de droite à gauche.",
       "Les administrateurs de l’espace de travail, et ceux d’un projet pour les personnes de ce projet. Les autres membres ne voient aucun taux, pas même le leur.",
-      "L’assistant de tâches transforme une demande en tâches planifiées. L’assistant de rapports rédige l’état d’un projet. Le superviseur compare les résultats à ce qui était convenu, et l’agent réalise une tâche puis vous remet le résultat pour approbation."
+      "Aujourd’hui, l’assistant de tâches crée et met à jour les éléments de travail, les retrouve, commente et gère les chronos, chaque changement après votre accord. Rapports, superviseur et agent arrivent bientôt."
     ],
     "end": "Apportez un projet. Voyez la différence en un jour.",
     "also": "Convient aussi à l’architecture, à l’événementiel, à la production de contenu et à la recherche.",

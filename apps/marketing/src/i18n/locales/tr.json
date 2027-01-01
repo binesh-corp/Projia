@@ -11,8 +11,8 @@
     "price": "Fiyatları gör",
     "menu": "Menü",
     "lang": "Dil",
-    "h1": "İşi bir kez girin. Her açıdan görün.",
-    "sub": "Projia görevi, saatleri, maliyeti ve raporu tek bir iş öğesinde tutar. Ekip türünüzü seçin, tüm sayfa sizinkine benzeyen bir projeye geçsin.",
+    "h1": "Yapılacak işi söyleyin. Panoyu yapay zekâ kursun.",
+    "sub": "Projia’nın yapay zekâ asistanı görev oluşturur, günceller ve işinizle ilgili soruları yanıtlar. Siz onaylamadan hiçbir şey değişmez.",
     "teamAria": "Projia’yı bu ekip türü için göster",
     "pause": "Hareketi durdur",
     "play": "Hareketi başlat",
@@ -165,7 +165,7 @@
       "Hayır. Aynı iş öğeleri, zaman ve maliyet araçları pazarlama, inşaat, mühendislik tasarımı ve danışmanlık ekiplerine de uyar. Her birini görmek için sayfanın üstünden ekibi değiştirin.",
       "Evet. Herkes kendi dilini, takvimini ve saat dilimini seçer. Farsça ve Arapça sağdan sola gösterilir.",
       "Çalışma alanı yöneticileri ve kendi projelerindeki kişiler için proje yöneticileri. Diğer üyeler, kendi ücretleri dahil hiçbir ücreti görmez.",
-      "Görev asistanı bir isteği planlı görevlere dönüştürür. Rapor asistanı projenin durumunu yazar. Denetçi sonuçları üzerinde anlaşılanla karşılaştırır, ajan ise görevi yapar ve sonucu onayınıza sunar."
+      "Bugün görev asistanı iş öğesi oluşturur ve günceller, işleri bulur, yorum yazar ve zamanlayıcı çalıştırır; her değişiklik sizin onayınızdan sonra. Rapor, denetçi ve ajan rolleri çok yakında."
     ],
     "end": "Bir proje getirin. Farkı bir günde görün.",
     "also": "Mimarlık, etkinlik, içerik üretimi ve araştırma için de uygundur.",

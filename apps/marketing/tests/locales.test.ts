@@ -49,4 +49,10 @@ describe("locale files", () => {
     expect(LOCALES[lang].wall).toContain("Intake");
     expect(LOCALES[lang].ui.sub).toContain("Projia");
   });
+
+  it("leads with AI and asks for approval", () => {
+    expect(LOCALES.en.ui.h1).toBe("Say what needs doing. AI sets up your board.");
+    expect(LOCALES.fa.ui.h1).toBe("بگویید چه کاری لازم است، AI برد را می‌چیند.");
+    expect(LOCALES.en.ui.sub).toContain("approve");
+  });
 });
