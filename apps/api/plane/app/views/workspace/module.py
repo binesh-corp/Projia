@@ -3,10 +3,7 @@
 # See the LICENSE file for details.
 
 # Django imports
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.contrib.postgres.fields import ArrayField
-from django.db.models import Prefetch, Q, Count, UUIDField, Value
-from django.db.models.functions import Coalesce
+from django.db.models import Prefetch, Q, Count
 
 # Third party modules
 from rest_framework import status
@@ -17,6 +14,7 @@ from plane.app.views.base import BaseAPIView
 from plane.db.models import Module, ModuleLink
 from plane.app.permissions import WorkspaceViewerPermission
 from plane.app.serializers.module import ModuleSerializer
+from plane.app.views.module.base import _attach_member_ids
 
 
 class WorkspaceModulesEndpoint(BaseAPIView):
@@ -112,21 +110,9 @@ class WorkspaceModulesEndpoint(BaseAPIView):
                     distinct=True,
                 )
             )
-            .annotate(
-                member_ids=Coalesce(
-                    ArrayAgg(
-                        "members__id",
-                        distinct=True,
-                        filter=Q(
-                            members__id__isnull=False,
-                            modulemember__deleted_at__isnull=True,
-                        ),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                )
-            )
             .order_by(self.kwargs.get("order_by", "-created_at"))
         )
 
+        modules = _attach_member_ids(list(modules))
         serializer = ModuleSerializer(modules, many=True).data
         return Response(serializer, status=status.HTTP_200_OK)

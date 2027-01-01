@@ -7,11 +7,8 @@ import json
 
 # Django imports
 from django.utils import timezone
-from django.db.models import Q, OuterRef, F, Func, UUIDField, Value, CharField, Subquery
+from django.db.models import Q, OuterRef, F, Func, Value, CharField, Subquery
 from django.core.serializers.json import DjangoJSONEncoder
-from django.db.models.functions import Coalesce
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.contrib.postgres.fields import ArrayField
 
 # Third Party imports
 from rest_framework.response import Response
@@ -34,6 +31,7 @@ from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.issue_relation_mapper import get_actual_relation
 from plane.utils.issue_blocking import blocking_relation_rejection
 from plane.utils.host import base_host
+from plane.utils.relation_ids import attach_issue_ids
 
 
 def issue_in_project(issue_id, slug, project_id, *, include_archived=False):
@@ -169,28 +167,6 @@ class IssueRelationViewSet(BaseViewSet):
                 .annotate(count=Func(F("id"), function="Count"))
                 .values("count")
             )
-            .annotate(
-                label_ids=Coalesce(
-                    ArrayAgg(
-                        "labels__id",
-                        distinct=True,
-                        filter=Q(~Q(labels__id__isnull=True) & (Q(label_issue__deleted_at__isnull=True))),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                assignee_ids=Coalesce(
-                    ArrayAgg(
-                        "assignees__id",
-                        distinct=True,
-                        filter=Q(
-                            ~Q(assignees__id__isnull=True)
-                            & Q(assignees__member_project__is_active=True)
-                            & Q(issue_assignee__deleted_at__isnull=True)
-                        ),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-            )
         ).distinct()
 
         # Fields
@@ -202,8 +178,6 @@ class IssueRelationViewSet(BaseViewSet):
             "priority",
             "sequence_id",
             "project_id",
-            "label_ids",
-            "assignee_ids",
             "created_at",
             "updated_at",
             "created_by",
@@ -211,37 +185,58 @@ class IssueRelationViewSet(BaseViewSet):
             "relation_type",
         ]
 
+        def with_ids(qs):
+            rows = list(qs.values(*fields))
+            attach_issue_ids(rows, modules=False)
+            return rows
+
         response_data = {
-            "blocking": queryset.filter(pk__in=blocking_issues)
-            .annotate(relation_type=Value("blocking", output_field=CharField()))
-            .values(*fields),
-            "blocked_by": queryset.filter(pk__in=blocked_by_issues)
-            .annotate(relation_type=Value("blocked_by", output_field=CharField()))
-            .values(*fields),
-            "duplicate": queryset.filter(pk__in=duplicate_issues)
-            .annotate(relation_type=Value("duplicate", output_field=CharField()))
-            .values(*fields)
-            | queryset.filter(pk__in=duplicate_issues_related)
-            .annotate(relation_type=Value("duplicate", output_field=CharField()))
-            .values(*fields),
-            "relates_to": queryset.filter(pk__in=relates_to_issues)
-            .annotate(relation_type=Value("relates_to", output_field=CharField()))
-            .values(*fields)
-            | queryset.filter(pk__in=relates_to_issues_related)
-            .annotate(relation_type=Value("relates_to", output_field=CharField()))
-            .values(*fields),
-            "start_after": queryset.filter(pk__in=start_after_issues)
-            .annotate(relation_type=Value("start_after", output_field=CharField()))
-            .values(*fields),
-            "start_before": queryset.filter(pk__in=start_before_issues)
-            .annotate(relation_type=Value("start_before", output_field=CharField()))
-            .values(*fields),
-            "finish_after": queryset.filter(pk__in=finish_after_issues)
-            .annotate(relation_type=Value("finish_after", output_field=CharField()))
-            .values(*fields),
-            "finish_before": queryset.filter(pk__in=finish_before_issues)
-            .annotate(relation_type=Value("finish_before", output_field=CharField()))
-            .values(*fields),
+            "blocking": with_ids(
+                queryset.filter(pk__in=blocking_issues).annotate(
+                    relation_type=Value("blocking", output_field=CharField())
+                )
+            ),
+            "blocked_by": with_ids(
+                queryset.filter(pk__in=blocked_by_issues).annotate(
+                    relation_type=Value("blocked_by", output_field=CharField())
+                )
+            ),
+            "duplicate": with_ids(
+                queryset.filter(pk__in=duplicate_issues).annotate(
+                    relation_type=Value("duplicate", output_field=CharField())
+                )
+                | queryset.filter(pk__in=duplicate_issues_related).annotate(
+                    relation_type=Value("duplicate", output_field=CharField())
+                )
+            ),
+            "relates_to": with_ids(
+                queryset.filter(pk__in=relates_to_issues).annotate(
+                    relation_type=Value("relates_to", output_field=CharField())
+                )
+                | queryset.filter(pk__in=relates_to_issues_related).annotate(
+                    relation_type=Value("relates_to", output_field=CharField())
+                )
+            ),
+            "start_after": with_ids(
+                queryset.filter(pk__in=start_after_issues).annotate(
+                    relation_type=Value("start_after", output_field=CharField())
+                )
+            ),
+            "start_before": with_ids(
+                queryset.filter(pk__in=start_before_issues).annotate(
+                    relation_type=Value("start_before", output_field=CharField())
+                )
+            ),
+            "finish_after": with_ids(
+                queryset.filter(pk__in=finish_after_issues).annotate(
+                    relation_type=Value("finish_after", output_field=CharField())
+                )
+            ),
+            "finish_before": with_ids(
+                queryset.filter(pk__in=finish_before_issues).annotate(
+                    relation_type=Value("finish_before", output_field=CharField())
+                )
+            ),
         }
 
         return Response(response_data, status=status.HTTP_200_OK)

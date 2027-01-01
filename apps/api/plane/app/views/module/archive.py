@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.contrib.postgres.fields import ArrayField
 from django.db.models import (
     Count,
     Exists,
@@ -14,7 +12,6 @@ from django.db.models import (
     Prefetch,
     Q,
     Subquery,
-    UUIDField,
     Value,
     Sum,
     FloatField,
@@ -37,6 +34,7 @@ from plane.utils.timezone_converter import user_timezone_converter
 
 # Module imports
 from .. import BaseAPIView
+from .base import _attach_member_ids
 from plane.billing.services.entitlements import MODULES_FLAG_CODE
 
 
@@ -245,16 +243,6 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
             .annotate(
                 total_estimate_points=Coalesce(Subquery(total_estimate_point), Value(0, output_field=FloatField()))
             )
-            .annotate(
-                member_ids=Coalesce(
-                    ArrayAgg(
-                        "members__id",
-                        distinct=True,
-                        filter=~Q(members__id__isnull=True),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                )
-            )
             .order_by("-is_favorite", "-created_at")
         )
 
@@ -274,7 +262,6 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
                 "target_date",
                 "status",
                 "lead_id",
-                "member_ids",
                 "view_props",
                 "sort_order",
                 "level",
@@ -295,6 +282,7 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
             )
             datetime_fields = ["created_at", "updated_at"]
             modules = user_timezone_converter(modules, datetime_fields, request.user.user_timezone)
+            modules = _attach_member_ids(modules)
             return Response(modules, status=status.HTTP_200_OK)
         else:
             queryset = (
@@ -320,8 +308,9 @@ class ModuleArchiveUnarchiveEndpoint(BaseAPIView):
                 estimate__type="points",
             ).exists()
 
-            data = ModuleDetailSerializer(queryset.first()).data
             modules = queryset.first()
+            _attach_member_ids(modules)
+            data = ModuleDetailSerializer(modules).data
 
             data["estimate_distribution"] = {}
 

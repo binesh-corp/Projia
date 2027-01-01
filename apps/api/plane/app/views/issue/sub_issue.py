@@ -7,11 +7,9 @@ import json
 
 # Django imports
 from django.utils import timezone
-from django.db.models import OuterRef, F, Value, UUIDField, Subquery, Count, IntegerField
+from django.db.models import OuterRef, F, Subquery, Count, IntegerField
 from django.utils.decorators import method_decorator
 from django.views.decorators.gzip import gzip_page
-from django.contrib.postgres.aggregates import ArrayAgg
-from django.contrib.postgres.fields import ArrayField
 from django.db.models.functions import Coalesce
 
 # Third Party imports
@@ -22,13 +20,14 @@ from rest_framework import status
 from .. import BaseAPIView
 from plane.app.serializers import IssueSerializer
 from plane.app.permissions import ProjectEntityPermission
-from plane.db.models import Issue, IssueLink, FileAsset, CycleIssue, IssueLabel, IssueAssignee, ModuleIssue
+from plane.db.models import Issue, IssueLink, FileAsset, CycleIssue
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.estimate_rollup import clear_own_values
 from plane.utils.state_rollup import propagate_for_changed_issues, recompute_issue_and_ancestors
 from plane.utils.timezone_converter import user_timezone_converter
 from collections import defaultdict
 from plane.utils.host import base_host
+from plane.utils.relation_ids import attach_issue_ids
 from plane.utils.order_queryset import order_issue_queryset
 
 
@@ -90,49 +89,6 @@ class SubIssuesEndpoint(BaseAPIView):
                     0,
                 )
             )
-            .annotate(
-                label_ids=Coalesce(
-                    Subquery(
-                        IssueLabel.objects.filter(issue_id=OuterRef("id"), deleted_at__isnull=True)
-                        .order_by()
-                        .values("issue_id")
-                        .annotate(arr=ArrayAgg("label_id", distinct=True))
-                        .values("arr"),
-                        output_field=ArrayField(UUIDField()),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                assignee_ids=Coalesce(
-                    Subquery(
-                        IssueAssignee.objects.filter(
-                            issue_id=OuterRef("id"),
-                            assignee__member_project__is_active=True,
-                            deleted_at__isnull=True,
-                        )
-                        .order_by()
-                        .values("issue_id")
-                        .annotate(arr=ArrayAgg("assignee_id", distinct=True))
-                        .values("arr"),
-                        output_field=ArrayField(UUIDField()),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-                module_ids=Coalesce(
-                    Subquery(
-                        ModuleIssue.objects.filter(
-                            issue_id=OuterRef("id"),
-                            module__archived_at__isnull=True,
-                            deleted_at__isnull=True,
-                        )
-                        .order_by()
-                        .values("issue_id")
-                        .annotate(arr=ArrayAgg("module_id", distinct=True))
-                        .values("arr"),
-                        output_field=ArrayField(UUIDField()),
-                    ),
-                    Value([], output_field=ArrayField(UUIDField())),
-                ),
-            )
             .annotate(state_group=F("state__group"))
         )
 
@@ -158,9 +114,6 @@ class SubIssuesEndpoint(BaseAPIView):
                 "project_id",
                 "parent_id",
                 "cycle_id",
-                "module_ids",
-                "label_ids",
-                "assignee_ids",
                 "sub_issues_count",
                 "created_at",
                 "updated_at",
@@ -173,6 +126,8 @@ class SubIssuesEndpoint(BaseAPIView):
                 "state_group",
             )
         )
+
+        sub_issues = attach_issue_ids(sub_issues)
 
         # create's a dict with state group name with their respective issue id's
         result = defaultdict(list)

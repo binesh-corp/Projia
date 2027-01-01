@@ -1228,6 +1228,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "django-debug-toolbar" },
+    { name = "gunicorn" },
     { name = "psycopg-binary" },
     { name = "psycopg-pool" },
     { name = "ruff" },
@@ -1300,6 +1301,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "django-debug-toolbar", specifier = "==6.0.0" },
+    { name = "gunicorn", specifier = "==23.0.0" },
     { name = "psycopg-binary", specifier = "==3.3.4" },
     { name = "psycopg-pool", specifier = "==3.3.4" },
     { name = "ruff", specifier = "==0.9.7" },

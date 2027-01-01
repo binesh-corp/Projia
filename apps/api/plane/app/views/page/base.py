@@ -19,6 +19,7 @@ from django.db.models import (
     Case,
     When,
     IntegerField,
+    Subquery,
 )
 from django.http import StreamingHttpResponse
 from django.contrib.postgres.aggregates import ArrayAgg
@@ -39,6 +40,7 @@ from plane.app.serializers import (
 from plane.app.serializers.favorite import get_favorite_entities
 from plane.db.models import (
     Page,
+    PageLabel,
     PageLog,
     UserFavorite,
     ProjectMember,
@@ -128,15 +130,23 @@ class PageViewSet(BaseViewSet):
             )
             .annotate(
                 label_ids=Coalesce(
-                    ArrayAgg(
-                        "page_labels__label_id",
-                        distinct=True,
-                        filter=~Q(page_labels__label_id__isnull=True),
+                    Subquery(
+                        PageLabel.objects.filter(page_id=OuterRef("pk"))
+                        .order_by()
+                        .values("page_id")
+                        .annotate(arr=ArrayAgg("label_id", distinct=True))
+                        .values("arr")
                     ),
                     Value([], output_field=ArrayField(UUIDField())),
                 ),
                 project_ids=Coalesce(
-                    ArrayAgg("projects__id", distinct=True, filter=~Q(projects__id=True)),
+                    Subquery(
+                        ProjectPage.objects.filter(page_id=OuterRef("pk"))
+                        .order_by()
+                        .values("page_id")
+                        .annotate(arr=ArrayAgg("project_id", distinct=True))
+                        .values("arr")
+                    ),
                     Value([], output_field=ArrayField(UUIDField())),
                 ),
             )
@@ -634,7 +644,13 @@ class PageDuplicateEndpoint(BaseAPIView):
             Page.objects.filter(pk=page.id)
             .annotate(
                 project_ids=Coalesce(
-                    ArrayAgg("projects__id", distinct=True, filter=~Q(projects__id=True)),
+                    Subquery(
+                        ProjectPage.objects.filter(page_id=OuterRef("pk"))
+                        .order_by()
+                        .values("page_id")
+                        .annotate(arr=ArrayAgg("project_id", distinct=True))
+                        .values("arr")
+                    ),
                     Value([], output_field=ArrayField(UUIDField())),
                 )
             )

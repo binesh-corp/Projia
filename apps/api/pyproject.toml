@@ -97,6 +97,8 @@ production = [
     "psycopg-pool==3.3.4",
 ]
 dev = [
+    # server (the local API entrypoint serves with gunicorn + uvicorn workers)
+    "gunicorn==23.0.0",
     # postgres prebuilt wheel, so local setups never compile psycopg-c
     "psycopg-binary==3.3.4",
     # debug toolbar
