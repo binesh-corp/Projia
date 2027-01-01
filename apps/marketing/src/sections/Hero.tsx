@@ -1,5 +1,6 @@
 /* oxlint-disable react/no-array-index-key -- lists are positional: an item keeps its element, and its transition, when the team changes */
 import type { SectionProps } from "../Landing";
+import { AiStage } from "./AiStage";
 
 /** Hero stage */
 export function Hero({ v }: SectionProps) {
@@ -65,6 +66,7 @@ export function Hero({ v }: SectionProps) {
                   </span>
                 ))}
               </div>
+              {v.prompt.show && <AiStage v={v} />}
               {v.hs.cards.map((k, i) => (
                 <div
                   key={i}

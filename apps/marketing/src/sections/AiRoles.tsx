@@ -24,7 +24,7 @@ export function AiRoles({ v }: SectionProps) {
             ))}
           </div>
         </div>
-        <div className="ai">
+        <div className="aibox">
           {v.ai.a && (
             <div>
               <h3>{v.u.a1}</h3>

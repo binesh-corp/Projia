@@ -31,6 +31,12 @@ describe("built pages", () => {
     expect(html.indexOf('href="#ai"')).toBeLessThan(html.indexOf('href="#views"'));
   });
 
+  it("keeps the styles of the AI section off the AI view of the hero", () => {
+    const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+    /* The hero stage has the class "stage ai", so a bare .ai rule would reach it. */
+    expect(css).not.toMatch(/^\.ai\b/m);
+  });
+
   it("links sign-up and log-in to the product, and every price link to the price page", () => {
     const html = renderPage(template, "en");
     for (const path of ["/sign-up", "/"]) expect(html).toContain(`href="http://localhost:3000${path}"`);

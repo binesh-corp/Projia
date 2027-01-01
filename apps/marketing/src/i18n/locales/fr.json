@@ -125,6 +125,10 @@
     "aH": "L’IA dans votre équipe",
     "aP": "Elle agit dans vos droits, et chaque changement attend votre accord.",
     "soon": "Bientôt",
+    "ai": "IA",
+    "approve": "Approuver",
+    "added": "Ajouté au tableau",
+    "nAiHero": "Demandez en une phrase, approuvez, et les tâches sont au tableau.",
     "aCan": [
       "Crée des tâches",
       "Modifie état, priorité, responsables et dates",

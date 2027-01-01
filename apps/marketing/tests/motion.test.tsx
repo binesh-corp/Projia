@@ -101,8 +101,14 @@ describe("scenes", () => {
 
   it("loops only the hero", () => {
     see("hero", 0.6);
-    wait(SCENES.hero.ms * 5);
+    wait(SCENES.hero.ms * 6);
     expect(at("hero")).toBe(1);
+  });
+
+  it("removes the AI panel when another view is picked", () => {
+    expect(host.querySelector("[data-stage=hero] .ask")).not.toBeNull();
+    click(host.querySelectorAll("[data-scene=hero] .tab")[1]);
+    expect(host.querySelector("[data-stage=hero] .ask")).toBeNull();
   });
 });
 

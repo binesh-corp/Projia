@@ -2,7 +2,7 @@ import { WHO, type Team } from "../data/teams";
 import type { Tools } from "./format";
 import { initials, pc, px, sum } from "./util";
 
-export const HERO = ["board", "timeline", "mindmap", "dashboard"] as const;
+export const HERO = ["ai", "board", "timeline", "mindmap", "dashboard"] as const;
 export const VIEWS = ["list", "board", "calendar", "sheet", "timeline"] as const;
 export type HeroView = (typeof HERO)[number];
 export type WorkView = (typeof VIEWS)[number];
@@ -51,6 +51,8 @@ export function place(T: Team, view: View, i: number, nar: boolean): [number, nu
   const [s, len] = T.plan[i];
   const due = s + len - 1;
   switch (view) {
+    /* The AI panel covers the stage; the hidden cards wait where the board shows them next. */
+    case "ai":
     case "board":
       return nar
         ? [2 + (col % 2) * 49, (col < 2 ? 34 : 264) + before * 98, 47, 90]

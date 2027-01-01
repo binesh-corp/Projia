@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TEAMS, type TeamKey } from "../src/data/teams";
+import { LOCALES } from "../src/entry-server";
 import { LANGS } from "../src/i18n";
 import { HERO, VIEWS } from "../src/lib/stage";
 import { SCENES, type SceneKey } from "../src/Landing";
@@ -62,6 +63,14 @@ describe("page values", () => {
       "Coming soon",
       "Coming soon",
     ]);
+  });
+
+  it("opens the hero on the AI view, with the team's request and three tasks", () => {
+    const v = valsOf("en", "marketing");
+    expect(v.heroTabs[0]).toMatchObject({ name: "AI", on: true });
+    expect(v.prompt.show).toBe(true);
+    expect(v.prompt.ask).toContain(LOCALES.en.teams.marketing[11]);
+    expect(v.prompt.tasks.map((t) => t.n)).toEqual(LOCALES.en.teams.marketing[12]);
   });
 
   it("writes no narrow space, which Node and browsers disagree on", () => {

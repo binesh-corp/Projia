@@ -39,7 +39,7 @@ export type SceneKey = "hero" | "attr" | "map" | "roll" | "cost" | "flow" | "cha
 
 /** Only the hero loops. */
 export const SCENES: Record<SceneKey, SceneConfig> = {
-  hero: { n: 4, ms: 3800, loop: true },
+  hero: { n: 5, ms: 3800, loop: true },
   attr: { n: 11, ms: 480 },
   map: { n: 7, ms: 850 },
   roll: { n: 7, ms: 900 },
@@ -425,7 +425,12 @@ export class Landing extends Component<LandingProps, LandingState> {
       motionIcon: playing ? "M3 2h4v12H3zM9 2h4v12H9z" : "M4 2v12l10-6z",
       heroTabs: HERO.map((n, i) => ({ name: U[n], on: hv === n, pick: () => this.pickHero(i) })),
       hs: stage(T, hv, st.narHero, s.hero, F),
-      heroNote: { board: U.nBoard, timeline: U.nTime, mindmap: U.nMap, dashboard: U.nDashb }[hv],
+      heroNote: { ai: U.nAiHero, board: U.nBoard, timeline: U.nTime, mindmap: U.nMap, dashboard: U.nDashb }[hv],
+      prompt: {
+        show: hv === "ai",
+        ask: F.t(U.quote, T.ask),
+        tasks: T.ai.map((n, i) => ({ n, h: F.h([6, 8, 3][i]) })),
+      },
       viewTabs: VIEWS.map((k) => ({
         name: U[k],
         on: st.view === k,

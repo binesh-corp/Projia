@@ -125,6 +125,10 @@
     "aH": "AI on your team",
     "aP": "It works inside your permissions, and every change waits for your approval.",
     "soon": "Coming soon",
+    "ai": "AI",
+    "approve": "Approve",
+    "added": "Added to the board",
+    "nAiHero": "Ask in one sentence, approve, and the tasks are on the board.",
     "aCan": [
       "Creates tasks",
       "Updates state, priority, assignees and dates",
