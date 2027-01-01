@@ -83,14 +83,16 @@ export const IssuesHeader = observer(function IssuesHeader() {
             />
           </Breadcrumbs>
           {issuesCount && issuesCount > 0 ? (
-            <Tooltip
-              label={t("ui.issues.count_in_project", { count: issuesCount })}
-              layout="stacked"
-              side="bottom"
-              disabled={isMobile}
-            >
-              <CountChip count={issuesCount} />
-            </Tooltip>
+            <div className="hidden sm:block">
+              <Tooltip
+                label={t("ui.issues.count_in_project", { count: issuesCount })}
+                layout="stacked"
+                side="bottom"
+                disabled={isMobile}
+              >
+                <CountChip count={issuesCount} />
+              </Tooltip>
+            </div>
           ) : null}
         </div>
         {currentProjectDetails?.anchor ? (

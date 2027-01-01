@@ -218,7 +218,7 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
                 )}
               />
             </div>
-            <div className="col-span-1 flex flex-col gap-1.5">
+            <div className="col-span-1 flex flex-col gap-1.5 [&_button]:max-w-full [&_button]:min-w-0">
               <FieldLabel size="lg" inset={false} htmlFor="workspace-company-size">
                 {t("workspace_settings.settings.general.company_size")}
               </FieldLabel>
@@ -282,6 +282,7 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
                 render={({ field: { value, onChange } }) => (
                   <>
                     <TimezoneSelect
+                      className="[&_button]:max-w-full [&_button]:min-w-0"
                       fieldLabel={t("workspace_settings.settings.general.workspace_timezone")}
                       value={value}
                       onChange={onChange}

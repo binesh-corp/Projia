@@ -70,7 +70,7 @@ export const StatusDonut = ({
   const slices = Object.entries(counts).filter(([, count]) => count > 0);
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center justify-center gap-4">
       <PieChart
         className="size-40 shrink-0"
         dataKey="value"
@@ -91,7 +91,7 @@ export const StatusDonut = ({
         showLabel={false}
         centerLabel={{ text: total, fill: "var(--text-color-primary)", className: "text-h5-semibold" }}
       />
-      <ul className="flex min-w-0 flex-1 flex-col gap-1">
+      <ul className="flex min-w-36 flex-1 flex-col gap-1">
         {Object.entries(counts).map(([status, count]) => (
           <li key={status} className="flex items-center justify-between gap-2 text-body-xs-regular text-secondary">
             <span className="flex min-w-0 items-center gap-2">

@@ -177,7 +177,7 @@ const ModuleRow = observer(function ModuleRow(props: TModuleRowProps) {
             {donePoints}/{totalPoints}
           </span>
         )}
-        <span className="w-20 text-right tabular-nums">
+        <span className="min-w-20 text-right whitespace-nowrap tabular-nums">
           {module.completed_issues}/{module.total_issues} · {percent}%
         </span>
       </div>
