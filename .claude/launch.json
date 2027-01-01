@@ -42,6 +42,12 @@
       "port": 3004
     },
     {
+      "name": "marketing",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "pnpm@11.10.0", "--config.verify-deps-before-run=false", "--filter", "marketing", "dev"],
+      "port": 3003
+    },
+    {
       "name": "space",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["-y", "pnpm@11.10.0", "--config.verify-deps-before-run=false", "--filter", "space", "dev"],
