@@ -80,6 +80,9 @@ export function Masthead({ v }: { v: Chrome }) {
           </svg>
         </button>
         <nav id="menu" className={open ? "open" : ""} aria-label={v.u.menu}>
+          <a href={`${v.home}#ai`} onClick={close}>
+            {v.u.nAi}
+          </a>
           <a href={`${v.home}#views`} onClick={close}>
             {v.u.nViews}
           </a>
@@ -88,9 +91,6 @@ export function Masthead({ v }: { v: Chrome }) {
           </a>
           <a href={`${v.home}#dashboards`} onClick={close}>
             {v.u.nDash}
-          </a>
-          <a href={`${v.home}#ai`} onClick={close}>
-            {v.u.nAi}
           </a>
           <a href={`${v.home}#everything`} onClick={close}>
             {v.u.nAll}

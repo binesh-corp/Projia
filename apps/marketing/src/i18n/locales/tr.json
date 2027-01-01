@@ -122,8 +122,15 @@
     "tz": "Saat dilimi",
     "cals": ["Miladi", "Fars", "Hicri"],
     "zones": ["New York", "Paris", "İstanbul", "Riyad", "Tahran", "Şanghay"],
-    "aH": "Ekibinizde dört yapay zekâ rolü",
-    "aP": "Belirlediğiniz yetkiler içinde çalışırlar ve önemli olanı bir insan onaylar.",
+    "aH": "Ekibinizde yapay zekâ",
+    "aP": "Yetkileriniz içinde çalışır ve her değişiklik onayınızı bekler.",
+    "soon": "Çok yakında",
+    "aCan": [
+      "Görev oluşturur",
+      "Durum, öncelik, atanan ve tarihleri değiştirir",
+      "İşleri bulur ve soruları yanıtlar",
+      "Yorum yazar ve zamanlayıcı çalıştırır"
+    ],
     "roles": ["Görev asistanı", "Rapor asistanı", "Denetçi", "Ajan"],
     "you": "Karar sizin",
     "a1": "Bir cümleyi planlı işe dönüştürür",

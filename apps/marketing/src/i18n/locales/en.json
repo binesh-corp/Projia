@@ -122,8 +122,15 @@
     "tz": "Time zone",
     "cals": ["Gregorian", "Persian", "Hijri"],
     "zones": ["New York", "Paris", "Istanbul", "Riyadh", "Tehran", "Shanghai"],
-    "aH": "Four AI roles on your team",
-    "aP": "They work inside the permissions you set, and a person approves what matters.",
+    "aH": "AI on your team",
+    "aP": "It works inside your permissions, and every change waits for your approval.",
+    "soon": "Coming soon",
+    "aCan": [
+      "Creates tasks",
+      "Updates state, priority, assignees and dates",
+      "Finds work and answers questions",
+      "Comments and runs timers"
+    ],
     "roles": ["Task assistant", "Reporting assistant", "Supervisor", "Agent"],
     "you": "You decide",
     "a1": "Turns a sentence into planned work",

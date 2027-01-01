@@ -122,8 +122,15 @@
     "tz": "Fuseau horaire",
     "cals": ["Grégorien", "Persan", "Hégirien"],
     "zones": ["New York", "Paris", "Istanbul", "Riyad", "Téhéran", "Shanghai"],
-    "aH": "Quatre rôles d’IA dans votre équipe",
-    "aP": "Ils agissent dans les limites que vous fixez, et une personne approuve ce qui compte.",
+    "aH": "L’IA dans votre équipe",
+    "aP": "Elle agit dans vos droits, et chaque changement attend votre accord.",
+    "soon": "Bientôt",
+    "aCan": [
+      "Crée des tâches",
+      "Modifie état, priorité, responsables et dates",
+      "Retrouve le travail et répond aux questions",
+      "Commente et gère les chronos"
+    ],
     "roles": ["Assistant de tâches", "Assistant de rapports", "Superviseur", "Agent"],
     "you": "À vous de décider",
     "a1": "Transforme une phrase en travail planifié",

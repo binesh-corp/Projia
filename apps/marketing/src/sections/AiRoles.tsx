@@ -9,10 +9,17 @@ export function AiRoles({ v }: SectionProps) {
         <div>
           <h2 style={{ marginBlockEnd: "18px" }}>{v.u.aH}</h2>
           <p>{v.u.aP}</p>
+          <ul className="can">
+            <li>{v.u.aCan0}</li>
+            <li>{v.u.aCan1}</li>
+            <li>{v.u.aCan2}</li>
+            <li>{v.u.aCan3}</li>
+          </ul>
           <div className="big" role="group" aria-label={v.u.nAi}>
             {v.aiTabs.map((tab, i) => (
               <button key={i} type="button" aria-pressed={tab.on} onClick={tab.pick}>
                 {tab.name}
+                {tab.soon && <small className="soon">{tab.soon}</small>}
               </button>
             ))}
           </div>
@@ -44,7 +51,10 @@ export function AiRoles({ v }: SectionProps) {
           )}
           {v.ai.b && (
             <div>
-              <h3>{v.u.a2}</h3>
+              <h3>
+                {v.u.a2}
+                <small className="soon">{v.aiTabs[1].soon}</small>
+              </h3>
               <div className="say" style={{ marginBlock: "18px 8px" }}>
                 {v.ai.how}
               </div>
@@ -68,7 +78,10 @@ export function AiRoles({ v }: SectionProps) {
           )}
           {v.ai.c && (
             <div>
-              <h3>{v.u.a3}</h3>
+              <h3>
+                {v.u.a3}
+                <small className="soon">{v.aiTabs[2].soon}</small>
+              </h3>
               <div className="say" style={{ marginBlock: "18px 8px" }}>
                 {v.ai.rev}
               </div>
@@ -92,7 +105,10 @@ export function AiRoles({ v }: SectionProps) {
           )}
           {v.ai.d && (
             <div>
-              <h3>{v.u.a4}</h3>
+              <h3>
+                {v.u.a4}
+                <small className="soon">{v.aiTabs[3].soon}</small>
+              </h3>
               <div className="say" style={{ marginBlock: "18px 8px" }}>
                 {v.ai.job}
               </div>

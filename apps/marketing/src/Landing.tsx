@@ -575,7 +575,13 @@ export class Landing extends Component<LandingProps, LandingState> {
         setC: (e: ChangeEvent<HTMLSelectElement>) => this.setPerson(i, { cal: e.target.value as Person["cal"] }),
         setT: (e: ChangeEvent<HTMLSelectElement>) => this.setPerson(i, { tz: e.target.value }),
       })),
-      aiTabs: U.roles.map((name, i) => ({ name, on: st.ai === i, pick: () => this.setState({ ai: i }) })),
+      /* Only the task assistant is built; the other roles say so. */
+      aiTabs: U.roles.map((name, i) => ({
+        name,
+        on: st.ai === i,
+        pick: () => this.setState({ ai: i }),
+        soon: i ? U.soon : "",
+      })),
       ai: {
         a: st.ai === 0,
         b: st.ai === 1,
@@ -611,6 +617,7 @@ export class Landing extends Component<LandingProps, LandingState> {
         <Header v={v} />
         <TeamStrip v={v} />
         <Hero v={v} />
+        <AiRoles v={v} />
         <Views v={v} />
         <Fields v={v} />
         <Structure v={v} />
@@ -621,7 +628,6 @@ export class Landing extends Component<LandingProps, LandingState> {
         <LateWork v={v} />
         <Chat v={v} />
         <Personal v={v} />
-        <AiRoles v={v} />
         <Everything v={v} />
         <Trial v={v} />
         <Faq v={v} />

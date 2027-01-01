@@ -1385,6 +1385,22 @@ body {
 .pj .night .big button[aria-pressed="true"] {
   color: #fff;
 }
+.can {
+  display: grid;
+  gap: 6px;
+  margin: 18px 0;
+  padding-inline-start: 20px;
+  color: #d9ccf7;
+}
+.soon {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 1px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font: 500 12px/1.6 var(--body, inherit);
+  vertical-align: middle;
+}
 .night.end {
   background: #6a1ffe;
 }

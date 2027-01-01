@@ -25,6 +25,12 @@ describe("built pages", () => {
     expect(html).not.toMatch(/<!--page-|undefined|NaN/);
   });
 
+  it("shows the AI section first, in the page and in the menu", () => {
+    const html = renderPage(template, "en");
+    expect(html.indexOf('id="ai"')).toBeLessThan(html.indexOf('id="views"'));
+    expect(html.indexOf('href="#ai"')).toBeLessThan(html.indexOf('href="#views"'));
+  });
+
   it("links sign-up and log-in to the product, and every price link to the price page", () => {
     const html = renderPage(template, "en");
     for (const path of ["/sign-up", "/"]) expect(html).toContain(`href="http://localhost:3000${path}"`);

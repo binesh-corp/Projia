@@ -55,6 +55,15 @@ describe("page values", () => {
     ]);
   });
 
+  it("marks the three AI roles that are not built yet", () => {
+    expect(valsOf("en", "software").aiTabs.map((t) => t.soon)).toEqual([
+      "",
+      "Coming soon",
+      "Coming soon",
+      "Coming soon",
+    ]);
+  });
+
   it("writes no narrow space, which Node and browsers disagree on", () => {
     for (const [lang, team] of cases) {
       const { u: _u, ...vals } = valsOf(lang, team);
