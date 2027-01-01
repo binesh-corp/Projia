@@ -343,6 +343,7 @@
       "in_progress": "Devam Ediyor",
       "paused": "Duraklatıldı",
       "completed": "Tamamlandı",
+      "delivered": "Teslim edildi",
       "cancelled": "İptal Edildi"
     },
     "layout": {

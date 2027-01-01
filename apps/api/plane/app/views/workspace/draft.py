@@ -27,6 +27,7 @@ from plane.app.serializers import (
 )
 from plane.db.models import (
     DraftIssue,
+    Cycle,
     CycleIssue,
     ModuleIssue,
     DraftIssueCycle,
@@ -39,6 +40,7 @@ from .. import BaseViewSet
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.utils.issue_filters import issue_filters
 from plane.utils.host import base_host
+from plane.utils.cycle_dates import sync_cycle_dates
 from plane.utils.state_rollup import propagate_for_changed_modules
 from plane.utils.relation_ids import attach_draft_issue_ids
 
@@ -270,6 +272,9 @@ class WorkspaceDraftIssueViewSet(BaseViewSet):
                     created_by_id=draft_issue.created_by_id,
                     updated_by_id=draft_issue.updated_by_id,
                 )
+                cycle = Cycle.objects.filter(pk=created_records.cycle_id, project_id=draft_issue.project_id).first()
+                if cycle:
+                    sync_cycle_dates(cycle.project, [created_records.issue_id], actor_id=request.user.id, cycle=cycle)
                 # Capture Issue Activity
                 issue_activity.delay(
                     type="cycle.activity.created",

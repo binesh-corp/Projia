@@ -24,7 +24,7 @@ import "@fontsource/material-symbols-rounded";
 import "@fontsource/ibm-plex-mono";
 import { useAdminLanguage } from "@/hooks/use-admin-language";
 
-const APP_TITLE = "Projia | Simple, extensible, open-source project management tool.";
+const APP_TITLE = "Projia";
 const APP_DESCRIPTION =
   "Open-source project management tool to manage work items, sprints, and product roadmaps with peace of mind.";
 

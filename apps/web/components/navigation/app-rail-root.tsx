@@ -24,6 +24,7 @@ import { useAppRailPreferences } from "@/hooks/use-navigation-preferences";
 import { useAppRailVisibility } from "@/lib/app-rail/context";
 // local imports
 import { AppSidebarItemsRoot } from "./items-root";
+import { useOpenSidebar } from "./use-open-sidebar";
 
 export const AppRailRoot = observer(() => {
   // translation
@@ -34,6 +35,7 @@ export const AppRailRoot = observer(() => {
   // preferences
   const { preferences, updateDisplayMode } = useAppRailPreferences();
   const { isCollapsed, toggleAppRail } = useAppRailVisibility();
+  const openSidebar = useOpenSidebar();
   // derived values
   const isWorkspaceSettingsPath = pathname.includes(`/${workspaceSlug}/settings`) && !projectId;
   const showLabel = preferences.displayMode === "icon_with_label";
@@ -65,6 +67,7 @@ export const AppRailRoot = observer(() => {
                   href: `/${workspaceSlug}/settings`,
                   isActive: isWorkspaceSettingsPath,
                   showLabel,
+                  onClick: openSidebar,
                 }}
               />
             </div>

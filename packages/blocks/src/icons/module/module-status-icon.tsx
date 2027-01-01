@@ -12,8 +12,10 @@ import {
   ModulePaused,
   ModulePlanned,
 } from "@makeplane/propel/icons";
+import { MODULE_STATUS_COLORS } from "@plane/constants";
+import { ModuleDeliveredIcon } from "./delivered";
 
-export type ModuleStatus = "backlog" | "planned" | "in-progress" | "paused" | "completed" | "cancelled";
+export type ModuleStatus = "backlog" | "planned" | "in-progress" | "paused" | "completed" | "delivered" | "cancelled";
 
 /** @deprecated Use ModuleStatus instead. */
 export type TModuleStatus = ModuleStatus;
@@ -25,11 +27,25 @@ export type ModuleStatusIconProps = {
   width?: string;
 };
 
+const ICONS = {
+  backlog: ModuleBacklog,
+  planned: ModulePlanned,
+  "in-progress": ModuleInProgress,
+  paused: ModulePaused,
+  completed: ModuleCompleted,
+  delivered: ModuleDeliveredIcon,
+  cancelled: ModuleCancelled,
+};
+
+/** Drawn in the colour the module widgets use for the same status. */
 export function ModuleStatusIcon({ status, className, height = "12px", width = "12px" }: ModuleStatusIconProps) {
-  if (status === "backlog") return <ModuleBacklog className={className} height={height} width={width} />;
-  else if (status === "cancelled") return <ModuleCancelled className={className} height={height} width={width} />;
-  else if (status === "completed") return <ModuleCompleted className={className} height={height} width={width} />;
-  else if (status === "in-progress") return <ModuleInProgress className={className} height={height} width={width} />;
-  else if (status === "paused") return <ModulePaused className={className} height={height} width={width} />;
-  else return <ModulePlanned className={className} height={height} width={width} />;
+  const Icon = ICONS[status] ?? ModulePlanned;
+  return (
+    <Icon
+      className={className}
+      height={height}
+      width={width}
+      color={MODULE_STATUS_COLORS[status] ?? MODULE_STATUS_COLORS.planned}
+    />
+  );
 }

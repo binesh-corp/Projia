@@ -8,10 +8,10 @@ from django.db import models
 from django.db.models import Q
 
 # Module imports
-from .project import ProjectBaseModel
+from .workspace import WorkspaceBaseModel
 
 
-class MindMap(ProjectBaseModel):
+class MindMap(WorkspaceBaseModel):
     name = models.CharField(max_length=255)
 
     class Meta:
@@ -21,10 +21,10 @@ class MindMap(ProjectBaseModel):
         ordering = ("-created_at",)
 
     def __str__(self):
-        return f"{self.name} <{self.project.name}>"
+        return f"{self.name} <{self.project.name if self.project else self.workspace.name}>"
 
 
-class MindMapNode(ProjectBaseModel):
+class MindMapNode(WorkspaceBaseModel):
     # A palette name chosen by the user; empty is the default card.
     COLORS = ("", "red", "orange", "yellow", "green", "blue", "purple", "pink")
 
@@ -74,7 +74,7 @@ class MindMapNode(ProjectBaseModel):
         return self.text or str(self.id)
 
 
-class MindMapLink(ProjectBaseModel):
+class MindMapLink(WorkspaceBaseModel):
     mindmap = models.ForeignKey(MindMap, on_delete=models.CASCADE, related_name="links")
     source = models.ForeignKey(MindMapNode, on_delete=models.CASCADE, related_name="links_out")
     target = models.ForeignKey(MindMapNode, on_delete=models.CASCADE, related_name="links_in")

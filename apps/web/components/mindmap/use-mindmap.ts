@@ -14,6 +14,13 @@ import { MindmapService } from "@/services/mindmap.service";
 
 const mindmapService = new MindmapService();
 
+export const mindmapKey = (workspaceSlug: string, projectId: string | null, mindmapId: string) => [
+  "mindmap",
+  workspaceSlug,
+  projectId ?? "workspace",
+  mindmapId,
+];
+
 export type TUseMindmap = {
   mindmap: TMindmap | undefined;
   isLoading: boolean;
@@ -33,9 +40,9 @@ export type TUseMindmap = {
  * Loads one mindmap and exposes its write actions. Writes are not optimistic: each action calls
  * the API, then revalidates the map. On failure the action toasts the error and rethrows it.
  */
-export const useMindmap = (workspaceSlug: string, projectId: string, mindmapId: string): TUseMindmap => {
+export const useMindmap = (workspaceSlug: string, projectId: string | null, mindmapId: string): TUseMindmap => {
   const { t } = useTranslation();
-  const swrKey = workspaceSlug && projectId && mindmapId ? ["mindmap", workspaceSlug, projectId, mindmapId] : null;
+  const swrKey = workspaceSlug && mindmapId ? mindmapKey(workspaceSlug, projectId, mindmapId) : null;
 
   const { data, error, isLoading, mutate } = useSWR<TMindmap>(swrKey, () =>
     mindmapService.retrieve(workspaceSlug, projectId, mindmapId)
@@ -148,6 +155,7 @@ export const useMindmap = (workspaceSlug: string, projectId: string, mindmapId: 
   };
 
   const fillFromModules = async (): Promise<number> => {
+    if (!projectId) return 0;
     try {
       const result = await mindmapService.fillFromModules(workspaceSlug, projectId, mindmapId);
       await mutate();
@@ -158,6 +166,7 @@ export const useMindmap = (workspaceSlug: string, projectId: string, mindmapId: 
   };
 
   const createTasks = async (addToActiveCycle: boolean): Promise<{ created: number; skipped: number }> => {
+    if (!projectId) return { created: 0, skipped: 0 };
     try {
       const result = await mindmapService.createTasks(workspaceSlug, projectId, mindmapId, addToActiveCycle);
       await mutate();

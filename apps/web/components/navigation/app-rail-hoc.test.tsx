@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
   teamDashboard: false,
   chat: true,
   unread: 0,
+  mindmaps: true,
   pathname: "/acme/",
 }));
 const captured = vi.hoisted(() => ({
@@ -50,6 +51,10 @@ vi.mock("@/hooks/use-workspace-paths", () => ({
   }),
 }));
 
+vi.mock("@/components/mindmap/access", () => ({
+  useMindmapAccess: () => ({ canUseWorkspaceMaps: state.mindmaps }),
+}));
+
 import { withDockItems } from "./app-rail-hoc";
 
 function Wrapped(props: {
@@ -73,6 +78,7 @@ describe("withDockItems", () => {
     state.teamDashboard = false;
     state.chat = true;
     state.unread = 0;
+    state.mindmaps = true;
     state.pathname = "/acme/";
     captured.labels = [];
     captured.hrefs = {};
@@ -123,6 +129,7 @@ describe("withDockItems", () => {
       "sidebar.work_spaces",
       "sidebar.teams",
       "sidebar.projects",
+      "mindmap.title",
       "chat.menu",
     ]);
   });
@@ -132,7 +139,7 @@ describe("withDockItems", () => {
 
     render(<Rail />);
 
-    expect(captured.labels).toEqual(["sidebar.projects", "home.tabs.my_work", "chat.menu"]);
+    expect(captured.labels).toEqual(["sidebar.projects", "home.tabs.my_work", "mindmap.title", "chat.menu"]);
   });
 
   it("opens Chat below Projects, with everything unread on it", () => {
@@ -165,6 +172,24 @@ describe("withDockItems", () => {
 
     expect(captured.hrefs["home.tabs.my_work"]).toBe("/acme/my-work-items/");
     expect(captured.active).toEqual(["home.tabs.my_work"]);
+  });
+
+  it.each(["modern", "classic"])("offers Mindmap in the %s rail, and only there marks it active", (template) => {
+    state.template = template;
+    state.pathname = "/acme/mindmaps/m1/";
+
+    render(<Rail />);
+
+    expect(captured.hrefs["mindmap.title"]).toBe("/acme/mindmaps/");
+    expect(captured.active).toEqual(["mindmap.title"]);
+  });
+
+  it("has no Mindmap for those who may not use workspace maps", () => {
+    state.mindmaps = false;
+
+    render(<Rail />);
+
+    expect(captured.labels).not.toContain("mindmap.title");
   });
 
   it("keeps My work from guests", () => {

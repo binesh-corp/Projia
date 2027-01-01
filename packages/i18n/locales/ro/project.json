@@ -343,6 +343,7 @@
       "in_progress": "În desfășurare",
       "paused": "În pauză",
       "completed": "Finalizat",
+      "delivered": "Livrat",
       "cancelled": "Anulat"
     },
     "layout": {

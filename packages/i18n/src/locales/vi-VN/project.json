@@ -343,6 +343,7 @@
       "in_progress": "Đang tiến hành",
       "paused": "Đã tạm dừng",
       "completed": "Đã hoàn thành",
+      "delivered": "Đã bàn giao",
       "cancelled": "Đã hủy"
     },
     "layout": {

@@ -1,5 +1,8 @@
 {
   "mindmap": {
+    "scope": "Belongs to",
+    "workspace": "Workspace",
+    "locked": "Linked to its project's modules, work items or members, so it cannot be moved.",
     "title": "Mindmap",
     "default_name": "New mindmap",
     "new": "New mindmap",

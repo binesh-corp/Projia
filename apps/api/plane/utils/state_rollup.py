@@ -43,13 +43,17 @@ def issue_target(child_groups: list[str], current_group: str) -> str | None:
     return None
 
 
+# a delivered module is a finished one that was also handed over
+DONE_MODULE_STATUSES = ("completed", "delivered")
+
+
 def module_target(child_done: list[bool], current_status: str) -> str | None:
     """Return the status the module should move to, or None to leave it."""
     if not child_done:
         return None
     if all(child_done):
-        return None if current_status == "completed" else "completed"
-    if current_status == "completed":
+        return None if current_status in DONE_MODULE_STATUSES else "completed"
+    if current_status in DONE_MODULE_STATUSES:
         return "in-progress"
     return None
 
@@ -146,7 +150,7 @@ def _recompute_module(module) -> bool:
     child_statuses = Module.objects.filter(parent_id=module.pk, archived_at__isnull=True).values_list(
         "status", flat=True
     )
-    flags += [status == "completed" for status in child_statuses if status != "cancelled"]
+    flags += [status in DONE_MODULE_STATUSES for status in child_statuses if status != "cancelled"]
 
     target = module_target(flags, module.status)
     if target is None:
@@ -209,9 +213,9 @@ def open_work_rejection_for_module(instance, new_status) -> dict | None:
     Counts the way `_recompute_module` does: live direct member work items that are not done or
     cancelled, plus non-archived child modules that are not completed or cancelled.
     """
-    if instance is None or instance.pk is None or new_status != "completed":
+    if instance is None or instance.pk is None or new_status not in DONE_MODULE_STATUSES:
         return None
-    if instance.status == "completed":
+    if instance.status in DONE_MODULE_STATUSES:
         return None
     if not state_rollup_enabled(instance.workspace):
         return None
@@ -222,7 +226,7 @@ def open_work_rejection_for_module(instance, new_status) -> dict | None:
     )
     open_children = (
         Module.objects.filter(parent_id=instance.pk, archived_at__isnull=True)
-        .exclude(status__in=["cancelled", "completed"])
+        .exclude(status__in=["cancelled", *DONE_MODULE_STATUSES])
         .exists()
     )
     if not (open_members or open_children):

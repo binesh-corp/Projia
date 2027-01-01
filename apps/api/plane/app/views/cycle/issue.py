@@ -22,7 +22,7 @@ from rest_framework.response import Response
 from .. import BaseViewSet
 from plane.app.serializers import CycleIssueSerializer
 from plane.bgtasks.issue_activities_task import issue_activity
-from plane.db.models import Cycle, CycleIssue, Issue, FileAsset, IssueLink
+from plane.db.models import Cycle, CycleIssue, Issue, FileAsset, IssueLink, Project
 from plane.utils.grouper import (
     issue_group_values,
     issue_on_results,
@@ -33,6 +33,7 @@ from plane.utils.order_queryset import order_issue_queryset
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
 from plane.app.permissions import allow_permission, ROLE
 from plane.utils.host import base_host
+from plane.utils.cycle_dates import memberships, sync_cycle_dates
 from plane.utils.filters import ComplexFilterBackend
 from plane.utils.filters import IssueFilterSet
 from plane.billing.services.entitlements import CYCLES_FLAG_CODE
@@ -279,6 +280,9 @@ class CycleIssueViewSet(BaseViewSet):
             batch_size=10,
         )
 
+        project = cycle.project
+        previous = memberships(project, pk__in=[cycle_issue.pk for cycle_issue in cycle_issues])
+
         # Updated Issues
         updated_records = []
         update_cycle_issue_activity = []
@@ -300,6 +304,7 @@ class CycleIssueViewSet(BaseViewSet):
 
         # Update the cycle issues
         CycleIssue.objects.bulk_update(updated_records, ["cycle_id"], batch_size=100)
+        sync_cycle_dates(project, [*new_issues, *previous], actor_id=request.user.id, cycle=cycle, previous=previous)
         # Capture Issue Activity
         issue_activity.delay(
             type="cycle.activity.created",
@@ -343,5 +348,8 @@ class CycleIssueViewSet(BaseViewSet):
             notification=True,
             origin=base_host(request=request, is_app=True),
         )
+        project = Project.objects.get(pk=project_id, workspace__slug=slug)
+        previous = memberships(project, issue_id=issue_id, cycle_id=cycle_id)
         cycle_issue.delete()
+        sync_cycle_dates(project, list(previous), actor_id=request.user.id, previous=previous)
         return Response(status=status.HTTP_204_NO_CONTENT)

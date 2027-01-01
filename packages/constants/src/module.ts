@@ -22,9 +22,10 @@ export const MODULE_STATUS_COLORS: {
   [key in TModuleStatus]: string;
 } = {
   backlog: "#a3a3a2",
-  planned: "#3f76ff",
+  planned: "#8b5cf6",
   paused: "#525252",
   completed: "#16a34a",
+  delivered: "#2563eb",
   cancelled: "#ef4444",
   "in-progress": "#f39e1f",
 };
@@ -68,6 +69,13 @@ export const MODULE_STATUS: {
     i18n_label: "project_modules.status.completed",
     value: "completed",
     color: MODULE_STATUS_COLORS.completed,
+    textColor: "text-success-primary",
+    bgColor: "bg-success-subtle",
+  },
+  {
+    i18n_label: "project_modules.status.delivered",
+    value: "delivered",
+    color: MODULE_STATUS_COLORS.delivered,
     textColor: "text-success-primary",
     bgColor: "bg-success-subtle",
   },

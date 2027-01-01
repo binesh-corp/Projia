@@ -343,6 +343,7 @@
       "in_progress": "진행 중",
       "paused": "일시 중지됨",
       "completed": "완료됨",
+      "delivered": "납품됨",
       "cancelled": "취소됨"
     },
     "layout": {

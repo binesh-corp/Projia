@@ -103,7 +103,7 @@ export const useModuleMenuItems = (props: UseModuleMenuItemsProps): MenuResult =
 
   const isArchived = !!moduleDetails?.archived_at;
   const moduleState = moduleDetails?.status?.toLocaleLowerCase();
-  const isInArchivableGroup = !!moduleState && ["completed", "cancelled"].includes(moduleState);
+  const isInArchivableGroup = !!moduleState && ["completed", "delivered", "cancelled"].includes(moduleState);
 
   // Assemble final menu items - order defined here
   const items = [

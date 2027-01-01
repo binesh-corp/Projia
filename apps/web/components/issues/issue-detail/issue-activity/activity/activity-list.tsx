@@ -24,6 +24,7 @@ import {
   IssueStartDateActivity,
   IssueTargetDateActivity,
   IssueCycleActivity,
+  IssueCycleDatesActivity,
   IssueModuleActivity,
   IssueLabelActivity,
   IssueLinkActivity,
@@ -81,6 +82,8 @@ export const IssueActivityItem = observer(function IssueActivityItem(props: TIss
       return <IssueTargetDateActivity {...componentDefaultProps} showIssue={false} />;
     case "cycles":
       return <IssueCycleActivity {...componentDefaultProps} />;
+    case "cycle_dates":
+      return <IssueCycleDatesActivity {...componentDefaultProps} />;
     case "modules":
       return <IssueModuleActivity {...componentDefaultProps} />;
     case "labels":

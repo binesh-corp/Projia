@@ -31,7 +31,7 @@ DEFAULT_STATES = [
     },
     {
         "name": "Todo",
-        "color": "#60646C",
+        "color": "#8b5cf6",
         "sequence": 25000,
         "group": StateGroup.UNSTARTED.value,
     },

@@ -343,6 +343,7 @@
       "in_progress": "В процес",
       "paused": "На пауза",
       "completed": "Завършен",
+      "delivered": "Предаден",
       "cancelled": "Отменен"
     },
     "layout": {

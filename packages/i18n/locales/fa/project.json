@@ -343,6 +343,7 @@
       "in_progress": "در حال انجام",
       "paused": "متوقف‌شده",
       "completed": "تکمیل‌شده",
+      "delivered": "تحویل شده",
       "cancelled": "لغوشده"
     },
     "layout": {

@@ -19,10 +19,12 @@ from django.utils import timezone
 from plane.db.models import (
     Issue,
     IssueAssignee,
+    MindMap,
     MindMapLink,
     MindMapNode,
     Module,
     ProjectMember,
+    WorkspaceMember,
 )
 
 # Sentinel for "argument not passed" (None is a meaningful value for parent_id and module_id).
@@ -56,6 +58,36 @@ def _get_node(mindmap, node_id, error):
     return node
 
 
+def _check_has_project(mindmap):
+    if mindmap.project_id is None:
+        raise MindMapRuleError("Task nodes need a project.")
+
+
+def is_locked(mindmap, nodes) -> bool:
+    """A project map tied to modules, work items or people cannot leave its project. A workspace map is
+    never locked: its people only have to be members of the project it goes to."""
+    if mindmap.project_id is None:
+        return False
+    return any(node.module_id or node.issue_id or node.assignee_ids for node in nodes)
+
+
+def move_mindmap(mindmap, project_id) -> None:
+    """Move the map and everything in it to another project, or to the workspace (None)."""
+    nodes = list(_live_nodes(mindmap))
+    if is_locked(mindmap, nodes):
+        raise MindMapRuleError("This map is linked to its project's modules, work items or members.")
+    people = {str(user_id) for node in nodes for user_id in node.assignee_ids}
+    if project_id and people - _assignable(project_id, mindmap.workspace_id, people):
+        raise MindMapRuleError("Some people assigned on this map are not members of that project.")
+    if project_id is None and any(node.is_task for node in nodes):
+        raise MindMapRuleError("Turn the task nodes into notes before moving the map to the workspace.")
+    mindmap.project_id = project_id
+    # queryset updates: `save` would not reach the soft-deleted rows
+    MindMap.objects.filter(pk=mindmap.pk).update(project_id=project_id, updated_at=timezone.now())
+    MindMapNode.all_objects.filter(mindmap_id=mindmap.pk).update(project_id=project_id)
+    MindMapLink.all_objects.filter(mindmap_id=mindmap.pk).update(project_id=project_id)
+
+
 def _check_module(mindmap, module_id):
     """A bindable module is live, not archived and in the same project as the map."""
     try:
@@ -76,22 +108,30 @@ def _check_issue(mindmap, issue_id):
         raise MindMapRuleError("This work item is not available in this project.")
 
 
+def _assignable(project_id, workspace_id, user_ids) -> set:
+    """Which of the users may be assigned in the project, or in the workspace when there is no project."""
+    members = (
+        ProjectMember.objects.filter(project_id=project_id)
+        if project_id
+        else WorkspaceMember.objects.filter(workspace_id=workspace_id)
+    )
+    rows = members.filter(member_id__in=user_ids, role__gte=15, is_active=True).values_list("member_id", flat=True)
+    return {str(member_id) for member_id in rows}
+
+
 def clean_assignee_ids(mindmap, assignee_ids) -> list:
-    """The given people, once each, all of them members of the project who may be assigned work."""
+    """The given people, once each, all of them members of the map's project (or of the workspace, for a
+    workspace map) who may be assigned work."""
     if not isinstance(assignee_ids, list):
         raise MindMapRuleError("The assignees must be a list.")
     wanted = list(dict.fromkeys(str(value) for value in assignee_ids))
     try:
-        members = {
-            str(member_id)
-            for member_id in ProjectMember.objects.filter(
-                project_id=mindmap.project_id, member_id__in=wanted, role__gte=15, is_active=True
-            ).values_list("member_id", flat=True)
-        }
+        members = _assignable(mindmap.project_id, mindmap.workspace_id, wanted)
     except (ValueError, TypeError, ValidationError):
         members = set()
     if any(value not in members for value in wanted):
-        raise MindMapRuleError("Only members of this project can be assigned.")
+        scope = "project" if mindmap.project_id else "workspace"
+        raise MindMapRuleError(f"Only members of this {scope} can be assigned.")
     return wanted
 
 
@@ -206,7 +246,14 @@ def serialize_mindmap(mindmap, only_created_by=None) -> dict:
         for link in MindMapLink.objects.filter(mindmap=mindmap)
     ]
 
-    return {"id": mindmap.id, "name": mindmap.name, "nodes": serialized_nodes, "links": links}
+    return {
+        "id": mindmap.id,
+        "name": mindmap.name,
+        "project_id": mindmap.project_id,
+        "is_locked": is_locked(mindmap, nodes),
+        "nodes": serialized_nodes,
+        "links": links,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -230,6 +277,8 @@ def create_node(mindmap, *, parent_id, text, module_id, is_task=False) -> MindMa
 
     if not isinstance(is_task, bool):
         raise MindMapRuleError("The task flag must be true or false.")
+    if is_task:
+        _check_has_project(mindmap)
 
     with transaction.atomic():
         return _new_node(
@@ -274,6 +323,9 @@ def update_node(
         if module_id is not None:
             _check_module(mindmap, module_id)
         node.module_id = module_id
+
+    if is_task:
+        _check_has_project(mindmap)
 
     if is_task is not None:
         node.is_task = is_task

@@ -5,7 +5,8 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { progressPercent } from "./progress";
+import { colorHex } from "./colors";
+import { progressColor, progressPercent } from "./progress";
 
 describe("progressPercent", () => {
   it("is 0 when there is no rollup or no work items", () => {
@@ -16,5 +17,22 @@ describe("progressPercent", () => {
     expect(progressPercent({ completed_issues: 1, total_issues: 3 })).toBe(33);
     expect(progressPercent({ completed_issues: 2, total_issues: 3 })).toBe(67);
     expect(progressPercent({ completed_issues: 4, total_issues: 4 })).toBe(100);
+  });
+});
+
+describe("progressColor", () => {
+  it.each([
+    [0, "red"],
+    [25, "red"],
+    [26, "orange"],
+    [50, "orange"],
+    [51, "yellow"],
+    [75, "yellow"],
+    [76, "blue"],
+    [90, "blue"],
+    [91, "green"],
+    [100, "green"],
+  ])("colours %i%% %s", (percent, color) => {
+    expect(progressColor(percent)).toBe(colorHex(color));
   });
 });

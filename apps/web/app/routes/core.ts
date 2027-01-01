@@ -97,6 +97,15 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(":workspaceSlug/my-work-items", "./(all)/[workspaceSlug]/(projects)/my-work-items/page.tsx"),
         ]),
 
+        // Mindmaps: every map of the workspace and its projects
+        layout("./(all)/[workspaceSlug]/(projects)/mindmaps/layout.tsx", [
+          route(":workspaceSlug/mindmaps", "./(all)/[workspaceSlug]/(projects)/mindmaps/page.tsx"),
+          route(
+            ":workspaceSlug/mindmaps/:mindmapId",
+            "./(all)/[workspaceSlug]/(projects)/mindmaps/[mindmapId]/page.tsx"
+          ),
+        ]),
+
         // Drafts
         layout("./(all)/[workspaceSlug]/(projects)/drafts/layout.tsx", [
           route(":workspaceSlug/drafts", "./(all)/[workspaceSlug]/(projects)/drafts/page.tsx"),

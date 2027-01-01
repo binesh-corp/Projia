@@ -130,12 +130,14 @@ export function IconsGroup({ template }: TIconsGroupProps) {
         description="Status glyph for modules: backlog, planned, in progress, paused, completed and cancelled."
       >
         <DSVariant label="module status">
-          {(["backlog", "planned", "in-progress", "paused", "completed", "cancelled"] as const).map((status) => (
-            <span key={status} className="flex items-center gap-1.5 text-12 text-secondary">
-              <ModuleStatusIcon status={status} />
-              {status}
-            </span>
-          ))}
+          {(["backlog", "planned", "in-progress", "paused", "completed", "delivered", "cancelled"] as const).map(
+            (status) => (
+              <span key={status} className="flex items-center gap-1.5 text-12 text-secondary">
+                <ModuleStatusIcon status={status} />
+                {status}
+              </span>
+            )
+          )}
         </DSVariant>
       </DSComponent>
 
