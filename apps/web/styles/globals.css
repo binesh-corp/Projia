@@ -23,6 +23,8 @@
 :root[data-ds-template] {
   --font-body: "Vazirmatn", Inter, "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
   --font-heading: "Vazirmatn", Inter, "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+  /* The editor has its own font variable; without this it keeps Inter, which has no Persian letters. */
+  --font-editor-sans: var(--font-body);
 }
 @plugin "@tailwindcss/typography";
 
