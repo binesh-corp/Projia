@@ -14,10 +14,11 @@ type Props = {
   onZoomOut: () => void;
   onReset: () => void;
   onFit: () => void;
-  onFill: () => void;
+  /** Left out on a workspace map, which has no modules or work items. */
+  onFill?: () => void;
   /** Task nodes waiting for their work item. */
   pendingTasks: number;
-  onCreateTasks: () => void;
+  onCreateTasks?: () => void;
 };
 
 const BUTTON =
@@ -61,7 +62,7 @@ export function MindmapToolbar({
         <div className="pointer-events-auto w-80 max-w-full rounded-xl border border-subtle bg-surface-1 p-3 shadow-raised-200">
           <p className="mb-2 text-13 font-semibold text-primary">{t("mindmap.shortcuts")}</p>
           <dl className="space-y-1.5">
-            {SHORTCUTS.map(([name, keys]) => (
+            {SHORTCUTS.filter(([name]) => onCreateTasks || name !== "task").map(([name, keys]) => (
               <div key={name} className="flex items-center justify-between gap-3 text-12">
                 <dt className="text-secondary">{t(`mindmap.shortcut.${name}`)}</dt>
                 <dd className="rounded-md border border-subtle bg-layer-1 px-1.5 py-0.5 text-11 text-tertiary">
@@ -106,15 +107,19 @@ export function MindmapToolbar({
         <button type="button" onClick={onFit} className={BUTTON}>
           {t("mindmap.fit")}
         </button>
-        <button type="button" onClick={onFill} className={BUTTON}>
-          {t("mindmap.fill_from_modules")}
-        </button>
-        <button type="button" onClick={onCreateTasks} className={`${BUTTON} gap-1.5 font-medium`}>
-          {t("mindmap.tasks.create")}
-          {pendingTasks > 0 && (
-            <span className="rounded-full bg-accent-primary px-1.5 text-10 text-on-color">{pendingTasks}</span>
-          )}
-        </button>
+        {onFill && (
+          <button type="button" onClick={onFill} className={BUTTON}>
+            {t("mindmap.fill_from_modules")}
+          </button>
+        )}
+        {onCreateTasks && (
+          <button type="button" onClick={onCreateTasks} className={`${BUTTON} gap-1.5 font-medium`}>
+            {t("mindmap.tasks.create")}
+            {pendingTasks > 0 && (
+              <span className="rounded-full bg-accent-primary px-1.5 text-10 text-on-color">{pendingTasks}</span>
+            )}
+          </button>
+        )}
         <button
           type="button"
           aria-label={t("mindmap.shortcuts")}

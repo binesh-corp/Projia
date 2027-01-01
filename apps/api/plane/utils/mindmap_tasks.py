@@ -19,6 +19,7 @@ from plane.app.serializers import IssueCreateSerializer
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.bgtasks.webhook_task import model_activity
 from plane.db.models import Cycle, CycleIssue, Issue, IssueAssignee, MindMapNode
+from plane.utils.cycle_dates import sync_cycle_dates
 from plane.utils.mindmap import MindMapRuleError
 
 NAME_LENGTH = 255
@@ -92,6 +93,9 @@ def create_tasks(mindmap, project, actor, *, cycle, origin) -> tuple[int, int]:
                 for issue, _ in created
             ]
         )
+
+    if records:
+        sync_cycle_dates(project, [str(issue.pk) for issue, _ in created], actor_id=actor.id, cycle=cycle)
 
     def record_activity():
         epoch = int(timezone.now().timestamp())

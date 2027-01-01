@@ -114,6 +114,9 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
   const attributeLabel = (attribute: TProjectAttribute | null): string =>
     attribute?.type === WORK_ITEMS_ATTRIBUTE_TYPE ? t("common.work_items") : (attribute?.name ?? "");
 
+  const completedModules = report?.module_status.completed ?? 0;
+  const deliveredModules = report?.module_status.delivered ?? 0;
+
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-subtle bg-layer-1 p-4">
       <div className="flex items-center justify-between gap-3">
@@ -211,10 +214,10 @@ export const HomeProjectReportCard = observer(function HomeProjectReportCard(pro
               <StatWidget
                 label={t("home.project_report.widgets.modules")}
                 value={String(report.modules.length)}
-                hint={t("home.project_report.widgets.modules_hint", {
-                  count: report.module_status.completed ?? 0,
-                })}
-                tone={report.module_status.completed > 0 ? "success" : "info"}
+                hint={`${t("home.project_report.widgets.modules_hint", {
+                  count: completedModules,
+                })} · ${deliveredModules} ${t("project_modules.status.delivered")}`}
+                tone={completedModules + deliveredModules > 0 ? "success" : "info"}
               />
             </section>
           )}

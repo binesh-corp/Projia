@@ -34,6 +34,7 @@ import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IIssueActivity } from "@plane/types";
 import { renderFormattedDate, generateWorkItemLink, capitalizeFirstLetter } from "@plane/utils";
 import type { CalendarSystem } from "@plane/blocks/property-select";
+import { CycleDatesMessage } from "@/components/issues/cycle-dates-message";
 // helpers
 import { WorkItemChangeMessage } from "@/components/issues/issue-detail/issue-activity/change-message";
 import { useLabel } from "@/hooks/store/use-label";
@@ -162,6 +163,7 @@ const INBOX_ACTIVITY_IDS: Record<string, string> = {
   "2": "intake_duplicate",
 };
 
+// oxlint-disable-next-line unicorn/prefer-set-has -- a short list, searched once per row
 const PRIORITIES = ["urgent", "high", "medium", "low", "none"];
 
 function PriorityName({ value }: { value: string | null | undefined }) {
@@ -377,6 +379,12 @@ const activityDetails: {
     },
 
     icon: <CyclesOutline height={12} width={12} className="text-secondary" aria-hidden="true" />,
+  },
+  cycle_dates: {
+    message: (activity) => (
+      <CycleDatesMessage cycle={activity.comment} oldValue={activity.old_value} newValue={activity.new_value} />
+    ),
+    icon: <CalendarOutline height={12} width={12} className="text-secondary" aria-hidden="true" />,
   },
   modules: {
     message: (activity, showIssue, workspaceSlug) => {

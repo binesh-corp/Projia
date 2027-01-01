@@ -33,7 +33,7 @@ import "@fontsource/material-symbols-rounded";
 // oxlint-disable-next-line eslint-plugin-import(no-unassigned-import): font CSS is loaded for its side effect
 import "@fontsource/ibm-plex-mono";
 
-const APP_TITLE = "Projia | Simple, extensible, open-source project management tool.";
+const APP_TITLE = "Projia";
 
 export const links: LinksFunction = () => [
   { rel: "icon", type: "image/png", sizes: "32x32", href: favicon32 },

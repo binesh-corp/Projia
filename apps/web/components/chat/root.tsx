@@ -5,17 +5,28 @@
  */
 
 import { useState } from "react";
+import type { CSSProperties } from "react";
 import { observer } from "mobx-react";
 import { useSearchParams } from "next/navigation";
+import { SIDEBAR_WIDTH } from "@plane/constants";
+import { useLocalStorage } from "@plane/hooks";
 import { useTranslation } from "@plane/i18n";
+import { PreferencesOutline } from "@makeplane/propel/icons";
+import { Icon } from "@makeplane/propel/components/icon";
+import { IconButton } from "@makeplane/propel/components/icon-button";
 import { cn } from "@plane/utils";
 // components
+import { AppHeader } from "@/components/core/app-header";
+import { CustomizeNavigationDialog } from "@/components/navigation/customize-navigation-dialog";
+import { AppSidebarToggleButton } from "@/components/sidebar/sidebar-toggle-button";
 import { SidebarQuickActions } from "@/components/workspace/sidebar/quick-actions";
 // hooks
+import { useAppTheme } from "@/hooks/store/use-app-theme";
 import { useChat } from "@/hooks/store/use-chat";
 // local
 import { ChatConversationList } from "./conversation-list";
 import { ChatConversationView } from "./conversation-view";
+import { ChatHeader } from "./header";
 import { NewChatModal } from "./new-chat-modal";
 import { ChatNotificationList } from "./notification-list";
 import { ChatUnreadBadge } from "./unread-badge";
@@ -27,6 +38,10 @@ export const ChatRoot = observer(function ChatRoot({ workspaceSlug, conversation
   const { t } = useTranslation();
   const chat = useChat();
   const searchParams = useSearchParams();
+  const { sidebarCollapsed } = useAppTheme();
+  const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
+  // the width the user gave the side bar on other pages
+  const { storedValue: sideBarWidth } = useLocalStorage("sidebarWidth", SIDEBAR_WIDTH);
   const [tab, setTab] = useState<"conversations" | "notifications">("conversations");
   const [isNewOpen, setIsNewOpen] = useState(false);
   const conversation = conversationId ? chat.getConversation(conversationId) : undefined;
@@ -39,11 +54,28 @@ export const ChatRoot = observer(function ChatRoot({ workspaceSlug, conversation
   return (
     <div className="flex h-full min-h-0 w-full">
       <aside
-        className={cn("flex min-h-0 w-full shrink-0 flex-col border-subtle md:w-72 md:border-e", {
+        style={{ "--side-bar-width": `${sideBarWidth ?? SIDEBAR_WIDTH}px` } as CSSProperties}
+        // border-r as on the other side bars, so right-to-left draws no extra line beside the conversation
+        className={cn("flex min-h-0 w-full shrink-0 flex-col border-subtle md:w-[var(--side-bar-width)] md:border-r", {
           "hidden md:flex": conversationId,
+          // the list is this page's side bar; a narrow screen keeps it, being all there is to see
+          "md:hidden": sidebarCollapsed,
         })}
       >
-        <div className="flex flex-col gap-2 p-2 pb-0">
+        <div className="flex flex-col gap-3 px-3 pt-2.5">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <span className="text-body-md-medium text-primary">{t("chat.menu")}</span>
+            <div className="flex items-center gap-2">
+              <IconButton
+                size="md"
+                variant="ghost"
+                icon={<Icon icon={PreferencesOutline} />}
+                aria-label={t("customize_navigation")}
+                onClick={() => setIsCustomizeOpen(true)}
+              />
+              <AppSidebarToggleButton />
+            </div>
+          </div>
           <SidebarQuickActions />
           <button
             type="button"
@@ -78,20 +110,24 @@ export const ChatRoot = observer(function ChatRoot({ workspaceSlug, conversation
         </div>
       </aside>
 
-      <div className={cn("min-h-0 min-w-0 flex-1", { "hidden md:block": !conversationId })}>
-        {conversation ? (
-          <ChatConversationView
-            workspaceSlug={workspaceSlug}
-            conversation={conversation}
-            targetId={searchParams.get("message") ?? undefined}
-            backHref={`/${workspaceSlug}/chat`}
-          />
-        ) : (
-          <p className="p-8 text-center text-body-xs-regular text-tertiary">
-            {conversationId && !chat.isLoaded ? t("chat.loading") : t("chat.select_chat")}
-          </p>
-        )}
+      <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col", { "hidden md:flex": !conversationId })}>
+        <AppHeader header={<ChatHeader />} />
+        <div className="min-h-0 flex-1">
+          {conversation ? (
+            <ChatConversationView
+              workspaceSlug={workspaceSlug}
+              conversation={conversation}
+              targetId={searchParams.get("message") ?? undefined}
+              backHref={`/${workspaceSlug}/chat`}
+            />
+          ) : (
+            <p className="p-8 text-center text-body-xs-regular text-tertiary">
+              {conversationId && !chat.isLoaded ? t("chat.loading") : t("chat.select_chat")}
+            </p>
+          )}
+        </div>
       </div>
+      <CustomizeNavigationDialog isOpen={isCustomizeOpen} onClose={() => setIsCustomizeOpen(false)} />
       <NewChatModal workspaceSlug={workspaceSlug} isOpen={isNewOpen} onClose={() => setIsNewOpen(false)} />
     </div>
   );

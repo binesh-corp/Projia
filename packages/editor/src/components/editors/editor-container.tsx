@@ -16,6 +16,8 @@ import { CORE_EXTENSIONS } from "@/constants/extension";
 // components
 import type { TCollabValue } from "@/contexts";
 import { LinkContainer } from "@/components/link-container";
+// helpers
+import { hideOwnSideMenu } from "@/helpers/side-menu";
 // plugins
 import { nodeHighlightPluginKey } from "@/plugins/highlight";
 // types
@@ -153,15 +155,12 @@ export function EditorContainer(props: Props) {
     }
   };
 
-  const handleContainerMouseLeave = () => {
-    const dragHandleElement = document.querySelector("#editor-side-menu");
-    if (!dragHandleElement?.classList.contains("side-menu-hidden")) {
-      dragHandleElement?.classList.add("side-menu-hidden");
-    }
-  };
+  const handleContainerMouseLeave = () => hideOwnSideMenu(containerRef.current);
 
   return (
     <>
+      {/* a click on the empty area is a mouse shortcut to the text; the keyboard works in the editor inside */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
       <div
         ref={containerRef}
         id={`editor-container-${id}`}

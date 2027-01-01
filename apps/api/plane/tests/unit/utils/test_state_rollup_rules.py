@@ -36,3 +36,14 @@ def test_issue_target(children, current, expected):
 )
 def test_module_target(child_done, current, expected):
     assert module_target(child_done, current) == expected
+
+
+@pytest.mark.parametrize(
+    "child_done,current,expected",
+    [
+        ([True, True], "delivered", None),
+        ([True, False], "delivered", "in-progress"),
+    ],
+)
+def test_module_target_keeps_a_delivered_module(child_done, current, expected):
+    assert module_target(child_done, current) == expected

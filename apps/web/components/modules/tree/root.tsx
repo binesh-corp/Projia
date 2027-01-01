@@ -21,7 +21,7 @@ import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useMember } from "@/hooks/store/use-member";
 import { useModule } from "@/hooks/store/use-module";
 // local imports
-import { TreeRow } from "./row";
+import { TreeBranch, TreeRow } from "./row";
 import { ModuleTreeWorkItems } from "./work-items";
 
 type Props = {
@@ -54,7 +54,7 @@ export const ModuleTreeView = observer(function ModuleTreeView(props: Props) {
     const byDefault = isFiltered && node.isContext;
     const open = isOpen(node.module.id, byDefault);
     return (
-      <div key={node.module.id}>
+      <TreeBranch key={node.module.id} depth={depth}>
         <ModuleRow
           workspaceSlug={workspaceSlug}
           moduleId={node.module.id}
@@ -64,7 +64,7 @@ export const ModuleTreeView = observer(function ModuleTreeView(props: Props) {
           onToggle={() => toggle(node.module.id, byDefault)}
         />
         {open && (
-          <>
+          <div>
             {node.children.map((child) => renderNode(child, depth + 1))}
             <ModuleTreeWorkItems
               workspaceSlug={workspaceSlug}
@@ -72,9 +72,9 @@ export const ModuleTreeView = observer(function ModuleTreeView(props: Props) {
               sourceIds={node.sourceIds}
               depth={depth + 1}
             />
-          </>
+          </div>
         )}
-      </div>
+      </TreeBranch>
     );
   };
 
@@ -92,12 +92,14 @@ export const ModuleTreeView = observer(function ModuleTreeView(props: Props) {
             <span className="text-secondary">{t("module.hierarchy.tree.hidden_modules")}</span>
           </TreeRow>
           {isOpen("hidden", false) && (
-            <ModuleTreeWorkItems
-              workspaceSlug={workspaceSlug}
-              projectId={projectId}
-              sourceIds={hidden.map((m) => m.id)}
-              depth={1}
-            />
+            <div>
+              <ModuleTreeWorkItems
+                workspaceSlug={workspaceSlug}
+                projectId={projectId}
+                sourceIds={hidden.map((m) => m.id)}
+                depth={1}
+              />
+            </div>
           )}
         </>
       )}

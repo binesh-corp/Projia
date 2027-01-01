@@ -343,6 +343,7 @@
       "in_progress": "قيد التنفيذ",
       "paused": "متوقفة",
       "completed": "مكتملة",
+      "delivered": "تم التسليم",
       "cancelled": "ملغاة"
     },
     "layout": {

@@ -6,17 +6,13 @@
 
 import { Outlet } from "react-router";
 // components
-import { ChatHeader } from "@/components/chat/header";
-import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
 
+// The chat list is this area's side bar and runs to the top, so ChatRoot puts the page header beside it.
 export default function ChatLayout() {
   return (
-    <>
-      <AppHeader header={<ChatHeader />} />
-      <ContentWrapper>
-        <Outlet />
-      </ContentWrapper>
-    </>
+    <ContentWrapper>
+      <Outlet />
+    </ContentWrapper>
   );
 }

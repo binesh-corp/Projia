@@ -1111,7 +1111,7 @@ class ModuleArchiveUnarchiveAPIEndpoint(BaseAPIView):
         Only modules with completed status can be archived.
         """
         module = Module.objects.get(pk=pk, project_id=project_id, workspace__slug=slug)
-        if module.status not in ["completed", "cancelled"]:
+        if module.status not in ["completed", "delivered", "cancelled"]:
             return Response(
                 {"error": "Only completed or cancelled modules can be archived"},
                 status=status.HTTP_400_BAD_REQUEST,

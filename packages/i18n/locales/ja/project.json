@@ -343,6 +343,7 @@
       "in_progress": "進行中",
       "paused": "一時停止",
       "completed": "完了",
+      "delivered": "納品済み",
       "cancelled": "キャンセル"
     },
     "layout": {

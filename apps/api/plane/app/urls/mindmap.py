@@ -12,13 +12,27 @@ from plane.app.views import (
     MindMapLinkListEndpoint,
     MindMapLinkDetailEndpoint,
     MindMapFillFromModulesEndpoint,
+    MindMapMoveEndpoint,
     MindMapCreateTasksEndpoint,
     CycleMindMapsEndpoint,
 )
 
 _BASE = "workspaces/<str:slug>/projects/<uuid:project_id>/mindmaps/"
 
+_WORKSPACE_BASE = "workspaces/<str:slug>/mindmaps/"
+_SHARED = (
+    ("", MindMapListEndpoint, "mindmaps"),
+    ("<uuid:mindmap_id>/", MindMapDetailEndpoint, "mindmap-detail"),
+    ("<uuid:mindmap_id>/nodes/", MindMapNodeListEndpoint, "mindmap-nodes"),
+    ("<uuid:mindmap_id>/nodes/<uuid:node_id>/", MindMapNodeDetailEndpoint, "mindmap-node-detail"),
+    ("<uuid:mindmap_id>/links/", MindMapLinkListEndpoint, "mindmap-links"),
+    ("<uuid:mindmap_id>/links/<uuid:link_id>/", MindMapLinkDetailEndpoint, "mindmap-link-detail"),
+    ("<uuid:mindmap_id>/move/", MindMapMoveEndpoint, "mindmap-move"),
+)
+
 urlpatterns = [
+    *[path(_WORKSPACE_BASE + tail, view.as_view(), name=f"workspace-{name}") for tail, view, name in _SHARED],
+    path(_BASE + "<uuid:mindmap_id>/move/", MindMapMoveEndpoint.as_view(), name="project-mindmap-move"),
     path(_BASE, MindMapListEndpoint.as_view(), name="project-mindmaps"),
     path(_BASE + "<uuid:mindmap_id>/", MindMapDetailEndpoint.as_view(), name="project-mindmap-detail"),
     path(_BASE + "<uuid:mindmap_id>/nodes/", MindMapNodeListEndpoint.as_view(), name="project-mindmap-nodes"),

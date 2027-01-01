@@ -12,6 +12,7 @@ import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import {
   ChatOutline,
+  HierarchyOutline,
   HomeOutline,
   Projects,
   TeamspacesOutline,
@@ -20,6 +21,7 @@ import {
 } from "@makeplane/propel/icons";
 import { COMPANY_DASHBOARD_FLAG_CODE } from "@/components/company-dashboard/access";
 import { useWorkspaceFeatureAccess } from "@/components/home/home-tabs-access";
+import { useMindmapAccess } from "@/components/mindmap/access";
 import type { AppSidebarItemData } from "@/components/sidebar/sidebar-item";
 import { useTeamDashboardAccess } from "@/components/team-dashboard/access";
 import { useChat } from "@/hooks/store/use-chat";
@@ -77,7 +79,17 @@ export function withDockItems<P extends WithDockItemsProps>(WrappedComponent: Re
       ),
     };
 
-    const isInHubs = isProjectsPath && !isNotificationsPath && !isChatPath && !isMyWorkPath;
+    const { canUseWorkspaceMaps } = useMindmapAccess(slug ?? "");
+    const isMindmapPath = usePathname().startsWith(`/${slug}/mindmaps`);
+    const mindmapItem = {
+      label: t("mindmap.title"),
+      icon: <HierarchyOutline className="size-5" />,
+      href: `/${workspaceSlug}/mindmaps/`,
+      isActive: isMindmapPath,
+      shouldRender: canUseWorkspaceMaps,
+    };
+
+    const isInHubs = isProjectsPath && !isNotificationsPath && !isChatPath && !isMyWorkPath && !isMindmapPath;
 
     // The Modern template splits the rail into hubs (Home, Work Spaces, Projects); each hub shows its own sidebar.
     // Every other template keeps the single Projects item.
@@ -113,6 +125,7 @@ export function withDockItems<P extends WithDockItemsProps>(WrappedComponent: Re
               isActive: isInHubs && isProjectsHubPath,
               shouldRender: true,
             },
+            mindmapItem,
             chatItem,
           ]
         : [
@@ -124,6 +137,7 @@ export function withDockItems<P extends WithDockItemsProps>(WrappedComponent: Re
               shouldRender: true,
             },
             myWorkItem,
+            mindmapItem,
             chatItem,
           ];
 

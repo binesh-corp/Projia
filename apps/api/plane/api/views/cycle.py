@@ -46,6 +46,7 @@ from plane.db.models import (
     UserFavorite,
 )
 from plane.utils.cycle_transfer_issues import transfer_cycle_issues
+from plane.utils.cycle_dates import cycle_span, memberships, resync_cycle, sync_cycle_dates
 from plane.utils.order_queryset import CYCLE_ORDER_BY_ALLOWLIST, ISSUE_ORDER_BY_ALLOWLIST, sanitize_order_by
 from plane.utils.host import base_host
 from .base import BaseAPIView
@@ -596,7 +597,9 @@ class CycleDetailAPIEndpoint(BaseAPIView):
                     },
                     status=status.HTTP_409_CONFLICT,
                 )
+            old_span = cycle_span(cycle, cycle.project.timezone)
             serializer.save()
+            resync_cycle(serializer.instance, old_span, actor_id=request.user.id)
 
             # Send the model activity
             model_activity.delay(
@@ -647,8 +650,10 @@ class CycleDetailAPIEndpoint(BaseAPIView):
             current_instance=None,
             epoch=int(timezone.now().timestamp()),
         )
+        previous = memberships(cycle.project, cycle_id=cycle.pk)
         # Delete the cycle
         cycle.delete()
+        sync_cycle_dates(cycle.project, list(previous), actor_id=request.user.id, previous=previous)
         # Delete the user favorite cycle
         UserFavorite.objects.filter(entity_type="cycle", entity_identifier=pk, project_id=project_id).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -1031,6 +1036,9 @@ class CycleIssueListCreateAPIEndpoint(BaseAPIView):
             batch_size=10,
         )
 
+        project = cycle.project
+        previous = memberships(project, pk__in=[cycle_issue.pk for cycle_issue in cycle_issues])
+
         # Updated Issues
         updated_records = []
         update_cycle_issue_activity = []
@@ -1052,6 +1060,13 @@ class CycleIssueListCreateAPIEndpoint(BaseAPIView):
 
         # Update the cycle issues
         CycleIssue.objects.bulk_update(updated_records, ["cycle_id"], batch_size=100)
+        sync_cycle_dates(
+            project,
+            [*[str(issue) for issue in new_issues], *previous],
+            actor_id=request.user.id,
+            cycle=cycle,
+            previous=previous,
+        )
 
         # Capture Issue Activity
         issue_activity.delay(
@@ -1169,7 +1184,10 @@ class CycleIssueDetailAPIEndpoint(BaseAPIView):
             cycle_id=cycle_id,
         )
         issue_id = cycle_issue.issue_id
+        project = cycle_issue.project
+        previous = memberships(project, pk=cycle_issue.pk)
         cycle_issue.delete()
+        sync_cycle_dates(project, list(previous), actor_id=request.user.id, previous=previous)
         issue_activity.delay(
             type="cycle.activity.deleted",
             requested_data=json.dumps(

@@ -29,7 +29,7 @@ export const STATE_GROUPS: {
     key: "unstarted",
     label: "Unstarted",
     defaultStateName: "Todo",
-    color: "#3f76ff",
+    color: "#8b5cf6",
   },
   started: {
     key: "started",
@@ -102,7 +102,7 @@ export const PROGRESS_STATE_GROUPS_DETAILS = [
   {
     key: "unstarted_issues",
     title: "Unstarted",
-    color: "#3A3A3A",
+    color: "#8b5cf6",
   },
   {
     key: "backlog_issues",

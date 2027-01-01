@@ -15,8 +15,8 @@ import { setToast } from "@plane/blocks/toast";
 // ui
 import { Button } from "@makeplane/propel/components/button";
 import { ExpandableSearch } from "@makeplane/propel/components/expandable-search";
-import { Input } from "@makeplane/propel/components/input";
-import { TextArea } from "@makeplane/propel/components/text-area";
+import { Input, InputGroup } from "@makeplane/propel/components/input";
+import { TextArea, TextAreaGroup } from "@makeplane/propel/components/text-area";
 // components
 import { MemberListFiltersDropdown } from "@/components/project/dropdowns/filters/member-list";
 // hooks
@@ -169,22 +169,26 @@ export const TeamTeamsRoot = observer(function TeamTeamsRoot({ workspaceSlug }: 
       {canManage && (
         <form onSubmit={handleCreate} className="flex flex-col gap-3 rounded-md border border-subtle p-4">
           <h3 className="text-body-sm-semibold text-primary">{t("team_hub.new_team")}</h3>
-          <Input
-            size="md"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder={t("team_hub.team_name")}
-            maxLength={255}
-            required
-          />
-          <TextArea
-            size="md"
-            surface="field"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            placeholder={t("team_hub.team_description")}
-            rows={2}
-          />
+          <InputGroup size="md">
+            <Input
+              size="md"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder={t("team_hub.team_name")}
+              maxLength={255}
+              required
+            />
+          </InputGroup>
+          <TextAreaGroup>
+            <TextArea
+              size="md"
+              surface="field"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder={t("team_hub.team_description")}
+              rows={2}
+            />
+          </TextAreaGroup>
           <p className="text-body-xs-medium text-tertiary">{t("team_hub.members_and_roles")}</p>
           <div className="flex items-center gap-3">
             <ExpandableSearch
